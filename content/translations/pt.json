@@ -6711,6 +6711,17 @@
         "México",
         "Panamá"
       ]
+    },
+    "trend-20261209-jimmy-v-universities": {
+      "sourceHash": "c5ef6287a2808113a48c5edcd780e814744bad7a1eca11a168849dc8eee51a6b",
+      "translationMethod": "keyed-answer-map-v2",
+      "prompt": "Diga uma universidade prevista na rodada dupla de basquete do Jimmy V Men's Classic em 8 de dezembro de 2026.",
+      "answers": [
+        "Universidade Duke",
+        "Universidade de Houston",
+        "Universidade do Alabama",
+        "Universidade da Geórgia"
+      ]
     }
   }
 }

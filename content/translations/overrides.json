@@ -634,6 +634,28 @@
             "美利坚合众国"
           ]
         }
+      },
+      "trend-20261209-jimmy-v-universities": {
+        "aliases": {
+          "Duke": [
+            "杜克"
+          ],
+          "Houston": [
+            "休斯顿大学",
+            "休斯敦",
+            "休斯顿"
+          ],
+          "Alabama": [
+            "亚拉巴马大学",
+            "阿拉巴马",
+            "亚拉巴马"
+          ],
+          "Georgia": [
+            "乔治亚大学",
+            "佐治亚",
+            "乔治亚"
+          ]
+        }
       }
     },
     "es": {
@@ -854,6 +876,9 @@
             "Estados Unidos de América"
           ]
         }
+      },
+      "trend-20261209-jimmy-v-universities": {
+        "aliases": {}
       }
     },
     "pt": {
@@ -1094,6 +1119,17 @@
             "EUA"
           ]
         }
+      },
+      "trend-20261209-jimmy-v-universities": {
+        "aliases": {
+          "Alabama": [
+            "Universidade de Alabama"
+          ],
+          "Georgia": [
+            "Universidade de Georgia",
+            "Universidade da Georgia"
+          ]
+        }
       }
     },
     "fr": {
@@ -1287,6 +1323,16 @@
           ],
           "El Salvador": [
             "El Salvador"
+          ]
+        }
+      },
+      "trend-20261209-jimmy-v-universities": {
+        "aliases": {
+          "Alabama": [
+            "Université d'Alabama"
+          ],
+          "Georgia": [
+            "Université de Georgia"
           ]
         }
       }
@@ -1501,6 +1547,22 @@
         "aliases": {
           "United States": [
             "Vereinigte Staaten von Amerika"
+          ]
+        }
+      },
+      "trend-20261209-jimmy-v-universities": {
+        "aliases": {
+          "Duke": [
+            "Universität Duke"
+          ],
+          "Houston": [
+            "Universität von Houston"
+          ],
+          "Alabama": [
+            "Universität von Alabama"
+          ],
+          "Georgia": [
+            "Universität von Georgia"
           ]
         }
       }
@@ -1775,6 +1837,22 @@
             "米国"
           ]
         }
+      },
+      "trend-20261209-jimmy-v-universities": {
+        "aliases": {
+          "Duke": [
+            "デューク"
+          ],
+          "Houston": [
+            "ヒューストン"
+          ],
+          "Alabama": [
+            "アラバマ"
+          ],
+          "Georgia": [
+            "ジョージア"
+          ]
+        }
       }
     },
     "ru": {
@@ -1999,6 +2077,25 @@
           "United States": [
             "Соединённые Штаты",
             "Соединенные Штаты Америки"
+          ]
+        }
+      },
+      "trend-20261209-jimmy-v-universities": {
+        "aliases": {
+          "Duke": [
+            "Дьюкский университет",
+            "Дьюк"
+          ],
+          "Houston": [
+            "Университет Хьюстона",
+            "Хьюстон"
+          ],
+          "Alabama": [
+            "Университет Алабамы",
+            "Алабама"
+          ],
+          "Georgia": [
+            "Джорджия"
           ]
         }
       }
@@ -2395,6 +2492,25 @@
             "الولايات المتحدة الأمريكية"
           ]
         }
+      },
+      "trend-20261209-jimmy-v-universities": {
+        "aliases": {
+          "Duke": [
+            "ديوك",
+            "جامعة دوك"
+          ],
+          "Houston": [
+            "هيوستن"
+          ],
+          "Alabama": [
+            "ألاباما",
+            "الاباما",
+            "جامعة الاباما"
+          ],
+          "Georgia": [
+            "جورجيا"
+          ]
+        }
       }
     },
     "id": {
@@ -2581,6 +2697,9 @@
             "AS"
           ]
         }
+      },
+      "trend-20261209-jimmy-v-universities": {
+        "aliases": {}
       }
     },
     "ko": {
@@ -2675,6 +2794,26 @@
         "aliases": {
           "United States": [
             "미합중국"
+          ]
+        }
+      },
+      "trend-20261209-jimmy-v-universities": {
+        "aliases": {
+          "Duke": [
+            "듀크대",
+            "듀크"
+          ],
+          "Houston": [
+            "휴스턴대",
+            "휴스턴"
+          ],
+          "Alabama": [
+            "앨라배마대",
+            "앨라배마"
+          ],
+          "Georgia": [
+            "조지아대",
+            "조지아"
           ]
         }
       }

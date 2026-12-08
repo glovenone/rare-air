@@ -7171,6 +7171,17 @@
         "Mexiko",
         "Panama"
       ]
+    },
+    "trend-20261209-jimmy-v-universities": {
+      "sourceHash": "c5ef6287a2808113a48c5edcd780e814744bad7a1eca11a168849dc8eee51a6b",
+      "translationMethod": "keyed-answer-map-v2",
+      "prompt": "Nenne eine Universität aus dem angekündigten Teilnehmerfeld der beiden Basketballspiele des Jimmy V Men's Classic am 8. Dezember 2026.",
+      "answers": [
+        "Duke-Universität",
+        "Universität Houston",
+        "Universität Alabama",
+        "Universität Georgia"
+      ]
     }
   }
 }

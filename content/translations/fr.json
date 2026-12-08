@@ -6570,6 +6570,17 @@
         "Mexique",
         "Panama"
       ]
+    },
+    "trend-20261209-jimmy-v-universities": {
+      "sourceHash": "c5ef6287a2808113a48c5edcd780e814744bad7a1eca11a168849dc8eee51a6b",
+      "translationMethod": "keyed-answer-map-v2",
+      "prompt": "Citez une université au programme des deux matchs du Jimmy V Men's Classic de basket-ball du 8 décembre 2026.",
+      "answers": [
+        "Université Duke",
+        "Université de Houston",
+        "Université de l'Alabama",
+        "Université de Géorgie"
+      ]
     }
   }
 }

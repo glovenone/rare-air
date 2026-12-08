@@ -1,0 +1,22 @@
+{
+  "batch": "2026-12-09-daily",
+  "releasedOn": "2026-12-09",
+  "questions": [
+    {
+      "id": "trend-20261209-jimmy-v-universities",
+      "category": "SPORTS",
+      "prompt": "Name a university scheduled for the 2026 Jimmy V Men's Classic basketball doubleheader on December 8.",
+      "explanation": "Use the four universities in ESPN's announced December 8, 2026 men's doubleheader at Madison Square Garden: Duke, Houston, Alabama and Georgia. This asks about the scheduled field, not rankings, scores or winners. Common university names, abbreviations and team nicknames are accepted. Rarity tiers are editorial familiarity judgments, not measured player frequencies.",
+      "sources": [
+        "https://espnpressroom.com/press-release/jimmy-v-classic-louisville-kentucky-and-marquee-ranked-matchups-headline-espn-mens-college-basketball-programming-dec-8-13/",
+        "https://espnpressroom.com/press-release/espn-events-announces-2026-27-college-basketball-schedule/"
+      ],
+      "answers": [
+        { "label": "Duke", "aliases": ["Duke University", "Duke Blue Devils", "Blue Devils"], "tier": 1 },
+        { "label": "Houston", "aliases": ["University of Houston", "UH", "U of H", "Houston Cougars", "Cougars"], "tier": 2 },
+        { "label": "Alabama", "aliases": ["University of Alabama", "The University of Alabama", "UA", "Bama", "Alabama Crimson Tide", "Crimson Tide"], "tier": 3 },
+        { "label": "Georgia", "aliases": ["University of Georgia", "UGA", "Georgia Bulldogs", "UGA Bulldogs", "Bulldogs"], "tier": 4 }
+      ]
+    }
+  ]
+}

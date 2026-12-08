@@ -7171,6 +7171,17 @@
         "Meksiko",
         "Panama"
       ]
+    },
+    "trend-20261209-jimmy-v-universities": {
+      "sourceHash": "c5ef6287a2808113a48c5edcd780e814744bad7a1eca11a168849dc8eee51a6b",
+      "translationMethod": "keyed-answer-map-v2",
+      "prompt": "Sebutkan universitas yang dijadwalkan mengikuti dua pertandingan basket putra Jimmy V Classic pada 8 Desember 2026.",
+      "answers": [
+        "Universitas Duke",
+        "Universitas Houston",
+        "Universitas Alabama",
+        "Universitas Georgia"
+      ]
     }
   }
 }

@@ -6570,6 +6570,17 @@
         "墨西哥",
         "巴拿马"
       ]
+    },
+    "trend-20261209-jimmy-v-universities": {
+      "sourceHash": "c5ef6287a2808113a48c5edcd780e814744bad7a1eca11a168849dc8eee51a6b",
+      "translationMethod": "keyed-answer-map-v2",
+      "prompt": "说出一所在2026年12月8日吉米·V男子篮球经典赛双场比赛参赛名单中的大学。",
+      "answers": [
+        "杜克大学",
+        "休斯敦大学",
+        "阿拉巴马大学",
+        "佐治亚大学"
+      ]
     }
   }
 }

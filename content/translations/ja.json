@@ -7171,6 +7171,17 @@
         "メキシコ",
         "パナマ"
       ]
+    },
+    "trend-20261209-jimmy-v-universities": {
+      "sourceHash": "c5ef6287a2808113a48c5edcd780e814744bad7a1eca11a168849dc8eee51a6b",
+      "translationMethod": "keyed-answer-map-v2",
+      "prompt": "2026年12月8日の男子バスケットボール「ジミーVクラシック」の2試合に出場予定の大学を1校挙げてください。",
+      "answers": [
+        "デューク大学",
+        "ヒューストン大学",
+        "アラバマ大学",
+        "ジョージア大学"
+      ]
     }
   }
 }

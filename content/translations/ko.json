@@ -6570,6 +6570,17 @@
         "멕시코",
         "파나마"
       ]
+    },
+    "trend-20261209-jimmy-v-universities": {
+      "sourceHash": "c5ef6287a2808113a48c5edcd780e814744bad7a1eca11a168849dc8eee51a6b",
+      "translationMethod": "keyed-answer-map-v2",
+      "prompt": "2026년 12월 8일 지미 V 클래식 남자 농구 더블헤더에 참가하도록 예정된 대학교를 하나 말하세요.",
+      "answers": [
+        "듀크 대학교",
+        "휴스턴 대학교",
+        "앨라배마 대학교",
+        "조지아 대학교"
+      ]
     }
   }
 }
