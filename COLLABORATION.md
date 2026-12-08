@@ -2,7 +2,7 @@
 
 RARE Air is a free daily trivia game at https://krillionunlimited.top/. Source: [glovenone/rare-air](https://github.com/glovenone/rare-air). Read [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md) and [mobile release state](release/mobile-daily.md). The backend remains Cloudflare Workers, D1 and SQLite Durable Objects.
 
-## Verified December9,2026
+## Verified December 9, 2026
 
 | Channel | Actual state | Content and languages |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ The iOS manifest-launch stall has recovered: simulator build and development arc
 
 ## Evidence limits and next steps
 
-The owner's December7 authentication takeover has not returned control. No CUA calls were made on any tab/native app, no completion marker or repeat login request. GA4, Search Console and store queues were not freshly read; historical December7 reports retain their original different windows and maintenance caveats. Apple Lookup and public URLs were read independently. Recruitment issue2 remains open with zero comments; this does not establish absence of private feedback or new enrollment.
+The owner's December7 authentication takeover has not returned control. No CUA calls were made on any tab/native app, no completion marker or repeat login request. GA4, Search Console and store queues were not freshly read; historical December7 reports retain their original different windows and maintenance caveats. Apple Lookup and public URLs were read independently. Recruitment issue2 remains open with zero comments; its dated December9 body update includes a real narrow-screen QA capture and direct APK16, explicitly separate from Play enrollment. No private-feedback or new-enrollment claim.
 
 Twelve official competitor static snapshots match December8. Dynamic settings, wardrobe, party, packs and movie unlock were last observed December7. No verified new launch, unchanged dynamic offer or full parity is claimed. Conservative authoritative-alias correction preview remains a scoped candidate. Keep five30-second questions, UTC reset,150 free chapters, earned cosmetics and real opponents. Ads remain off, website analytics requires consent, and membership/reminders remain private design only.
 
