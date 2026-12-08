@@ -1,8 +1,8 @@
 # Mobile release preparation
 
-Current direct Android release is **1.0.12 (15)**, with 606 offline prompts in eleven languages and a free device-local choice to include the game link in solo scorecards. Seven actual Android 16/API 36 cases, signature/content checks and an anonymous download verify. Native source: `341b891`. APK SHA-256: `eff3905dc485a39158d01db2307e380d1f59e6e4977f316517ab71d1fad6d4bb`. Artifacts are preserved in `artifacts/2026-12-08-build15`; a [real feature capture](screenshots/android-build15/README.md) is prepared. Website source `7c3d50d`, Cloudflare `2a9b0836-f7d5-474c-8ec5-f718116fa6b5`, serves the feature and APK15 link across 22 localized download entries. [Handoff](../COLLABORATION.md) · [Daily evidence](mobile-daily.md).
+Current direct Android release is **1.0.13 (16)**, with607 offline prompts in eleven languages and controls that fit narrow flight/report headers. Eight Android16/API36 cases, five iPhoneSE cases and one Korean iPad case pass; a separate17Pro material case also passes. Native source: `8810d01`. APK SHA-256: `b8e64e6af205e10690abf0f5809e4ff8af0fb3e1733ba47630b3b8568db93325`. Actual packages and anonymous download verify. Website `8927f3c`, Cloudflare `5672af4a-369a-459e-b352-6e0141bc863a`, serves the607 bank and APK16 link. [Handoff](../COLLABORATION.md) · [Daily evidence](mobile-daily.md).
 
-Last actual Google observation on December7:13 published to closed Alpha;14 and the606 listing submitted with automated prechecks pending. No fresh console read is available while the owner's browser takeover remains pending. AAB15 is prepared, not uploaded. Apple public remains1.0.1; iOS14 was uploaded December7, with processing/review association unverified. iOS15 source/resources are prepared, but archive/simulator builds stalled before SwiftPM manifest execution. No15 archive, native acceptance or upload is claimed. Xcode cloud signing recovered; do not infer another login requirement. Preserve immutable14 and exact submitted text. Apple automatic release and Google managed publishing off remain required.
+iOS16 simulator and development archive now succeed after the earlier manifest-launch stall recovered. Strict development signing verifies; Organizer16 is prepared. CLI distribution export failed with No Accounts/missing Distribution key, which does not establish GUI account absence. No16 export/upload. Browser takeover remains pending, so last actual Google states remain December7:13 published closed Alpha,14 prechecks;15/16 unuploaded. Apple public remains1.0.1, uploaded14 association/review unverified. Preserve14 text separately from next16 notes, retain automatic Apple release and Google managed publishing off. New actual phone captures are prepared, not uploaded; raw iPad orientation still needs normalization.
 
 ## Historical delivery — December 3, 2026
 
@@ -17,7 +17,7 @@ The development-signed iOS 1.0.9/build12 archive is in theDecember 1 Organizer f
 - Name `RARE Air: Daily Trivia`
 - Language English (U.S.)
 - Identifier `com.letuzhixing.rareair`
-- Current source/direct Android version 1.0.12, build/code 15; iOS15 not archived,uploaded iOS14 preserved
+- Current source/direct Android version1.0.13, build/code16; iOS16 development archive prepared, uploaded iOS14 preserved
 - Minimum iOS 15.4, matching the game’s dialog, array and structured-clone APIs. [WebKit release notes](https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/)
 - Games, Trivia and Word on Apple
 - Free to play

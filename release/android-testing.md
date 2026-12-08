@@ -2,9 +2,9 @@
 
 ## Current status
 
-Updated December8,2026. Recruitment remains voluntary and unpaid. Direct APK1.0.12/code15 is public, with seven actual Android16/API36 acceptance cases and independent anonymous hash/certificate verification. It includes the free device-local scorecard-link preference and606 offline prompts in eleven languages. APK installs do not count as Google Play enrollment.
+Updated December9,2026. Recruitment remains voluntary and unpaid. Direct APK1.0.13/code16 is public, with607 offline prompts in eleven languages, a narrow-header fix, eight actual Android acceptance cases and independent anonymous hash/certificate verification. APK installation does not itself enroll a Play tester.
 
-No fresh browser read is available while an existing owner authentication takeover remains pending. Last actual Play dashboard on December7: one real opted-in tester, a disabled production application pending twelve continuously opted-in participants for fourteen days,13 published to closed Alpha in178 regions, and managed publishing off. Build14 plus the606 English description were submitted with automated prechecks pending. AAB15 is prepared, not uploaded. No new approval, production or tester count is claimed. Six existing screenshots and exact13/14 submissions are preserved; a [new real sharing capture](screenshots/android-build15/README.md) is prepared, not uploaded. Recruitment issue2 is open with zero comments; this does not establish absence of private feedback.
+No fresh Play UI observation is available while the owner browser takeover remains pending. Last actual December7 state: one real opted-in tester, production application disabled pending twelve continuous fourteen-day participants,13 published to closed Alpha in178 regions, managed publishing off, and14 plus the606 listing submitted with automated prechecks queued. Signed AAB15/16 are prepared, not uploaded. No new approval, production or tester count is claimed. Existing exact13/14 text and six submitted screenshots are preserved; a [new real Android capture](screenshots/android-build16/README.md) is prepared, not store-uploaded. Recruitment issue2 is open with zero comments; private feedback absence is not inferred.
 
 The closed-test track uses [RARE Air Android Testers](https://groups.google.com/g/rare-air-android-testers). Anyone may join with a Google Account. Only the owner can view the member list. The track now targets all countries and regions offered by Play Console to accommodate international volunteers. Its country targeting is independent of production.
 
@@ -40,7 +40,7 @@ An approval update was posted in that thread after the test release became avail
 
 The app's Play dashboard requires at least 12 testers continuously opted in for 14 days before applying for production access. Google then reviews the production-access application. Keep an accurate record of participation, actual feedback and fixes for that application. Confirm production access, release validation and the current review state before publishing.
 
-The public APK remains available from [GitHub Releases](https://github.com/glovenone/rare-air/releases/tag/android-v1.0.12).
+The public APK remains available from [GitHub Releases](https://github.com/glovenone/rare-air/releases/tag/android-v1.0.13).
 
 Official guidance is available in Google's [testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) and [test setup instructions](https://support.google.com/googleplay/android-developer/answer/9845334?hl=en).
 

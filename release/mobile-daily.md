@@ -1,7 +1,19 @@
 # Daily iOS and Android releases
 
-Updated December 8, 2026, Asia/Shanghai.
+Updated December 9, 2026, Asia/Shanghai.
 
+
+## December9 — narrow-header fix,607 prompts and recovered iOS16 build
+
+Native source `8810d01d7c4dc1f4f8928cb487b4ad6e14678588`, version1.0.13/build-code16, fixes a measured320px header collision without changing scores, clocks or sessions. One verified scheduled Jimmy V university-field question brings the bank to607, with ten complete translations/aliases. All27 prior daily schedules remain unchanged. Eight runtime assets including language.css match APK/AAB/simulator/development archive;100HTML files and eleven catalogs are bundled, with website tracking/ads excluded.
+
+Eight actual Android16/API36 cases pass, including all eleven language headers at320px, input/clock/persistence, native share text/chooser, background, motion, icons, five-round offline report and non-color history. Installed/public APK hashes match. Five iPhoneSE375px cases, one Korean M5 iPad rotation/preference case and an extra17Pro store-capture case pass on iOS26.5. Initial fixture failures remain in evidence; the fixes await ready/enabled controls, actual translation overrides, stage preparation and correct AX roles. A synchronized long-touch selected Skip text; the timed retry uses existing Calmer sky with no binary/clock change. iOS AXOther's28px inner frame is not proof of the CSS44px outer target. Physical haptics/passkeys, older devices and native-speaker review remain pending.
+
+Direct APK16 is public at `android-v1.0.13`. APK SHA-256 `b8e64e6af205e10690abf0f5809e4ff8af0fb3e1733ba47630b3b8568db93325`; prepared AAB `b3d1352f63267cb7d759454750a81a86e67c2dd7add88edd5cdaf2850c8ff30a`. Anonymous download/certificate and strict AAB verification pass. Artifacts remain in `artifacts/2026-12-09-build16`. Website source `8927f3cf5ee890e01511716f31041e73c47f7fec`, Cloudflare `5672af4a-369a-459e-b352-6e0141bc863a`, publishes607/latestDecember9 and APK16 across22 localized download entries. Content was deployed before the December9 UTC boundary. Public99-page/asset/ads-off checks pass.
+
+The manifest pre-execution stall recovered after the host launch environment changed. iOS16 simulator build and development archive now succeed; strict signature/version/eleven languages/get-task-allow=true verify, and the archive is copied to December9 Organizer. One CLI export fails with No Accounts/missing Distribution key. No16 distribution export/upload or GUI-account-absence claim. Existing Xcode cloud signing worked December7; no repeat login request. Uploaded14 remains immutable. Prepared16 phone captures are not store-uploaded; the Korean landscape UI export retains portrait PNG dimensions and stays private pending normalization.
+
+No CUA calls while the existing owner browser takeover is pending. Google13 published/14 prechecks, one tester and the production gate remain last actual December7 observations, not fresh states. AAB15/16 are not uploaded. Apple public Lookup remains1.0.1. Top-level Apple14 copy and exact Google14 submission fields remain separate from next16 text. Inspect actual queues after browser return, then use matching version/count/captures, Apple automatic release and Google managed publishing off. Prior dated sections remain historical.
 
 ## December 8 — optional scorecard link and Android15 direct release
 
