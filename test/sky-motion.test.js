@@ -19,11 +19,11 @@ function scene() {
   const list=()=>{ const s=new Set();return {add:x=>s.add(x),remove:x=>s.delete(x),contains:x=>s.has(x),toggle(x,on){on?s.add(x):s.delete(x);}}; };
   const paint=new Proxy({}, {get:(target,key)=>target[key]??(key.startsWith('create')?()=>({addColorStop(){}}):()=>{})});
   const node=id=>{
-    if(!nodes.has(id))nodes.set(id,{style:{setProperty(){}},classList:list(),textContent:'',dataset:{},append(){},setAttribute(){},addEventListener(){},getContext:()=>paint,getBoundingClientRect:()=>({left:150,top:200,width:100,height:150}),offsetWidth:100,offsetLeft:150});
+    if(!nodes.has(id))nodes.set(id,{style:{setProperty(){}},classList:list(),textContent:'',dataset:{},querySelector:()=>node('hero'),append(){},setAttribute(){},addEventListener(){},getContext:()=>paint,getBoundingClientRect:()=>({left:150,top:200,width:100,height:150}),offsetWidth:100,offsetLeft:150});
     return nodes.get(id);
   };
   const media={matches:false};
-  const context=vm.createContext({module:{exports:{}},document:{documentElement:node('root'),body:node('body'),hidden:false,getElementById:node,createElement:()=>node(Math.random())},matchMedia:()=>media,innerWidth:390,innerHeight:844,devicePixelRatio:1,visualViewport:null,Image:class{complete=false;},performance:{now:()=>1000},addEventListener(){},requestAnimationFrame:callback=>frames.push(callback),setTimeout:()=>1,clearTimeout(){},getComputedStyle:()=>({})});
+  const context=vm.createContext({URLSearchParams,location:{search:''},module:{exports:{}},document:{documentElement:node('root'),body:node('body'),hidden:false,getElementById:node,createElement:()=>node(Math.random())},matchMedia:()=>media,innerWidth:390,innerHeight:844,devicePixelRatio:1,visualViewport:null,Image:class{complete=false;},performance:{now:()=>1000},addEventListener(){},requestAnimationFrame:callback=>frames.push(callback),setTimeout:()=>1,clearTimeout(){},getComputedStyle:()=>({})});
   vm.runInContext(compiled.outputFiles[0].text,context);
   return {node,media,setFlight:context.module.exports.setFlight,frame(time){const pending=frames.splice(0);pending.forEach(callback=>callback(time));}};
 }

@@ -12,7 +12,7 @@ import {
 import { questions } from "./questions.js";
 import { answerLabel } from "./localization.js";
 import { resolveLocale } from "../public/locales.js";
-import { rewardsApi } from "./rewards.js";
+import { earnedSkyPoints, importGain, rewardsApi } from "./rewards.js";
 import { playerProgress } from "./progression.js";
 export async function passportApi(
   req: Request,
@@ -30,16 +30,19 @@ export async function passportApi(
     Response.json(data, { headers: { "Cache-Control": "no-store" } });
   const ip = req.headers.get("CF-Connecting-IP") || guest;
   if (action === "status") {
-    if (!account) return json({ account: null });
+    const linked = await db
+      .prepare("SELECT account FROM passport_players WHERE player=? UNION ALL SELECT id AS account FROM passports WHERE player=? LIMIT 1")
+      .bind(guest, guest)
+      .first<{ account: string }>();
+    if (!account) {
+      const guestPoints = linked ? 0 : earnedSkyPoints(await playerProgress(db, guest, today));
+      return json({ account: null, guestPoints });
+    }
     const keyCount = await db
       .prepare("SELECT COUNT(*) AS n FROM passkeys WHERE account=?")
       .bind(account.id)
       .first<{ n: number }>();
-    const linked = await db
-      .prepare("SELECT account FROM passport_players WHERE player=?")
-      .bind(guest)
-      .first<{ account: string }>();
-    const recent = await db
+    const recent = !linked && await db
       .prepare(
         "SELECT id,day,mode,round FROM sessions WHERE player=? AND round=5 LIMIT 1",
       )
@@ -49,7 +52,12 @@ export async function passportApi(
     return json({
       account: publicAccount,
       passkeys: keyCount?.n || 0,
-      canImport: !!recent && !linked,
+      canImport: !!recent,
+      imported: linked?.account === account.id,
+      importGain: recent ? importGain(
+        await playerProgress(db, account.player, today),
+        await playerProgress(db, guest, today),
+      ) : 0,
     });
   }
   if (action === "create" || action === "recover") {
@@ -68,7 +76,7 @@ export async function passportApi(
         )
         .bind(id, crypto.randomUUID(), name, await hashSecret(recovery), now)
         .run();
-      return accountSession(db, id, req, { ok: true, recovery });
+      return accountSession(db, id, req, { ok: true, recovery, owner: id });
     }
     if (
       typeof b.recovery !== "string" ||
@@ -82,6 +90,8 @@ export async function passportApi(
     if (!found) return authFailure("The recovery code could not be verified.");
     return accountSession(db, found.id, req, { ok: true });
   }
+  if (b.expectedOwner !== undefined && b.expectedOwner !== account?.id)
+    return authFailure("Open your flight passport first.", 409);
   if (action === "logout") {
     const hash = await hashSecret(
       cookieValue(
@@ -125,9 +135,9 @@ export async function passportApi(
     if (guest !== account.player)
       await db
         .prepare(
-          "INSERT OR IGNORE INTO passport_players(player,account) VALUES(?,?)",
+          "INSERT OR IGNORE INTO passport_players(player,account) SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM passports WHERE player=?)",
         )
-        .bind(guest, account.id)
+        .bind(guest, account.id, guest)
         .run();
     const linked = await db
       .prepare("SELECT account FROM passport_players WHERE player=?")

@@ -9,7 +9,7 @@ export const avatars = companions.map((companion, index) => ({
 }));
 export function avatarImage(id) {
   const avatar = avatars.find((item) => item.id === id) || avatars[0];
-  return "/art/companions/" + avatar.id + ".svg";
+  return "/art/companions/" + avatar.id + ".webp";
 }
 export function selectedAvatar() {
   try {

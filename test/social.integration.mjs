@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { localD1 } from "./local-d1.mjs";
 import { questions } from "../src/questions.js";
 import { encodeCBOR } from "@levischuck/tiny-cbor";
 const base = process.env.TEST_URL || "http://127.0.0.1:8787";
 const sql = (command) =>
   JSON.parse(
-    execFileSync(
-      "node_modules/.bin/wrangler",
-      ["d1", "execute", "DB", "--local", "--json", "--command", command],
+    localD1(["--local", "--json", "--command", command],
       { encoding: "utf8" },
     ),
   );

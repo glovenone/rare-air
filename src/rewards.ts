@@ -17,6 +17,19 @@ export function earnedSkyPoints(progress: {
   );
 }
 
+export function importGain(
+  current: Parameters<typeof earnedSkyPoints>[0],
+  guest: Parameters<typeof earnedSkyPoints>[0],
+) {
+  const dailyBest = { ...current.dailyBest };
+  const chapters = { ...current.chapters };
+  for (const [day, score] of Object.entries(guest.dailyBest))
+    dailyBest[day] = Math.max(dailyBest[day] ?? 0, score);
+  for (const [id, { score }] of Object.entries(guest.chapters))
+    chapters[id] = { score: Math.max(chapters[id]?.score ?? 0, score) };
+  return earnedSkyPoints({ dailyBest, chapters }) - earnedSkyPoints(current);
+}
+
 export async function wardrobeState(db: D1Database, account: Passport) {
   const progress = await playerProgress(
     db,
@@ -34,6 +47,7 @@ export async function wardrobeState(db: D1Database, account: Passport) {
     .bind(account.id)
     .first<{ avatar: string }>();
   return {
+    owner: account.id,
     earned,
     spent,
     balance: Math.max(0, earned - spent),

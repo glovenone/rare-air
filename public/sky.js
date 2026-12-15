@@ -3,7 +3,7 @@ import { selectedTrail } from "./trails.js";
 import { selectedCompanion } from './companions.js';
 const buddyStage = document.createElement('div'); buddyStage.className = 'companion-stage'; buddyStage.setAttribute('aria-hidden','true');
 const buddyImage = document.createElement('img'); buddyImage.alt = ''; buddyStage.append(buddyImage); document.body.append(buddyStage);
-const refreshBuddy = () => { buddyImage.src = '/art/companions/' + selectedCompanion().id + '.svg'; }; refreshBuddy();
+const refreshBuddy = () => { buddyImage.src = '/art/companions/' + selectedCompanion().id + '.webp'; }; refreshBuddy();
 addEventListener('rare:companion',refreshBuddy);
 let trail = selectedTrail();
 addEventListener('rare:trail', () => { trail = selectedTrail(); });
@@ -25,7 +25,17 @@ const balloon = document.getElementById("balloon");
 const cloudImage = new Image();
 cloudImage.src = "/art/cloud-bank.webp";
 const balloonImage = new Image();
-balloonImage.src = "/art/balloon.webp";
+const preview = new URLSearchParams(location.search);
+const hero = balloon.querySelector("img");
+const classic = preview.get("art") === "classic";
+if (classic) hero.src = "/art/balloon.webp";
+hero.onerror = () => { hero.onerror = null; hero.src = "/art/balloon.webp"; };
+balloonImage.src = hero.src;
+rootSky();
+function rootSky() {
+  document.documentElement.classList.toggle("layers", preview.get("sky") === "layers");
+  document.documentElement.classList.toggle("classic-art", classic);
+}
 
 const landmarks = [
   { altitude: 250, label: "Kites on the breeze", side: 1 },
@@ -589,7 +599,7 @@ function render(time) {
   updatePilot(delta);
   context.clearRect(0, 0, width, height);
   front.clearRect(0, 0, width, height);
-  if (mode !== "result") {
+  if (mode !== "home" && mode !== "result") {
     const zoom =
       1 +
       (effectGain > 0 && !reducedMotion.matches

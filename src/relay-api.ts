@@ -1,4 +1,4 @@
-import { createRelay, relayAction, publicRelay, relayLimits } from "./relay.js";
+import { createRelay, relayAction, publicRelay, startBot } from "./relay.js";
 import { companions } from "../public/companions.js";
 import { playerProgress } from "./progression.js";
 import { ratingChanges } from "./rating.js";
@@ -99,16 +99,23 @@ export async function relayApi(
   if (action === "list") {
     const { results } = await db
       .prepare(
-        "SELECT code,state_json FROM relay_rooms WHERE visibility='public' AND activity>? AND expires>? ORDER BY activity DESC LIMIT 40",
+        `SELECT code,json_object(
+           'players',json_extract(state_json,'$.players'),
+           'host',json_extract(state_json,'$.host'),
+           'capacity',json_extract(state_json,'$.capacity')) AS state_json
+         FROM relay_rooms WHERE visibility='public' AND activity>? AND expires>?
+         AND json_extract(state_json,'$.status')='waiting'
+         AND coalesce(json_extract(state_json,'$.rated'),0)=0
+         AND coalesce(json_extract(state_json,'$.rules'),1)=?
+         AND coalesce(json_extract(state_json,'$.english'),0)=?
+         ORDER BY activity DESC LIMIT 40`,
       )
-      .bind(now - 90000, now)
+      .bind(now - 90000, now, body.rules === 2 ? 2 : 1, body.english === true ? 1 : 0)
       .all<{ code: string; state_json: string }>();
     const rooms = [];
     for (const row of results) {
       const room = JSON.parse(row.state_json);
       if (
-        room.status !== "waiting" ||
-        room.rated ||
         room.players.filter((p: any) => !p.left).length >= (room.capacity || 6)
       )
         continue;
@@ -191,6 +198,8 @@ export async function relayApi(
   }
   if (action === "create" || action === "match") {
     const rated = matching && body.rated === true;
+    const rules = body.rules === 2 && !rated ? 2 : 1;
+    const practice = action === "create" && rules === 2 && [1,2,3].includes(Number(body.ai));
     if (rated && !account)
       return failure("Open your flight passport to play rated.", 401);
     await db
@@ -217,7 +226,7 @@ export async function relayApi(
         429,
       );
     await db.prepare("DELETE FROM relay_rooms WHERE expires<?").bind(now).run();
-    const capacity = [2, 3, 6, 10].includes(Number(body.capacity))
+    const capacity = practice ? 2 : [2, 3, 6, 10].includes(Number(body.capacity))
       ? Number(body.capacity)
       : 6;
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -226,15 +235,18 @@ export async function relayApi(
         (v) => alphabet[v % alphabet.length],
       ).join("");
       const room = createRelay(code, name, token, now, {
-        capacity,
+        capacity, rules,
+        english: body.english === true,
         visibility: body.visibility === "public" ? "public" : "private",
         rated,
         automatic: matching,
         account: account?.id || null,
         rating: account?.rating || 1000,
         buddy,
-        pool: typeof body.pool === "string" ? body.pool : null,
+        pool: matching && typeof body.pool === "string" ? body.pool : null,
       });
+      if (!room.questions.length) return failure("relay_unavailable", 409);
+      if (practice) startBot(room, Number(body.ai), now);
       Object.assign(room.players[0], {
         owner: creator,
         identity: account?.id || (await hashSecret(creator)),
@@ -278,7 +290,7 @@ export async function relayApi(
     typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
   if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code))
     return failure("Enter a six-character room code.");
-  if (!["join", "state", "start", "answer", "leave"].includes(action))
+  if (!["join", "state", "start", "answer", "leave", "practice"].includes(action))
     return failure("Choose an available room action.");
   for (let attempt = 0; attempt < 8; attempt++) {
     const row = await db
@@ -291,6 +303,8 @@ export async function relayApi(
       return failure("This room has expired or could not be found.", 404);
     const room = JSON.parse(row.state_json);
     if (action === "join") {
+      if (room.ai || (!room.rated && (room.rules === 2) !== (body.rules === 2)))
+        return failure("relay_incompatible", 409);
       if (room.rated && !matching)
         return failure("Join rated flights through matchmaking.", 403);
       if (await blocked(db, account, room, creator))
@@ -315,9 +329,16 @@ export async function relayApi(
       !room.players.some((p: any) => p.token === token && !p.left)
     )
       return failure("Rejoin this room to take a seat.", 403);
-    const result = relayAction(
+    // CAS below removes the waiting room from both public discovery and the
+    // matching pool atomically. A concurrent join forces a fresh seat check.
+    if (action === "practice" && room.automatic && room.host === token) {
+      const manual = [1,2,3].includes(Number(body.ai));
+      if (manual || now >= room.created + 60000)
+        startBot(room, manual ? Number(body.ai) : Math.random() < .85 ? 1 : 2, now);
+    }
+    const result: { error?: string; forbidden?: boolean; feedback?: string } = relayAction(
       room,
-      action,
+      action === "practice" ? "state" : action,
       token,
       {
         ...body,
@@ -338,7 +359,7 @@ export async function relayApi(
         });
     }
     if (
-      matching &&
+      (matching || (room.rules === 2 && room.automatic)) &&
       action === "join" &&
       !result.error &&
       room.status === "waiting" &&
@@ -349,9 +370,9 @@ export async function relayApi(
     if (encoded !== row.state_json) {
       const updated = await db
         .prepare(
-          "UPDATE relay_rooms SET state_json=?,revision=revision+1,activity=? WHERE code=? AND revision=?",
+          "UPDATE relay_rooms SET state_json=?,revision=revision+1,activity=?,visibility=?,pool=? WHERE code=? AND revision=?",
         )
-        .bind(encoded, now, code, row.revision)
+        .bind(encoded, now, room.visibility || "private", room.pool || null, code, row.revision)
         .run();
       if (!updated.meta.changes) continue;
     } else if (

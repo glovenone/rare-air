@@ -111,3 +111,25 @@ test("late reward responses from a previous passport cannot replace the new avat
   assert.equal(ui.node("reward-balance").textContent, "20 Sky points");
   assert.equal(ui.context.__selected, "wren");
 });
+
+test("guest points remain marked pending on failure and reconcile online", async () => {
+  let points = 35;
+  const ui = widget({
+    ready: Promise.resolve(),
+    account: () => null,
+    load: async () => {
+      if (points == null) throw Error("Offline");
+      return { account: null, guestPoints: points };
+    },
+  }, () => { throw Error("Guest cannot open account wardrobe"); });
+  await tick();
+  assert.equal(ui.node("reward-balance").textContent, "35 Sky points");
+  points = null;
+  ui.events.dispatchEvent(new Event("rare:rewards"));
+  await tick();
+  assert.equal(ui.node("reward-balance").textContent, "35 Sky points · Sync pending");
+  points = 40;
+  ui.events.dispatchEvent(new Event("online"));
+  await tick();
+  assert.equal(ui.node("reward-balance").textContent, "40 Sky points");
+});

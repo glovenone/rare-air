@@ -2179,3 +2179,175 @@ html.calmer-sky .balloon {
 .motion-option-copy > span { font-size: 14px; line-height: 1.5; }
 .motion-option input { flex: 0 0 24px; width: 24px; height: 24px; accent-color: #285e58; }
 .motion-option:focus-within { outline: 3px solid #285e58; outline-offset: 3px; }
+
+/* Leave the center and input targets clear, including during IME composition. */
+body[data-view="play"][data-warning="on"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  box-shadow: inset 0 0 clamp(28px, 7vmin, 84px) #c21838b0;
+  animation: warning-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes warning-pulse {
+  from { opacity: .42; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-warning="on"]::after { animation: none; }
+}
+html.calmer-sky body[data-warning="on"]::after { animation: none; }
+
+/* Keep in-flight information readable as the sky changes behind it. */
+body:is([data-view="play"], [data-view="launch"], [data-view="reveal"]) .flight-hud {
+  color: #123945;
+  padding: 10px 18px;
+  border: 1px solid #ffffffa8;
+  background: #f6fffcda;
+  border-radius: 22px;
+  box-shadow: 0 5px 22px #143f5010;
+  align-items: center;
+}
+.flight-hud :is(.altitude-readout, .best-readout) > span,
+.flight-hud small, .flight-hud #question-number,
+.altimeter :is(.altimeter-title, .tick, #sky-zone),
+#reveal .eyebrow, #reveal .reveal-footer, #reveal .reveal-footer span,
+#play .question-meta, #play .timer small, #play .back, #play .dock-bottom,
+#launch .eyebrow, #launch p {
+  font-size: 14px;
+  letter-spacing: .02em;
+  font-weight: 600;
+  color: #163c49;
+}
+.flight-hud .best-readout, #play .question-meta span { color: #163c49; }
+.flight-hud #question-number { margin-top: 5px; }
+.flight-hud .flight-status { top: 50%; transform: translate(-50%,-50%); }
+#reveal .reveal-answer, #reveal .reveal-note, #play .question-hint,
+#reveal .reward > span {
+  font-size: 16px;
+  line-height: 1.45;
+  color: #153e4a;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#reveal .reveal-answer { font-size: clamp(17px, 2vw, 22px); }
+#reveal .reveal-content, #play .question-content {
+  padding: 18px 22px;
+  background: linear-gradient(130deg,#fffff3ed,#effbffdc);
+  border: 1px solid #fffc;
+  border-radius: 26px;
+  box-shadow: 0 10px 34px #1b52651a;
+}
+#reveal .reveal-content { top: max(174px, 22%); }
+#reveal .rarity-medal { margin-bottom: 12px; }
+#reveal .reveal-footer, #play .dock-bottom, #play .timer-row {
+  background: #fffdf1eb;
+  padding: 8px 14px;
+  border-radius: 18px;
+  gap: 12px;
+  line-height: 1.4;
+}
+#play .timer-row { margin-bottom: 8px; }
+#reveal .reveal-footer { margin: 12px auto 0; width: fit-content; }
+#play .dock-bottom { margin-top: 8px; }
+#reveal-tier, #play #question { overflow-wrap: anywhere; }
+#reveal .reward { margin-top: 12px; }
+#reveal .reveal-note { margin-top: 10px; }
+#play .question-meta { flex-wrap: wrap; }
+@media (min-width: 1001px) {
+  .altimeter { width: 108px; right: 4%; }
+  .altimeter .tick, .altimeter .altimeter-title, .altimeter #sky-zone {
+    width: max-content;
+    max-width: 126px;
+    padding: 3px 7px;
+    background: #fffdf1e8;
+    border-radius: 10px;
+    line-height: 1.25;
+  }
+}
+@media (max-width: 1000px) {
+  body:not([data-view="home"]) .altimeter { display: none; }
+  body:is([data-view="play"], [data-view="launch"], [data-view="reveal"]) .flight-hud {
+    left: 4%; right: 4%; padding: 8px 12px;
+  }
+  .flight-hud .altitude-readout, .flight-hud .best-readout {
+    max-width: calc(50% - 52px);
+    overflow-wrap: anywhere;
+  }
+  .flight-hud :is(.altitude-readout,.best-readout) > strong { font-size: 22px; margin-top: 2px; }
+  #reveal .reveal-content, #play .question-content {
+    top: max(178px, 21%);
+    width: min(92%, 530px);
+    padding: 16px;
+  }
+  #reveal .reveal-footer { gap: 3px; }
+  #reveal .reveal-note { max-width: none; }
+  #reveal .rarity-medal { display: none; }
+  #play .question-content h1, #reveal .reveal-content h1 { margin-top: 10px; }
+  #play .question-hint, #reveal .reveal-answer { margin-top: 8px; }
+  body[data-view="play"] .balloon, body[data-view="reveal"] .balloon { top: 58%; left: 20%; }
+}
+@media (max-height: 740px) {
+  #reveal .rarity-medal { display: none; }
+  #reveal .reveal-content, #play .question-content { top: 178px; padding: 12px; }
+  #reveal .reveal-footer span:last-child { display: none; }
+}
+
+#play .timer.urgent { color: #a22c1c; }
+#play #submit { background: #ab422d; font-size: 15px; flex: none; padding: 0 12px; gap: 6px; }
+#play #answer::placeholder { color: #526870; font-size: 14px; }
+body:is([data-view="play"], [data-view="reveal"]) .companion-stage { z-index: 2; }
+body:is([data-view="play"], [data-view="reveal"]) .checkpoint { font-size: 14px; }
+@media (max-width: 1000px) {
+  body:is([data-view="play"], [data-view="reveal"]) .companion-stage {
+    top: 59%;
+    inset-inline-start: 40%;
+    transform: none;
+  }
+  #play #question { font-size: clamp(20px, 6vw, 27px); }
+  #reveal .reveal-content, #play .question-content { background: #f6fcf6f7; }
+}
+#play, #reveal { container-type: size; }
+#play .question-content, #reveal .reveal-content {
+  max-height: calc(var(--screen-height, 100dvh) - 388px);
+  overflow: auto;
+  pointer-events: auto;
+}
+@container (max-height: 570px) {
+  #play .question-content, #reveal .reveal-content {
+    top: 6px;
+    max-height: calc(100cqh - 140px);
+  }
+  #play .question-meta, #play .question-hint,
+  #reveal .rarity-medal, #reveal .reveal-footer { display: none; }
+  #play #question, #reveal .reveal-content h1 { font-size: 20px; margin: 0; }
+  #play .control-dock, #reveal .control-dock { bottom: 6px; }
+  #play .dock-bottom { padding: 2px 10px; margin-top: 2px; }
+  #play .timer-row { padding-block: 2px; margin-bottom: 3px; }
+  #play .question-content { max-height: calc(100cqh - 152px); }
+}
+body:is([data-view="play"],[data-view="reveal"]) { container-name: flight; container-type: size; }
+@container flight (max-height: 570px) {
+  .flight-hud, .site-header { display: none; }
+}
+
+@media (max-width: 420px) {
+  #play #submit > span:last-child { display: none; }
+  .flight-hud :is(.altitude-readout, .best-readout) > span { line-height: 1.15; letter-spacing: 0; }
+}
+
+.challenge-action, .challenge-link {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 14px;
+  margin-block: 10px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.challenge-link {
+  border: 1px solid #b3c9c1;
+  border-radius: 12px;
+}

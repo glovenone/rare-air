@@ -8,13 +8,13 @@ import { locales, localizedPath, resolveLocale } from "../public/locales.js";
 test("published search pages have consistent metadata and working local links", async () => {
   const sitemap = await readFile("public/sitemap.xml", "utf8");
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => new URL(match[1]));
-  assert.equal(urls.length, locales.length * 9);
+  assert.equal(urls.length, locales.length * 11);
   assert.equal(new Set(urls.map(String)).size, urls.length);
   const titles = new Set();
   const descriptions = new Set();
 
   for (const url of urls) {
-    const html = await readFile(resolve("public", `.${url.pathname}`, "index.html"), "utf8");
+    const html = (await readFile(resolve("public", `.${url.pathname}`, "index.html"), "utf8")).replaceAll("\r\n", "\n");
     const title = html.match(/<title>(.*?)<\/title>/)?.[1];
     const description = html.match(/name="description"\s+content="([^"]+)"/)?.[1];
     assert.ok(title && !titles.has(title), `Unique title for ${url}`);
@@ -45,6 +45,12 @@ test("published search pages have consistent metadata and working local links", 
       const data = JSON.parse(match[1]);
       assert.equal(data["@context"], "https://schema.org");
     }
+    const mode = {"/english-vocabulary/":"english", "/multiplayer-trivia/":"multiplayer", "/games-like-krillion/":"practice"}[basePath];
+    if (mode) assert.ok(html.includes('href="' + localizedPath("/", language.code) + "#" + mode + '"'), basePath);
+    if (basePath === "/krillion-unlimited/") {
+      const target = localizedPath("/", language.code) + "#practice";
+      assert.ok(html.includes('class="guide-cta" href="' + target + '"'), target);
+    }
     if (basePath !== "/") {
       assert.equal([...html.matchAll(/<h1[ >]/g)].length, 1, `Guide heading for ${url}`);
     }
@@ -56,7 +62,7 @@ test("published search pages have consistent metadata and working local links", 
   }
   assert.ok((await stat("public/art/flight-preview.jpg")).size < 100_000);
   assert.equal(
-    await readFile("public/ads.txt", "utf8"),
+    (await readFile("public/ads.txt", "utf8")).replaceAll("\r\n", "\n"),
     `google.com, ${googleAdsenseClient.slice(3)}, DIRECT, f08c47fec0942fa0\n`,
   );
 });

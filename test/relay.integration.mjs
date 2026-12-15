@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { localD1 } from "./local-d1.mjs";
 import { questions } from '../src/questions.js';
 
 const base = process.env.TEST_URL || 'http://127.0.0.1:8787';
@@ -47,14 +47,14 @@ assert.equal(resumed.data.deadline, state.deadline);
 assert.equal(resumed.data.question.prompt, q.localizations.ar.prompt);
 
 // Force a local deadline to exercise recovery without sleeping through a game.
-execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command',
+localD1(['--local', '--command',
   `UPDATE relay_rooms SET state_json=json_set(state_json,'$.deadline',${Date.now() - 1000}),revision=revision+1 WHERE code='${code}'`], { stdio: 'pipe' });
 state = (await call('state', { code, token: guest })).data;
 assert.equal(state.stage, 2);
 assert.equal(state.players[1].hearts, 2);
 assert.equal(state.current, state.players[0].id);
 assert.equal(state.used.length, 0);
-execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command',
+localD1(['--local', '--command',
   `UPDATE relay_rooms SET state_json=json_set(state_json,'$.deadline',${Date.now() - 200000}),revision=revision+1 WHERE code='${code}'`], { stdio: 'pipe' });
 const finals = await Promise.all([call('state', { code, token: host }), call('state', { code, token: guest })]);
 assert(finals.every(result => result.data.status === 'finished'));

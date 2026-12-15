@@ -9,7 +9,7 @@ const compiled = await build({
   platform: "node",
   write: false,
 });
-const { earnedSkyPoints } = await import(
+const { earnedSkyPoints, importGain } = await import(
   "data:text/javascript;base64," +
     Buffer.from(compiled.outputFiles[0].text).toString("base64")
 );
@@ -52,4 +52,19 @@ test("archive, late, legacy and unrestricted practice flights do not earn spenda
   ];
   assert.equal(earnedSkyPoints(progressFromRecords(rows, day)), 0);
   assert.equal(earnedSkyPoints({ dailyBest: { a: 9000 }, chapters: {} }), 60);
+});
+
+test("guest import previews only net improvements across daily and chapter bests", () => {
+  const existing = progressFromRecords([
+    record("daily", day, 2500),
+    record("practice", "chapter:world-01:a", 4100),
+  ], day);
+  const guest = progressFromRecords([
+    record("daily", day, 3000),
+    record("daily", day, 5000, Date.parse("2026-11-18")),
+    record("practice", "chapter:world-01:b", 3300),
+  ], day);
+  assert.equal(importGain(existing, guest), 5);
+  assert.equal(importGain(existing, existing), 0);
+  assert.equal(earnedSkyPoints(existing), 86);
 });

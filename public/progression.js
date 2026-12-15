@@ -227,7 +227,7 @@ export function initProgression({ request, openDialog, startChapter }) {
           String(selectedCompanion().id === companion.id),
         );
         const icon = node("img");
-        icon.src = "/art/companions/" + companion.id + ".svg";
+        icon.src = "/art/companions/" + companion.id + ".webp";
         icon.alt = "";
         button.append(
           icon,

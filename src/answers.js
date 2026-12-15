@@ -13,6 +13,15 @@ export function normalize(input) {
 }
 
 export function evaluate(question, input, language = "en") {
+  if (question.english) {
+    // The bank filters spellings before scoring. Never let punctuation stripping
+    // or a translation bypass the English spelling constraints.
+    const spelling = input.trim().toLowerCase();
+    const match = /^[a-z]+(?:[ -][a-z]+)*$/.test(spelling) &&
+      question.answers.find(a => a.label === spelling || a.aliases.includes(spelling));
+    if (!match) return { correct: false, label: input, tier: 0, points: 0 };
+    return { correct: true, label: match.label, tier: match.tier, points: [0,100,250,500,1000][match.tier] };
+  }
   const normalized = normalize(input);
   const localized = question.localizations?.[language];
   let localIndex = localized?.answers.findIndex((label, index) =>

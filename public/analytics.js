@@ -6,7 +6,8 @@
   const storageKey = "rare_analytics_consent";
   let choice = null;
   try {
-    choice = localStorage.getItem(storageKey);
+    const stored = localStorage.getItem(storageKey);
+    choice = stored === "granted-v2" ? "granted" : stored === "denied" ? "denied" : null;
   } catch {
     // Analytics stays optional when browser storage is unavailable.
   }
@@ -14,6 +15,16 @@
   let loaded = false;
   const send = (...args) => {
     if (choice === "granted" && loaded) window.gtag(...args);
+  };
+  // Only fixed values cross the analytics boundary. Never send a flight or its ID.
+  const metrics = new Set(["mode_select", "game_start", "first_answer", "first_timeout", "game_complete", "share_action", "match_start", "match_ready", "match_cancel", "invite_open", "invite_start"]);
+  const modes = new Set(["daily", "archive", "practice", "topic", "chapter", "english", "relay", "ai", "english_relay"]);
+  window.rareMetric = (event, mode, elapsed) => {
+    if (!metrics.has(event) || !modes.has(mode)) return;
+    const fields = { game_mode: mode };
+    if (event.startsWith("match_") && Number.isFinite(elapsed) && elapsed >= 0)
+      fields.wait_bucket = elapsed < 10000 ? "0-9s" : elapsed < 30000 ? "10-29s" : elapsed < 60000 ? "30-59s" : "60s+";
+    send("event", event, fields);
   };
   const cleanUrl = (value) => {
     try {
@@ -61,14 +72,14 @@
   const banner = document.createElement("section");
   banner.className = "analytics-choice";
   banner.setAttribute("aria-label", "Analytics preferences");
-  banner.innerHTML = '<p>Allow Google Analytics to help us understand visits and app downloads? <a href="/privacy/">Privacy policy</a></p><div><button type="button" data-choice="granted">Allow analytics</button><button type="button" data-choice="denied">Decline</button></div>';
+  banner.innerHTML = '<p>Allow Google Analytics to measure visits, gameplay and app downloads? <a href="/privacy/">Privacy policy</a></p><div><button type="button" data-choice="granted">Allow analytics</button><button type="button" data-choice="denied">Decline</button></div>';
   banner.hidden = choice === "granted" || choice === "denied";
   banner.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-choice]");
     if (!button) return;
     choice = button.dataset.choice;
     try {
-      localStorage.setItem(storageKey, choice);
+      localStorage.setItem(storageKey, choice === "granted" ? "granted-v2" : "denied");
     } catch {
       // The selection still applies to this page visit.
     }
@@ -97,7 +108,7 @@
     const tr = window.RareI18n?.t || ((text) => text);
     settings.textContent = tr("Analytics settings");
     banner.setAttribute("aria-label", tr("Analytics preferences"));
-    banner.querySelector("p").firstChild.textContent = tr("Allow Google Analytics to help us understand visits and app downloads?") + " ";
+    banner.querySelector("p").firstChild.textContent = tr("Allow Google Analytics to measure visits, gameplay and app downloads?") + " ";
     banner.querySelector("a").textContent = tr("Privacy policy");
     banner.querySelector('[data-choice="granted"]').textContent = tr("Allow analytics");
     banner.querySelector('[data-choice="denied"]').textContent = tr("Decline");

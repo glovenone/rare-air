@@ -7,7 +7,7 @@ const decode = (text) => text.replaceAll("&amp;", "&").replaceAll("&quot;", '"')
   .replaceAll("&#39;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">");
 function add(text) {
   const key = decode(text.trim().replace(/\s+/g, " "));
-  if (key && !["RARE Air", "Rare air", "Rare air.", "rare", "rare ↗", "home", "daily", "offline", "cancelled", "shared", "POST", "GET", "HEAD", "DENY", "UTC"].includes(key) &&
+  if (key && !["AI ·", "primary flight-choice", "RARE Air ·", "RARE Air", "Rare air", "Rare air.", "rare", "rare ↗", "home", "daily", "offline", "cancelled", "shared", "POST", "GET", "HEAD", "DENY", "UTC"].includes(key) &&
       /[A-Za-z]{2}/.test(key) && !key.startsWith("http") &&
       !/<\/?(?:div|span|p|button)\b/.test(key) &&
       !/SELECT |INSERT |UPDATE |CREATE |DELETE FROM |default-src|Max-Age|SameSite/.test(key)) collected.add(key);
@@ -35,7 +35,7 @@ for (const path of ["public/wardrobe.js", "public/avatars.js", "src/rewards.ts",
   }
   visit(tree);
 }
-const paths = ["/", "/games-like-krillion/", "/daily-trivia/", "/how-to-play/", "/krillion-unlimited/", "/privacy/", "/rare-answer-trivia/", "/support/", "/trivia-strategy/"];
+const paths = ["/english-vocabulary/", "/multiplayer-trivia/", "/", "/games-like-krillion/", "/daily-trivia/", "/how-to-play/", "/krillion-unlimited/", "/privacy/", "/rare-answer-trivia/", "/support/", "/trivia-strategy/"];
 for (const path of paths) {
   const source = (await readFile(`public${path}index.html`, "utf8"))
     .replace(/<!--i18n:[\s\S]*?-->/g, "").replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "");
@@ -48,8 +48,9 @@ for (const path of paths) {
     }
   }
 }
-for (const message of ["Passport", "Friends", "rating", "Language", "No lift", "Common", "Uncommon", "Rare", "Exceptional", "Skipped", "Fly", "seconds", "METERS", "FLIGHTS", "on", "off", "Support", "Decline", "Privacy policy", "Allow analytics", "Analytics settings", "Analytics preferences", "Allow Google Analytics to help us understand visits and app downloads?"]) add(message);
+for (const message of ["Passport", "Friends", "rating", "Language", "No lift", "Common", "Uncommon", "Rare", "Exceptional", "Skipped", "Fly", "seconds", "METERS", "FLIGHTS", "on", "off", "Support", "Decline", "Privacy policy", "Allow analytics", "Analytics settings", "Analytics preferences", "Allow Google Analytics to measure visits, gameplay and app downloads?"]) add(message);
 for (const category of ["GEOGRAPHY", "HISTORY", "SCIENCE", "SPACE", "TECH", "TECHNOLOGY", "MATH", "NATURE", "MOVIES", "BOOKS", "LITERATURE", "LANGUAGE", "MUSIC", "GAMES", "SPORT", "SPORTS", "ART", "ARTS", "CULTURE", "FOOD", "EVERYDAY"]) add(category);
+for (const key of ["Play with friends ↗","Private flights have five stages; ten-seat, quick and rated flights have up to 30. One remaining pilot ends the flight early. More hearts wins; altitude breaks ties. Rare answers charge extra hearts."]) add(key);
 const questionSource = await readFile("src/questions.js", "utf8");
 for (const [, value] of questionSource.matchAll(/(?:label|description): '([^']+)'/g)) add(value);
 await writeFile("content/translations/messages.en.json", JSON.stringify(Object.fromEntries([...collected].map((key) => [key, key])), null, 2) + "\n");

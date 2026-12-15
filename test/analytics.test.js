@@ -30,7 +30,7 @@ function visit({ consent = null, hostname = "krillionunlimited.top", id = "G-TES
   runInNewContext(source, {
     document, window, URL,
     location: { protocol: "https:", hostname, href: `https://${hostname}/?answer=private#session` },
-    localStorage: { getItem: () => consent, setItem() {} },
+    localStorage: { getItem: () => consent === "granted" ? "granted-v2" : consent === "legacy" ? "granted" : consent, setItem() {} },
   });
   const choose = (choice) => elements[0].click({
     target: { closest: () => ({ dataset: { choice } }) },
@@ -94,4 +94,38 @@ test("revoking consent stops events, preserves gameplay cookies and supports re-
   assert.equal(page.window["ga-disable-G-TEST123"], false);
   assert.equal(page.events().at(-1)[2].analytics_storage, "granted");
   assert.equal(page.scripts.length, 1);
+});
+
+test("gameplay metrics allow only known event and mode pairs under consent", () => {
+  const p=visit();
+  p.window.rareMetric("game_start","daily");
+  assert.equal(p.events().length,0);
+  p.choose("granted");
+  p.window.rareMetric("game_start","daily","private");
+  p.window.rareMetric("private","daily");
+  p.window.rareMetric("game_start","private");
+  p.choose("denied");
+  p.window.rareMetric("game_start","daily");
+  const events=p.events().filter(([type,name])=>type==="event" && name!=="page_view");
+  assert.equal(JSON.stringify(events),JSON.stringify([["event","game_start",{game_mode:"daily"}]]));
+});
+
+test("expanded measurement requires a new choice but honors old declines", () => {
+  const legacy = visit({ consent: "legacy" });
+  assert.equal(legacy.scripts.length, 0);
+  assert.equal(legacy.elements[0].hidden, false);
+  assert.equal(visit({ consent: "denied" }).elements[0].hidden, true);
+});
+
+test("match and invitation events carry only mode and bounded wait ranges", () => {
+  const p = visit();
+  p.choose("granted");
+  p.window.rareMetric("match_ready","ai",60001);
+  p.window.rareMetric("invite_start","english_relay","secret-room");
+  p.window.rareMetric("match_start","secret-room");
+  const events = p.events().filter(([type,name]) => type === "event" && name !== "page_view");
+  assert.equal(JSON.stringify(events), JSON.stringify([
+    ["event","match_ready",{game_mode:"ai",wait_bucket:"60s+"}],
+    ["event","invite_start",{game_mode:"english_relay"}],
+  ]));
 });

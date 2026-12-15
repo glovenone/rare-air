@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { localD1 } from "./local-d1.mjs";
 import { chapterQuestions } from '../src/chapters.js';
 
 const origin = process.env.TEST_URL || 'http://127.0.0.1:8787';
@@ -63,7 +63,7 @@ const statements = rows.flatMap(row => {
     `INSERT INTO answers(session,round,question,answer,label,tier,points,correct,timed_out) VALUES('${id}',0,'fixture','','',0,0,0,0)`,
   ];
 });
-execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', statements.join(';')], { stdio: 'pipe' });
+localD1(['--local', '--command', statements.join(';')], { stdio: 'pipe' });
 const earned = (await request('progress')).data;
 assert.deepEqual(earned.streak, { current: 3, best: 3, completedToday: false });
 assert.equal(earned.totalDaily, 5);

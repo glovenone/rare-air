@@ -1,6 +1,21 @@
 import { schedule, evaluate, publicQuestion } from "./questions.js";
 import { answerLabel } from "./localization.js";
 
+import { englishQuestions, broadQuestions, wordMeaning } from "./flight-bank.js";
+
+export function relayDeck(capacity, english, random = Math.random) {
+  const min = capacity <= 2 ? 15 : capacity <= 4 ? 25 : capacity <= 6 ? 35 : 50;
+  const deck = (english ? englishQuestions : broadQuestions).filter(
+    q => new Set(q.answers.map(a => a.label)).size >= min,
+  );
+  if (deck.length < 10) return [];
+  for (let i = 0; i < 10; i++) {
+    const j = i + Math.floor(random() * (deck.length - i));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck.slice(0, 10);
+}
+
 export const relayLimits = {
   capacity: 10,
   stages: 5,
@@ -37,7 +52,11 @@ export function createRelay(code, name, token, now, options = {}) {
         left: false,
       },
     ],
-    questions: Array.from(
+    rules: options.rules === 2 && !options.rated ? 2 : 1,
+    english: options.rules === 2 && !options.rated && options.english === true,
+    questions: options.rules === 2 && !options.rated
+      ? relayDeck(options.capacity || 6, options.english)
+      : Array.from(
       { length: options.automatic || options.capacity === 10 ? 6 : 1 },
       () => schedule("relay:" + crypto.randomUUID()),
     ).flat(),
@@ -65,7 +84,7 @@ function nextPilot(room) {
 
 function record(room, event) {
   room.events.push({ ...event, id: room.turn, stage: room.stage });
-  room.events = room.events.slice(-24);
+  if (!room.english) room.events = room.events.slice(-24);
 }
 
 function finishIfNeeded(room) {
@@ -81,13 +100,65 @@ function nextStage(room, now) {
   room.stage++;
   room.used = [];
   room.current = nextPilot(room);
-  if (!finishIfNeeded(room)) room.deadline = now + relayLimits.clock;
+  if (!finishIfNeeded(room)) {
+    room.deadline = now + relayLimits.clock;
+    scheduleBot(room, now);
+  }
 }
 
-// Deadlines advance from the expired deadline, so sleeping clients cannot pause
-// a room. At most five stages can expire before the final result is reached.
-export function settleRelay(room, now) {
-  while (room.status === "playing" && now >= room.deadline) {
+// The server replays overdue moves in timestamp order, even after disconnects.
+const skills = [
+  { accuracy: .65, think: 5700 },
+  { accuracy: .82, think: 3900 },
+  { accuracy: .95, think: 2200 },
+];
+
+export function startBot(room, level, now) {
+  if (room.rules !== 2 || room.rated || room.status !== "waiting" ||
+      room.capacity !== 2 || active(room).length !== 1 ||
+      ![1,2,3].includes(level)) return false;
+  room.pool = null;
+  room.visibility = "private";
+  room.automatic = false;
+  const token = crypto.randomUUID();
+  const pilots = [["Pip","wren"],["Nova","comet"],["Sunny","kite"],["Milo","swallow"],["Luna","moth"],["Gale","heron"]];
+  const [name, buddy] = pilots[Math.floor(Math.random() * pilots.length)];
+  relayAction(room, "join", token, { name: "AI · " + name, buddy }, "en", now);
+  room.players.find(p => p.token === token).bot = true;
+  room.ai = level;
+  relayAction(room, "start", room.host, {}, "en", now);
+  return true;
+}
+
+function scheduleBot(room, now, random = Math.random) {
+  const skill = skills[room.ai - 1];
+  if (!skill) return;
+  room.moveAt = room.players[room.current].bot
+    ? now + Math.round(skill.think * (.75 + random() * .65))
+    : null;
+}
+
+export function botAttempt(room, random = Math.random) {
+  const answers = room.questions[room.stage].answers;
+  const choices = answers.filter(a => !room.used.includes(a.label));
+  const probability = skills[room.ai - 1].accuracy * Math.sqrt(choices.length / answers.length);
+  if (random() >= probability) return room.used.length && random() < .5 ? room.used[0] : "";
+  const choice = () => choices[Math.floor(random() * choices.length)];
+  const a = choice(), b = choice();
+  return (room.ai === 1 ? a.tier <= b.tier : room.ai === 3 ? a.tier >= b.tier : true)
+    ? a.label : b.label;
+}
+
+export function settleRelay(room, now, random = Math.random) {
+  while (room.status === "playing") {
+    if (room.moveAt && room.moveAt < room.deadline && room.moveAt <= now) {
+      const at = room.moveAt;
+      room.moveAt = null;
+      const outcome = scoreAnswer(room, room.players[room.current], botAttempt(room, random), "en", at);
+      if (outcome.feedback) scheduleBot(room, at, random);
+      continue;
+    }
+    if (now < room.deadline) break;
     const expiredAt = room.deadline;
     const pilot = room.players[room.current];
     pilot.hearts--;
@@ -135,6 +206,7 @@ export function relayAction(room, action, token, body, language, now) {
     return { error: "Rejoin this room to take a seat.", forbidden: true };
   if (action === "state") return {};
   if (action === "leave") {
+    if (room.status === "finished") return {};
     pilot.left = true;
     pilot.hearts = 0;
     room.turn++;
@@ -178,8 +250,12 @@ export function relayAction(room, action, token, body, language, now) {
     return {};
   if (room.players[room.current] !== pilot)
     return { error: "Wait for your turn." };
+  return scoreAnswer(room, pilot, body.answer, language, now);
+}
+
+function scoreAnswer(room, pilot, answer, language, now) {
   const question = room.questions[room.stage];
-  const result = evaluate(question, body.answer, language);
+  const result = evaluate(question, answer, language);
   if (!result.correct)
     return { feedback: "Try another answer before the breeze passes." };
   // Canonical labels deduplicate spelling variants and different languages.
@@ -187,8 +263,8 @@ export function relayAction(room, action, token, body, language, now) {
     return { feedback: "That answer has already been used in this stage." };
   room.used.push(result.label);
   pilot.score += result.points;
-  pilot.charge = (pilot.charge || 0) + (result.tier >= 3 ? result.points : 0);
-  if (pilot.charge >= 1500) {
+  if (room.rules !== 2) pilot.charge = (pilot.charge || 0) + (result.tier >= 3 ? result.points : 0);
+  if (room.rules !== 2 && pilot.charge >= 1500) {
     pilot.charge -= 1500;
     pilot.hearts = Math.min(5, pilot.hearts + 1);
   }
@@ -203,6 +279,7 @@ export function relayAction(room, action, token, body, language, now) {
   else {
     room.current = nextPilot(room);
     room.deadline = Math.max(room.deadline, now + relayLimits.floor);
+    scheduleBot(room, now);
   }
   return {};
 }
@@ -220,6 +297,11 @@ export function publicRelay(room, token, language, now) {
     ) + 1;
   return {
     code: room.code,
+    rules: room.rules || 1,
+    english: !!room.english,
+    ai: room.ai || null,
+    fallbackAt: room.rules === 2 && room.automatic && room.capacity === 2 && room.status === "waiting"
+      ? room.created + 60000 : null,
     language,
     status: room.status,
     turn: room.turn,
@@ -237,6 +319,7 @@ export function publicRelay(room, token, language, now) {
     deadline: room.deadline,
     players: room.players.map((player) => ({
       id: player.id,
+      bot: !!player.bot,
       name: player.name,
       hearts: player.hearts,
       score: player.score,
@@ -260,6 +343,8 @@ export function publicRelay(room, token, language, now) {
         : [],
     events: room.events.map((event) => ({
       ...event,
+      ...(event.label && room.english && room.status === "finished"
+        ? { meaning: wordMeaning(room.questions[event.stage], event.label, language) } : {}),
       label: event.label
         ? answerLabel(room.questions[event.stage], event.label, language)
         : null,

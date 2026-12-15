@@ -310,3 +310,15 @@ Prepared actual16 Android and English6.3-inch iPhone captures. Korean iPad rotat
 Updated the existing [volunteer recruitment issue](https://github.com/glovenone/rare-air/issues/2), without a new thread or repeat comment. Its dated developer update links the public1.0.13 APK and an actual320px Android QA capture pinned to source82fe7db, explains607 prompts/eleven languages and asks for genuine small-screen feedback. The image returned HTTP200/PNG and the saved issue body matched readback. It explicitly separates direct installation from Play enrollment; no new tester or review outcome is claimed.
 
 Rechecked the dedicated AVD identity, reset only this run's density override to its420default, stopped emulator5560, and verified shutdown. Removed only the three named iOS simulators created for this run, stopped the owned8799devserver and removed the owned dependency symlink. The physical phone, unrelated devices/worktrees, immutable artifacts and Organizer16 remain intact. The daily07:00 Asia/Shanghai task continues with the same scope; its recovery notes will carry today's exact delivery receipt.
+
+## 2026-12-15 · Web v1.2.0 development · local only
+
+[First batch](docs/superpowers/plans/2026-12-15-web-foundation.md) on 9581b67. Fixed Windows fixture launch, URL paths and newline checks. Added localized direct practice from Krillion Unlimited, opt-in single-player events, server write confirmation for retries, a five-second warning for solo and relay, and readable flight/status panels. Existing analytics grants must be renewed for the expanded scope. Declines persist. No live GA measurements taken.
+
+Validated bank and site builds (607 questions, 11 languages, 99 pages), type checking, 86 tests and local API, progression, rewards, social and relay integrations. Browser layout checks across 11 languages and five viewport sizes, plus a real local timed Chinese practice prompt. No production data, tags, deployments, native releases or remote pushes. No live SEO or growth claim.
+
+## 2026-12-15 · Web v1.2.0 local acceptance
+
+[Acceptance notes and screenshots](docs/plans/2026-12-15-web-acceptance.md). The local web-v1.1.0 baseline is 9581b67. Pulled origin/main with no new commits. Implemented the four-entry launch page, illustrated pilots, optional altitude layers, English Flight, v2 relay with separate AI practice, guest reward previews, scorecards, room QR sharing, revocable challenges and two localized guide families. Preserved the old daily schedule and ranked rules. Fixed guest ownership after passport expiry and prevented post-game departures changing ranks.
+
+Local validation passed for 121 static pages in 11 languages, 96 tests, TypeScript, mobile resource build and eight D1/DO integration suites including migration 0007. Web analytics remain consent-gated. No native version changes, pushes, tags, remote migrations, deployments or uploads. Editorial review, physical device checks, traffic and service cost measurements remain open.

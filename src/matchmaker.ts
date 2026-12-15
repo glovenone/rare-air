@@ -22,13 +22,14 @@ export class Matchmaker extends DurableObject<Env> {
           { error: "Open your flight passport to play rated." },
           { status: 401 },
         );
-      const pool = (rated ? "rated:" : "quick:") + capacity,
+      const pool = (rated ? "rated:" : body.rules !== 2 ? "quick:" :
+        body.english === true ? "words2:" : "quick2:") + capacity,
         now = Date.now();
       const out = (data: unknown) =>
         Response.json(data, { headers: { "Cache-Control": "no-store" } });
       // Each pool is serialized across the entire namespace. No synthetic users.
       const { results } = await this.env.DB.prepare(
-        "SELECT code,state_json,created FROM relay_rooms WHERE pool=? AND activity>? AND expires>? ORDER BY created LIMIT 30",
+        "SELECT code,state_json,created FROM relay_rooms WHERE pool=? AND activity>? AND expires>? AND json_extract(state_json,'$.status')='waiting' ORDER BY created LIMIT 30",
       )
         .bind(pool, now - 90000, now)
         .all<{ code: string; state_json: string; created: number }>();

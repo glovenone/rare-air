@@ -1,3 +1,4 @@
+import { guestCopy } from "./guest-copy.js";
 import { t, language } from "./i18n.js";
 import {
   avatars,
@@ -29,6 +30,27 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
     img.height = 80;
     return img;
   }
+  let stale = true;
+  let canImport = false;
+  let cached = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem("rare:wallet"));
+    if (saved?.owner === localStorage.getItem("rare:passport-owner"))
+      cached = saved.balance;
+  } catch {}
+  function remember() {
+    stale = false;
+    cached = state.balance;
+    try {
+      localStorage.setItem("rare:wallet", JSON.stringify({ owner: owner || "guest", balance: cached }));
+    } catch {}
+    updateHome();
+  }
+  function balanceLabel() {
+    if (!Number.isFinite(cached)) return guestCopy().pending;
+    const amount = t`${cached.toLocaleString(language())} Sky points`;
+    return stale ? amount + " · " + guestCopy().pending : amount;
+  }
   function updateHome() {
     for (const id of ["pilot-avatar", "reward-avatar"]) {
       const img = document.getElementById(id);
@@ -36,21 +58,33 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
     }
     for (const id of ["reward-balance", "result-reward-balance"]) {
       const balance = document.getElementById(id);
-      const fallback = id === "reward-balance" ? "3 free icons" : "Icons, companions & trails";
-      if (balance)
-        balance.textContent = state
-          ? t`${state.balance.toLocaleString(language())} Sky points`
-          : t(fallback);
+      if (balance) balance.textContent = balanceLabel();
     }
   }
-  async function refresh() {
+  async function refresh(initial = false) {
     await passport.ready;
     if (busy) return;
     const current = ++revision;
-    const latest = await passport.load();
+    try {
+      await loadBalance(current, initial);
+    } catch (error) {
+      if (current !== revision) return;
+      stale = true;
+      pending = null;
+      updateHome();
+      draw();
+      throw error;
+    }
+  }
+  async function loadBalance(current, initial) {
+    const latest = (initial && passport.snapshot?.()) || await passport.load();
     if (current !== revision) return;
     const latestOwner = latest.account?.id || null;
-    const result = latestOwner ? await request("passport/wardrobe", {}) : null;
+    const result = latestOwner
+      ? await request("passport/wardrobe", { expectedOwner: latestOwner })
+      : { balance: latest.guestPoints };
+    if (!Number.isFinite(result.balance) || (result.owner && result.owner !== latestOwner))
+      throw Error(guestCopy().pending);
     if (
       current !== revision ||
       latestOwner !== (passport.account()?.id || null)
@@ -58,8 +92,9 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
       return;
     owner = latestOwner;
     state = result;
-    if (state) selectAvatar(state.selected);
-    updateHome();
+    canImport = latest.canImport;
+    if (owner) selectAvatar(state.selected);
+    remember();
   }
   function draw() {
     if (!root?.isConnected) return;
@@ -71,19 +106,18 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
     wallet.append(
       node(
         "p",
-        state
-          ? t`${state.balance.toLocaleString(language())} Sky points`
-          : t("Choose your pilot icon."),
+        balanceLabel(),
         "wallet-balance",
       ),
     );
     summary.append(wallet);
     root.append(summary);
     let onboarding;
-    if (!state) {
+    if (!owner || canImport) {
       onboarding = node("section", undefined, "wardrobe-onboarding");
       onboarding.append(
-        node("p", t("Create a free passport to earn points and redeem icons.")),
+        node("p", guestCopy().guidance),
+        node("p", guestCopy().warning),
       );
       const join = node("button", t("Open my passport"), "wardrobe-secondary");
       join.type = "button";
@@ -180,13 +214,10 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
         button.onclick = () => {
           notice = "";
           if (unlocked) act(avatar, false);
-          else if (!state) {
-            notice = t("Create a free passport to earn points and redeem icons.");
-            draw();
-            root
-              .querySelector(".wardrobe-status")
-              ?.scrollIntoView({ block: "nearest" });
-          } else if (state.balance < avatar.cost) {
+          else if (!owner) passport.open();
+          else if (stale) open();
+          else if (canImport && state.balance < avatar.cost) passport.open();
+          else if (state.balance < avatar.cost) {
             notice = t`You need ${avatar.cost - state.balance} more Sky points.`;
             draw();
             root
@@ -226,15 +257,25 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
     const currentRevision = revision;
     draw();
     try {
-      if (state) {
-        if (redeem) await request("passport/redeem", { avatar: avatar.id });
-        const result = await request("passport/avatar", { avatar: avatar.id });
+      if (currentOwner) {
+        const body = { avatar: avatar.id, expectedOwner: currentOwner };
+        if (redeem) {
+          try {
+            await request("passport/redeem", body);
+          } catch (error) {
+            const verified = await request("passport/wardrobe", { expectedOwner: currentOwner });
+            if (!verified.owned.includes(avatar.id)) throw error;
+          }
+          if (currentRevision !== revision) return;
+        }
+        const result = await request("passport/avatar", body);
         if (
           currentOwner !== passport.account()?.id ||
           currentRevision !== revision
         )
           return;
         state = result;
+        remember();
       } else if (avatar.cost) return;
       selectAvatar(avatar.id);
       notice = t(
@@ -245,8 +286,13 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
     } catch (error) {
       if (currentRevision === revision) notice = t(error.message);
       // A redemption may have committed before an equip request lost its connection.
-      if (redeem && currentOwner === passport.account()?.id) {
-        const latest = await request("passport/wardrobe", {}).catch(() => null);
+      if (currentRevision === revision) {
+        stale = true;
+        pending = null;
+        updateHome();
+      }
+      if (currentOwner && currentOwner === passport.account()?.id) {
+        const latest = await request("passport/wardrobe", { expectedOwner: currentOwner }).catch(() => null);
         if (
           latest &&
           currentRevision === revision &&
@@ -254,7 +300,7 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
         ) {
           state = latest;
           selectAvatar(latest.selected);
-          updateHome();
+          remember();
         }
       }
     } finally {
@@ -293,6 +339,9 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
   addEventListener("rare:identity", () => {
     revision++;
     state = null;
+    stale = true;
+    cached = null;
+    canImport = false;
     owner = passport.account()?.id || null;
     pending = null;
     busy = false;
@@ -301,6 +350,7 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
       .then(draw)
       .catch(() => {});
   });
+  addEventListener("online", () => refresh().then(draw).catch(() => {}));
   addEventListener("rare:history", () =>
     refresh()
       .then(draw)
@@ -313,7 +363,7 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
   );
   updateHome();
   Promise.resolve(passport.ready)
-    .then(refresh)
+    .then(() => refresh(true))
     .catch(() => {});
   return { open };
 }

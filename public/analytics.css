@@ -41,3 +41,8 @@
   font: 10px/1.5 "DM Sans", sans-serif;
   cursor: pointer;
 }
+
+/* Leave timed questions and their input unobstructed. Settings return on exit. */
+body:is([data-view="play"], [data-view="launch"], [data-view="reveal"]) :is(.analytics-choice,.analytics-settings) {
+  display: none;
+}

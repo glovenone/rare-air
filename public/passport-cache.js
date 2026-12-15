@@ -1,6 +1,6 @@
 // This marker is a public passport ID, never an authentication capability.
 const marker = "rare:passport-owner";
-const onlineKeys = ["history", "sessions", "practice", "progression"];
+const onlineKeys = ["history", "sessions", "practice", "progression", "wallet"];
 export function reconcilePassportCache(storage, account) {
   const owner = account?.id || "guest";
   try {

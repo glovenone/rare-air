@@ -1,3 +1,4 @@
+import { relayCopy } from "./relay-copy.js";
 import { t, language } from "./i18n.js";
 import { companions, selectedCompanion } from "./companions.js";
 import { localizedPath } from "./locales.js";
@@ -26,7 +27,14 @@ export function initRelay({
   let visualScore = null;
   let feedback = "";
   let connectionFailed = false;
-  let setupCode = new URL(location.href).searchParams.get("room") || "";
+  const invitation = new URL(location.href).searchParams.get("room")?.toUpperCase() || "";
+  let setupCode = invitation;
+  let firstAttempt = false;
+  let firstTimeout = false;
+  let waitingSince = 0;
+  let english = false;
+  const words = () => relayCopy(language());
+  const mode = state => state?.ai ? "ai" : state?.english ? "english_relay" : "relay";
   let tableSize = 2;
   let isPublic = false;
   let listing = false;
@@ -81,7 +89,7 @@ export function initRelay({
       rendered = "";
       render();
     }
-    message(error.message);
+    message(error.message.startsWith("relay_") ? words().incompatible : error.message);
   }
   function stopPolling() {
     clearTimeout(poll);
@@ -104,6 +112,18 @@ export function initRelay({
       token = next.seatToken;
       delete next.seatToken;
     }
+    if (next.status === "playing" && room?.status !== "playing") {
+      firstAttempt = firstTimeout = false;
+      window.rareMetric?.("match_ready", mode(next), waitingSince ? Date.now() - waitingSince : undefined);
+      window.rareMetric?.("game_start", mode(next));
+      if (invitation && next.code === invitation) window.rareMetric?.("invite_start", mode(next));
+    }
+    if (next.status === "finished" && room?.status === "playing")
+      window.rareMetric?.("game_complete", mode(next));
+    if (!firstTimeout && next.events?.some(e => e.kind === "timeout" && e.stage === 0 && e.pilot === next.self)) {
+      firstTimeout = true;
+      window.rareMetric?.("first_timeout", mode(next));
+    }
     room = next;
     serverOffset = next.serverNow - Date.now();
     saveSeat();
@@ -114,7 +134,11 @@ export function initRelay({
   async function refresh() {
     if (busy || !dialog.open || !room) return schedulePoll();
     try {
-      accept(await request("relay/state", { code: room.code, token }));
+      if (room.fallbackAt && room.fallbackAt <= Date.now() + serverOffset)
+        return act("practice");
+      const seat = token;
+      const next = await request("relay/state", { code: room.code, token });
+      if (!busy && token === seat) accept(next);
     } catch (error) {
       connectionFailed = true;
       showFailure(error);
@@ -127,14 +151,28 @@ export function initRelay({
     message("");
     updateControls();
     try {
+      if (["create","join","match"].includes(action)) {
+        waitingSince = Date.now();
+        window.rareMetric?.("match_start", mode({ english, ai: data.ai }));
+      }
+      if (action === "answer" && !firstAttempt) {
+        firstAttempt = true;
+        window.rareMetric?.("first_answer", mode(room));
+      }
       const result = await request("relay/" + action, {
+        rules: 2, english,
         code: room?.code,
         token,
         turn: room?.turn,
         buddy: selectedCompanion().id,
         ...data,
       });
+      if (action === "practice" && result.ai) {
+        window.rareMetric?.("match_cancel", mode(room), Date.now() - waitingSince);
+        window.rareMetric?.("match_start", "ai");
+      }
       if (action === "leave") {
+        if (room.status === "waiting") window.rareMetric?.("match_cancel", mode(room));
         clearSeat();
         rendered = "";
         render();
@@ -161,12 +199,16 @@ export function initRelay({
         busy || room.players.filter((player) => !player.left).length < 2;
   }
   function tick() {
+    const countdown = dialog.querySelector("[data-fallback]");
+    if (countdown && room?.fallbackAt)
+      countdown.textContent = Math.max(0, Math.ceil((room.fallbackAt - Date.now() - serverOffset) / 1000));
     const value = dialog.querySelector("[data-relay-clock]");
     if (!value || !room?.deadline) return;
     const seconds = Math.max(
       0,
       Math.ceil((room.deadline - Date.now() - serverOffset) / 1000),
     );
+    dialog.classList.toggle("ending", seconds > 0 && seconds <= 5);
     value.textContent = String(seconds);
     value.parentElement.classList.toggle("urgent", seconds <= 8);
   }
@@ -177,12 +219,24 @@ export function initRelay({
       node("span", t("PLAY WITH FRIENDS"), "eyebrow"),
       node("h2", t("Sky Relay")),
     );
+    if (room?.english) title.append(node("strong", words().english));
+    if (room?.ai) title.append(node("p", words().practice + " · " + words().levels[room.ai-1]));
     title.querySelector("h2").id = "relay-title";
     const close = button("Close dialog", () => dialog.close(), "relay-close");
     close.textContent = "×";
     close.setAttribute("aria-label", t("Close dialog"));
     header.append(title, close);
     return header;
+  }
+  function practiceButtons(handler) {
+    const group = node("div", undefined, "relay-match-actions");
+    group.append(node("strong", words().practice));
+    words().levels.forEach((label, i) => {
+      const choice = button(label, () => handler(i + 1));
+      choice.dataset.action = "practice";
+      group.append(choice);
+    });
+    return group;
   }
   function setup() {
     const intro = node(
@@ -199,7 +253,7 @@ export function initRelay({
     name.maxLength = 24;
     name.required = true;
     name.autocomplete = "nickname";
-    name.value = savedName || passport.account()?.name || "";
+    name.value = savedName || passport.account()?.name || t("You") + Math.floor(Math.random()*1000);
     name.dir = "auto";
     nameLabel.append(name);
     const codeLabel = node("label", t("Room code"));
@@ -258,7 +312,8 @@ export function initRelay({
     });
     form.prepend(sizes, visibility);
     const matchmaking = node("div", undefined, "relay-match-actions");
-    const match = (rated) => {
+    const match = (rated, ai) => {
+      if (busy) return;
       if (!name.reportValidity()) return;
       if (rated && !passport.account()) {
         dialog.close();
@@ -267,14 +322,35 @@ export function initRelay({
       }
       savedName = name.value.trim();
       token = crypto.randomUUID();
-      act("match", { name: savedName, capacity: tableSize, rated });
+      act(ai ? "create" : "match", { name: savedName, capacity: tableSize, rated, ai });
     };
     matchmaking.append(
       button("Quick play", () => match(false), "primary"),
-      button("Rated flight", () => match(true)),
+      ...english ? [] : [button("Rated flight", () => match(true))],
       button("Browse public rooms", () => loadRooms(name.value)),
     );
-    dialog.append(intro, matchmaking, form, rules());
+    const toggle = button(words().english, () => {
+      if (busy) return;
+      english = !english;
+      savedName = name.value.trim();
+      setupCode = code.value;
+      render(true);
+    });
+    toggle.setAttribute("aria-pressed", String(english));
+    toggle.classList.add("relay-language");
+    const note = node("p", words().notice, "relay-intro");
+    note.hidden = tableSize !== 2;
+    sizes.addEventListener("click", () => note.hidden = tableSize !== 2);
+    for (const control of matchmaking.children) control.dataset.action = "match";
+    if (!setupCode) {
+      const ai = practiceButtons(level => match(false, level));
+      for (const control of [...matchmaking.querySelectorAll("button"), ...ai.querySelectorAll("button")])
+        control.type = "button";
+      nameLabel.after(matchmaking, note, ai, visibility);
+    }
+    dialog.append(intro, toggle, form);
+    if (setupCode) dialog.append(matchmaking, note, practiceButtons(level => match(false, level)));
+    dialog.append(rules());
     const publicList = node("section", undefined, "relay-public-list");
     publicList.append(
       node(
@@ -304,7 +380,7 @@ export function initRelay({
     listing = true;
     const output = dialog.querySelector(".relay-public-list");
     try {
-      const result = await request("relay/list", {});
+      const result = await request("relay/list", {rules: 2, english});
       output.replaceChildren();
       if (!result.rooms.length)
         output.append(
@@ -351,18 +427,11 @@ export function initRelay({
           "The room shares 30 seconds, with at least 8 seconds after a pass. A timeout costs one heart and starts the next stage. Clearing every answer also advances the stage.",
         ),
       ),
-      node(
-        "p",
-        t(
-          "Private flights have five stages; ten-seat, quick and rated flights have up to 30. One remaining pilot ends the flight early.",
-        ),
-      ),
-      node(
-        "p",
-        t(
-          "Rare and exceptional answers charge an extra heart: 1,500 rare meters restores one, up to five hearts. More hearts wins; altitude breaks ties.",
-        ),
-      ),
+      node("p", words().rules),
+      ...room?.rules === 1 ? [
+        node("p", t("Private flights have five stages; ten-seat, quick and rated flights have up to 30. One remaining pilot ends the flight early.")),
+        node("p", t("Rare and exceptional answers charge an extra heart: 1,500 rare meters restores one, up to five hearts. More hearts wins; altitude breaks ties.")),
+      ] : [],
       node(
         "p",
         t(
@@ -389,16 +458,19 @@ export function initRelay({
       const card = node("article", undefined, "relay-pilot");
       if (player.id === room.current) card.classList.add("active");
       if (player.left || player.hearts === 0) card.classList.add("grounded");
+      const last = room.events.at(-1);
+      if (last?.kind === "timeout" && last.pilot === player.id) card.classList.add("struck");
+      if (room.status === "finished" && player.rank === 1 && !player.left) card.classList.add("winner");
       const sky = node("div", undefined, "relay-pilot-sky");
       const balloon = node("img");
-      balloon.src = "/art/balloon.webp";
+      balloon.src = document.querySelector("#balloon img").src;
       balloon.alt = "";
       balloon.style.bottom = Math.min(48, player.score / 100) + "px";
       sky.append(balloon);
       const companion =
         companions.find((item) => item.id === player.buddy) || companions[0];
       const buddy = node("img", undefined, "relay-buddy-image");
-      buddy.src = "/art/companions/" + companion.id + ".svg";
+      buddy.src = "/art/companions/" + companion.id + ".webp";
       buddy.alt = t(companion.name);
       sky.append(buddy);
       const name = node("strong", player.name);
@@ -419,9 +491,9 @@ export function initRelay({
           "relay-pilot-score",
         ),
       );
-      card.append(node("small", t`Heart charge ${player.charge || 0}/1,500`));
+      if (room.rules !== 2) card.append(node("small", t`Heart charge ${player.charge || 0}/1,500`));
       if (player.id === room.self) card.append(node("small", t("You")));
-      else
+      else if (!player.bot)
         card.append(
           button(
             "Report pilot",
@@ -451,9 +523,9 @@ export function initRelay({
     );
     const code = node("div", undefined, "relay-room-code");
     code.append(node("span", t("Room code")), node("strong", room.code));
+    const link = publicOrigin + localizedPath("/", language()) + "?room=" + room.code;
     const invite = button("Invite friends", async () => {
-      const link =
-        publicOrigin + localizedPath("/", language()) + "?room=" + room.code;
+      window.rareMetric?.("share_action", mode(room));
       try {
         const result = await shareFlight(
           t`Join my Sky Relay flight. Room ${room.code}. ${link}`,
@@ -467,6 +539,26 @@ export function initRelay({
       }
     });
     code.append(invite);
+    if (!room.automatic && !room.ai) {
+      import("./room-qr.js").then(({ default: makeCode }) => {
+        if (!code.isConnected) return;
+        const qr = makeCode(0, "M");
+        qr.addData(link);
+        qr.make();
+        const size = qr.getModuleCount();
+        const image = document.createElement("canvas");
+        image.width = image.height = (size + 8) * 4;
+        image.setAttribute("aria-hidden", "true");
+        const ctx = image.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, image.width, image.height);
+        ctx.fillStyle = "#103749";
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+          if (qr.isDark(y, x)) ctx.fillRect(16 + x * 4, 16 + y * 4, 4, 4);
+        }
+        code.append(image);
+      }).catch(() => {}); // Code and share action stay usable offline.
+    }
     dialog.append(code, fleet());
     if (room.automatic)
       dialog.append(
@@ -478,6 +570,12 @@ export function initRelay({
           "relay-queue-note",
         ),
       );
+    if (room.fallbackAt) {
+      const seconds = node("strong");
+      seconds.dataset.fallback = "";
+      dialog.append(node("p", words().notice), seconds,
+        practiceButtons(ai => act("practice", {ai})));
+    }
     if (room.rated)
       dialog.append(
         node(
@@ -588,6 +686,16 @@ export function initRelay({
         );
       passport.load().catch(() => {});
     }
+    if (room.english) {
+      const review = node("ul", undefined, "relay-glossary");
+      for (const event of room.events) {
+        if (!event.meaning) continue;
+        const row = node("li");
+        row.append(node("bdi", event.label), " — ", node("bdi", event.meaning));
+        review.append(row);
+      }
+      dialog.append(review);
+    }
     const again = button(
       "Create another room",
       () => {
@@ -619,6 +727,7 @@ export function initRelay({
     paintedTurn = room?.turn;
     paintedCode = room?.code;
     clearInterval(clock);
+    dialog.classList.remove("ending");
     dialog.replaceChildren(shell());
     if (!room) setup();
     else {
@@ -652,14 +761,17 @@ export function initRelay({
     clock = setInterval(tick, 250);
     if (!sameTurn) dialog.scrollTop = 0;
   }
-  function open() {
+  function open(target) {
+    if (!room) { english = target === "english"; window.rareMetric?.("mode_select", english ? "english_relay" : "relay"); }
     if (!dialog.open) dialog.showModal();
     rendered = "";
     render();
     if (room) refresh();
   }
+  window.openRelay = open;
   entry.onclick = open;
   dialog.addEventListener("close", () => {
+    dialog.classList.remove("ending");
     stopPolling();
     visualScore = null;
     onFlight(null);
@@ -680,5 +792,5 @@ export function initRelay({
   addEventListener("online", () => {
     if (dialog.open && room) refresh();
   });
-  if (setupCode) open();
+  if (setupCode) { window.rareMetric?.("invite_open", "relay"); open(); }
 }

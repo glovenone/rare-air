@@ -5,6 +5,8 @@ import {
   bankInfo,
   practiceTopics,
 } from "./questions.js";
+import { challengeApi, findChallenge } from "./challenges.js";
+import { broadQuestions, englishFlight, wordMeaning } from "./flight-bank.js";
 import { withTranslations, answerLabel } from "./localization.js";
 import { resolveLocale } from "../public/locales.js";
 import type { Question } from "./questions.js";
@@ -71,7 +73,7 @@ async function state(s: Session, env: Env, language = "en") {
   return {
     id: s.id,
     day: s.day,
-    mode: s.mode,
+    mode: s.seed.startsWith("english:v1:") ? "english" : s.mode,
     name: s.name,
     round: s.round,
     done,
@@ -88,6 +90,12 @@ async function state(s: Session, env: Env, language = "en") {
       done || s.started === 0 ? null : publicQuestion(qs[s.round], language),
     answers: results.map((answer) => ({
       ...answer,
+      example: !answer.correct && s.seed.startsWith("english:v1:") ? (() => {
+        const question = qs[Number(answer.round)];
+        const { label } = question.answers[0];
+        return { label, meaning: wordMeaning(question, label, language) };
+      })() : undefined,
+      meaning: answer.correct ? wordMeaning(qs[Number(answer.round)], String(answer.label), language) : undefined,
       label: answer.correct
         ? answerLabel(qs[Number(answer.round)], String(answer.label), language)
         : answer.label,
@@ -98,6 +106,7 @@ async function state(s: Session, env: Env, language = "en") {
           answers: question.answers.map((answer) => ({
             label: answerLabel(question, answer.label, language),
             tier: answer.tier,
+            meaning: wordMeaning(question, answer.label, language),
           })),
         }))
       : null,
@@ -118,12 +127,24 @@ async function api(req: Request, env: Env) {
     .get("Cookie")
     ?.match(/(?:^|; )rare_player=([a-f0-9-]{36})(?:;|$)/)?.[1];
   let cookie = "";
+  const account = await authenticated(req, env.DB);
+  // An imported guest cookie can outlive its passport. Only a signed-in
+  // owner may continue to use the imported sessions or their share links.
+  if (player && !account && (path === "/api/start" || path === "/api/progress" || path.startsWith("/api/challenge/"))) {
+    const claimed = await env.DB.prepare(
+      "SELECT 1 FROM passport_players WHERE player=? UNION ALL SELECT 1 FROM passports WHERE player=? LIMIT 1"
+    ).bind(player, player).first();
+    if (claimed) {
+      // Only the new flight creates a persistent guest. Background progress
+      // and link requests must not race it by replacing the cookie.
+      player = path === "/api/start" ? undefined : crypto.randomUUID();
+    }
+  }
   if (!player) {
     player = crypto.randomUUID();
     cookie = `rare_player=${player}; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000${url.protocol === "https:" ? "; Secure" : ""}`;
   }
   const guest = player;
-  const account = await authenticated(req, env.DB);
   if (account) player = account.player;
   const out = (data: unknown) =>
     json(data, 200, cookie ? { "Set-Cookie": cookie } : {});
@@ -214,8 +235,21 @@ async function api(req: Request, env: Env) {
       out,
       account,
     );
+  if (path.startsWith("/api/challenge/"))
+    return challengeApi(env.DB, player, path.slice("/api/challenge/".length), b, out);
   if (path === "/api/start") {
-    const mode = b.mode === "practice" ? "practice" : "daily";
+    const challenge = await findChallenge(env.DB, b.challenge);
+    let source: Session | null = null;
+    if (b.challenge !== undefined) {
+      if (!challenge) return fail("Game not found.", 404);
+      source = await env.DB.prepare(`SELECT s.* FROM sessions s JOIN flight_challenges c
+        ON s.id=c.source WHERE c.ref=?`).bind(challenge.ref).first<Session>();
+      if (!source) return fail("Game not found.", 404);
+      b = { mode: challenge.mode, day: challenge.mode === "daily" ? challenge.day : utc() };
+    }
+    const english = b.mode === "english";
+    if (english && (b.topic !== undefined || b.chapter !== undefined)) return fail("Choose an available practice topic.");
+    const mode = english || b.mode === "practice" ? "practice" : "daily";
     const day = typeof b.day === "string" ? b.day : utc();
     if (
       !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
@@ -245,7 +279,11 @@ async function api(req: Request, env: Env) {
       if (!selected?.unlocked)
         return fail("Complete the previous chapter first.", 409);
     }
-    let s =
+    const challengeSeed = challenge && mode === "practice" ? "challenge:v1:" + challenge.ref : null;
+    const previousAttempt = (seed: string) => env.DB.prepare(
+      "SELECT * FROM sessions WHERE player=? AND seed=? AND seed LIKE 'challenge:v1:%'",
+    ).bind(player, seed).first<Session>();
+    let s = challengeSeed ? await previousAttempt(challengeSeed) :
       mode === "daily"
         ? await env.DB.prepare(
             "SELECT * FROM sessions WHERE (player=? OR player IN (SELECT player FROM passport_players WHERE account=(SELECT id FROM passports WHERE player=?))) AND day=? AND mode='daily'",
@@ -266,13 +304,22 @@ async function api(req: Request, env: Env) {
         );
       const id = crypto.randomUUID();
       const now = Date.now();
-      const seed = chapter
+      const seed = challengeSeed || (english ? "english:v1:" + id : chapter
         ? `chapter:${chapter.id}:${id}`
         : mode === "daily"
           ? day
           : topic
             ? `topic:${topic}:${id}`
-            : id;
+            : id);
+      const snapshot = () => {
+        if (english) return englishFlight();
+        if (chapter) return chapterQuestions(chapter.id);
+        const deck = schedule(seed, false, topic);
+        if (b.broad === true && mode === "practice" && !topic && !challenge) {
+          deck[0] = broadQuestions[Math.floor(Math.random() * 4)];
+        }
+        return deck;
+      };
       await env.DB.prepare(
         "INSERT OR IGNORE INTO sessions(id,player,day,mode,seed,started,created,name,questions_json) VALUES(?,?,?,?,?,?,?,?,?)",
       )
@@ -290,20 +337,23 @@ async function api(req: Request, env: Env) {
             ] +
               " " +
               id.slice(0, 4),
-          JSON.stringify(
-            chapter
-              ? chapterQuestions(chapter.id)
-              : schedule(seed, false, topic),
-          ),
+          source?.questions_json ?? JSON.stringify(snapshot()),
         )
         .run();
-      s = await env.DB.prepare(
+      s = challengeSeed ? await previousAttempt(challengeSeed) : await env.DB.prepare(
         mode === "daily"
           ? "SELECT * FROM sessions WHERE (player=? OR player IN (SELECT player FROM passport_players WHERE account=(SELECT id FROM passports WHERE player=?))) AND day=? AND mode='daily'"
           : "SELECT * FROM sessions WHERE id=? AND player=?",
       )
         .bind(...(mode === "daily" ? [player, player, day] : [id, player]))
         .first<Session>();
+    }
+    if (challenge && source && s) {
+      // Never replace an existing daily attempt or compare different puzzles.
+      const attempt = sessionQuestions(s);
+      if (sessionQuestions(source).some((q, i) => q.id !== attempt[i].id))
+        return fail("Game not found.", 409);
+      return out({ ...await state(s, env, language), target: challenge.target });
     }
     return out(await state(s!, env, language));
   }
@@ -315,16 +365,18 @@ async function api(req: Request, env: Env) {
     if (typeof b.id !== "string" || b.id.length > 50)
       return fail("Invalid game.");
     const s = await env.DB.prepare(
-      "SELECT * FROM sessions WHERE id=? AND (player=? OR player IN (SELECT player FROM passport_players WHERE account=(SELECT id FROM passports WHERE player=?)))",
+      account
+        ? "SELECT * FROM sessions WHERE id=? AND (player=? OR player IN (SELECT player FROM passport_players WHERE account=?))"
+        : "SELECT * FROM sessions WHERE id=? AND player=? AND NOT EXISTS(SELECT 1 FROM passport_players WHERE player=?) AND NOT EXISTS(SELECT 1 FROM passports WHERE player=?)",
     )
-      .bind(b.id, player, player)
+      .bind(...(account ? [b.id, player, account.id] : [b.id, player, player, player]))
       .first<Session>();
     if (!s) return fail("Game not found. Start a new game.", 404);
     if (path === "/api/resume" || s.round >= 5)
       return out(await state(s, env, language));
     if (path === "/api/next") {
       if (b.round !== s.round) return out(await state(s, env, language));
-      await env.DB.prepare(
+      const update = await env.DB.prepare(
         "UPDATE sessions SET started=? WHERE id=? AND round=? AND started=0",
       )
         .bind(Date.now(), s.id, s.round)
@@ -332,7 +384,7 @@ async function api(req: Request, env: Env) {
       const started = await env.DB.prepare("SELECT * FROM sessions WHERE id=?")
         .bind(s.id)
         .first<Session>();
-      return out(await state(started!, env, language));
+      return out({ ...await state(started!, env, language), applied: update.meta.changes === 1 });
     }
     if (!Number.isInteger(b.round) || b.round !== s.round)
       return out(await state(s, env, language));
@@ -344,7 +396,9 @@ async function api(req: Request, env: Env) {
     const timedOut = now > s.started + 30000;
     const q = sessionQuestions(s)[s.round];
     const result = evaluate(q, timedOut ? "" : b.answer.trim(), language);
-    await env.DB.batch([
+    if (s.seed.startsWith("challenge:v1:"))
+      result.points = [0, 100, 250, 500, 1000][result.tier];
+    const [insert] = await env.DB.batch([
       env.DB.prepare(
         `INSERT OR IGNORE INTO answers(session,round,question,answer,label,tier,points,correct,timed_out) SELECT id,?,?,?,?,?,?,?,? FROM sessions WHERE id=? AND round=?`,
       ).bind(
@@ -366,7 +420,7 @@ async function api(req: Request, env: Env) {
     const next = await env.DB.prepare("SELECT * FROM sessions WHERE id=?")
       .bind(s.id)
       .first<Session>();
-    return out(await state(next!, env, language));
+    return out({ ...await state(next!, env, language), applied: insert.meta.changes === 1 });
   }
   return fail("Not found.", 404);
 }

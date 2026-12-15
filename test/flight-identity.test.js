@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { readFile } from "node:fs/promises";
 import { build } from "esbuild";
@@ -20,7 +21,7 @@ const substitutes = {
 const bundled = await build({
   stdin: {
     contents: source,
-    resolveDir: new URL("../public/", import.meta.url).pathname,
+    resolveDir: fileURLToPath(new URL("../public/", import.meta.url)),
     sourcefile: "app.js",
   },
   bundle: true,
@@ -75,7 +76,7 @@ function deferred() {
   const promise = new Promise((r) => (resolve = r));
   return { promise, resolve };
 }
-async function page(handler) {
+async function page(handler, hash = '', search = '') {
   const nodes = new Map(),
     storage = new Map(),
     timeouts = [],
@@ -84,6 +85,7 @@ async function page(handler) {
     if (!nodes.has(id)) nodes.set(id, new Element());
     return nodes.get(id);
   };
+  el("timer").parentElement = new Element();
   const body = new Element();
   body.dataset.view = "home";
   const document = {
@@ -96,18 +98,20 @@ async function page(handler) {
     querySelectorAll: () => [],
   };
   const window = new EventTarget();
+  const metrics = [];
+  window.rareMetric = (...args) => metrics.push(args);
   window.scrollTo = () => {};
   const context = {
     window,
     document,
     location: {
-      href: "http://localhost/",
+      href: "http://localhost/" + search + hash,
       pathname: "/",
-      search: "",
-      hash: "",
+      search,
+      hash,
       origin: "http://localhost",
     },
-    history: { replaceState() {} },
+    history: { replaceState(_, __, url) { context.location.hash = new URL(url, context.location.origin).hash; } },
     localStorage: {
       getItem: (k) => storage.get(k) ?? null,
       setItem: (k, v) => storage.set(k, v),
@@ -116,6 +120,7 @@ async function page(handler) {
     addEventListener: window.addEventListener.bind(window),
     Event,
     CustomEvent,
+    matchMedia: () => ({ matches: false }),
     URL,
     console,
     setInterval: () => 1,
@@ -138,7 +143,7 @@ async function page(handler) {
   };
   vm.runInNewContext(bundled.outputFiles[0].text, context);
   await tick();
-  return { el, body, window, storage, timeouts, calls };
+  return { el, body, window, storage, timeouts, calls, metrics, location:context.location };
 }
 const flight = (extra = {}) => ({
   id: "old-flight",
@@ -240,4 +245,55 @@ test("flight HUD and history distinguish tiers without relying on color", async 
   const history = p.el("modal-content").children[0].children.find(node => node.className === "history-flight");
   assert.deepEqual(history.children[1].children.map(node => node.textContent), expected);
   assert.deepEqual(history.children[1].children.map(node => node.attributes.get("aria-label")), tiers);
+});
+
+test("localized practice link starts only once, never ahead of an invite", async () => {
+  const p = await page(path => flight({
+    mode: "practice", awaitingStart: path === "start", applied: path === "next",
+  }), "#practice");
+  for (let i = 0; i < 3; i++) {
+    p.timeouts.shift()();
+    await tick();
+  }
+  assert.equal(p.body.dataset.view, "play");
+  assert.equal(p.location.hash, "");
+  assert.deepEqual(p.metrics, [["mode_select","practice"],["game_start","practice"]]);
+  p.el("back-home").onclick();
+  p.window.dispatchEvent(new CustomEvent("rare:network", { detail: { connected: true } }));
+  await tick();
+  assert.equal(p.calls.filter(x=>x==="start").length,1);
+  const invited = await page(() => flight(), "#practice", "?room=ABCD");
+  assert.equal(invited.calls.includes("start"),false);
+  const friend = await page(() => flight(), "#practice", "?friend=ABCD");
+  assert.equal(friend.calls.includes("start"), false);
+});
+test("edge warning appears only during last five seconds and clears on exit", async () => {
+  for (const seconds of [6, 5, 0]) {
+    const now=Date.now();
+    const p=await page(()=>flight({serverNow:now,deadline:now+seconds*1000}));
+    await p.el("start").onclick();
+    assert.equal(p.body.dataset.warning,seconds===5 ? "on" : undefined);
+    p.el("back-home").onclick();
+    assert.equal(p.body.dataset.warning,undefined);
+  }
+});
+
+test("a stale submission cannot repeat completion metrics", async () => {
+  const p = await page(path => path === "answer"
+    ? flight({ done: true, round: 5, answers: Array(5).fill({points:0,tier:0}) })
+    : flight());
+  await p.el("start").onclick();
+  await p.el("skip").onclick();
+  assert.equal(p.metrics.some(([name]) => name === "game_complete"), false);
+});
+test("a first active answer after a skip counts without the answer text", async () => {
+  const p = await page(path => path === "answer"
+    ? flight({ applied: true, awaitingStart: true, round: 2,
+        answers: [{round:0,points:0,label:"",tier:0},{round:1,points:0,label:"secret",tier:0}] })
+    : flight({round:1,answers:[{points:0,label:"",tier:0}]}));
+  await p.el("start").onclick();
+  p.el("answer").value = "secret";
+  p.el("answer-form").onsubmit({preventDefault() {}});
+  await tick();
+  assert.deepEqual(p.metrics.at(-1), ["first_answer", "daily"]);
 });

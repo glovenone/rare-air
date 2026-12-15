@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { localD1 } from "./local-d1.mjs";
 const origin = process.env.TEST_URL || "http://127.0.0.1:8791";
 if (!["localhost", "127.0.0.1"].includes(new URL(origin).hostname))
   throw Error("Local test fixtures only");
@@ -21,9 +21,7 @@ async function call(path, body = {}, jar = cookies) {
   return { status: response.status, data: await response.json() };
 }
 const sql = (command) =>
-  execFileSync(
-    "node_modules/.bin/wrangler",
-    ["d1", "execute", "DB", "--local", "--command", command],
+  localD1(["--local", "--command", command],
     { stdio: "pipe" },
   );
 assert.equal((await call("passport/wardrobe")).status, 401);
@@ -59,10 +57,24 @@ const rows = Array.from({ length: 7 }, (_, i) => {
   return `INSERT INTO sessions(id,player,day,mode,seed,round,started,created,name,completed_at) VALUES('${id}','${privatePlayer}','${today}','practice','chapter:world-0${i + 1}:${id}',5,0,${Date.now()},'Fixture',${Date.now()}); INSERT INTO answers(session,round,question,answer,label,tier,points,correct,timed_out) VALUES('${id}',0,'fixture','','',4,5000,1,0)`;
 });
 sql(rows.join(";"));
+const guest = new Map([["rare_player", privatePlayer]]);
+assert.equal((await call("passport", {}, guest)).data.guestPoints, 420);
+assert.equal((await call("passport", {}, fixtureCookie)).data.importGain, 420);
+assert.equal((await call("passport/import", { confirm: false }, fixtureCookie)).status, 400);
+assert.equal((await call("passport/import", { confirm: true, expectedOwner: "different" }, fixtureCookie)).status, 409);
+assert.equal((await call("passport/wardrobe")).data.balance, 0);
 assert.equal(
   (await call("passport/import", { confirm: true }, fixtureCookie)).status,
   200,
 );
+assert.equal((await call("passport/import", { confirm: true }, fixtureCookie)).status, 200);
+assert.equal((await call("passport", {}, fixtureCookie)).data.imported, true);
+assert.equal((await call("passport", {}, guest)).data.guestPoints, 0);
+// Missing passport cookie, e.g. natural expiry without an explicit logout.
+const previousFlight = rows[0].match(/VALUES\('([^']+)'/)[1];
+assert.equal((await call("resume", {id: previousFlight}, guest)).status,404);
+assert.equal((await call("start", {mode:"practice"}, guest)).status,200);
+assert.notEqual(guest.get("rare_player"),privatePlayer);
 state = (await call("passport/wardrobe")).data;
 assert.equal(state.balance, 420);
 const duplicates = await Promise.all(
@@ -112,13 +124,13 @@ assert.equal(
   ).status,
   200,
 );
-const remaining = execFileSync(
-  "node_modules/.bin/wrangler",
-  [
-    "d1",
-    "execute",
-    "DB",
-    "--local",
+const shared = crypto.randomUUID();
+const rivals = [new Map([["rare_player", shared]]), new Map([["rare_player", shared]])];
+for (const jar of rivals)
+  assert.equal((await call("passport/create", { name: "Race" }, jar)).status, 200);
+const claims = await Promise.all(rivals.map(jar => call("passport/import", { confirm: true }, jar)));
+assert.deepEqual(claims.map(result => result.status).sort(), [200, 409]);
+const remaining = localD1(["--local",
     "--json",
     "--command",
     `SELECT COUNT(*) AS n FROM passport_unlocks WHERE account='${account.id}'`,

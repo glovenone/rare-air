@@ -11,6 +11,7 @@ const allPaths = [];
 
 for (const path of paths) {
   const source = (await readFile(`public${path}index.html`, "utf8"))
+    .replaceAll("\r\n", "\n")
     .replace(/<!--i18n:[\s\S]*?-->/g, "")
     .replace(/\sdata-i18n-[\w-]+="[^"]*"/g, "")
     .replace(/<!-- site-languages:start -->[\s\S]*?<!-- site-languages:end -->/g, "");
@@ -55,7 +56,7 @@ for (const path of paths) {
           return `${name}="${escape(translate(text))}"${marker}`;
         });
         tag = tag.replace(/href="(\/[^"]*\/|\/)"/g, (_, href) => `href="${localizedPath(href, locale.code)}"`);
-        return tag;
+        return tag.replace(/href="\/#(practice|english|multiplayer)"/g, (_, mode) => `href="${localizedPath("/", locale.code)}#${mode}"`);
       }
       const key = decode(part.trim().replace(/\s+/g, " "));
       if (!key || !/[A-Za-z]/.test(key)) return part;

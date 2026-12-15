@@ -1,0 +1,131 @@
+/* Launch layout. Keep the HUD in the flight view. */
+body[data-view="home"] :is(.flight-hud,.pilot-hint,.companion-stage) {display:none}
+body[data-view="home"] .home-screen {
+  --column:min(55vw,740px);
+  padding:clamp(92px,13vh,155px) 0 70px 6vw;
+}
+body[data-view="home"] .home-heading,
+body[data-view="home"] .home-dock {
+  position:relative; inset:auto; transform:none; margin:0; padding:0;
+  text-align:start; width:var(--column);
+}
+body[data-view="home"] .home-heading h1 {
+  direction:ltr; text-align:left; letter-spacing:-.065em; margin:6px 0 4px;
+  font-size:clamp(66px,7.5vw,112px); line-height:1;
+}
+[dir="rtl"] body[data-view="home"] .home-heading h1 {text-align:right}
+body[data-view="home"] .daily-label {font-size:14px;letter-spacing:.04em}
+.home-heading .daily-label:before {content:"";display:inline-block;width:30px;height:3px;background:#c63d18;margin-inline-end:10px;vertical-align:middle}
+body[data-view="home"] .balloon {position:absolute;left:78%;top:17vh;width:min(26vw,41vh)}
+.wingmate {position:absolute;left:83%;top:58vh;width:min(16vw,220px);pointer-events:none}
+.classic-art .wingmate,.home-dock .home-rule :is(span,br) { display:none }
+#home .home-rule {font-size:clamp(18px,1.55vw,24px);margin:12px 0 20px;line-height:1.35}
+#home .home-modes {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+#home .home-modes button {align-items:start;flex-direction:column;gap:7px;padding:15px;background:#fffdf6f7;border:1px solid #ffffffc9}
+#home .home-modes .mode-icon {background:none;color:#007473;font-size:32px;width:auto;height:30px;line-height:1}
+#home .mode-friends .mode-icon {color:#bd3a13;font-size:36px}
+#home .mode-english .mode-icon {color:#5045a2;font:700 24px Georgia}
+#home .mode-copy strong {font-size:22px;line-height:1.13;overflow-wrap:anywhere}
+#home .mode-copy small,#home .daily-action-copy small {font-size:15px;line-height:1.35;letter-spacing:0}
+#home .mode-copy small {color:#334f59}
+#home #start {min-height:86px;padding:16px 22px}
+#home .daily-action-copy strong {font-size:26px}
+#home .extra-modes {display:flex;gap:10px;margin-top:12px}
+#home .extra-modes button {flex:1;min-height:52px;padding:10px 14px;border:none;gap:8px}
+#home .extra-modes small,#home .extra-modes .mode-arrow {display:none}
+#home .extra-modes .mode-icon {width:26px;height:26px;font-size:22px;background:none}
+#home .extra-modes strong {font-size:18px}
+#home :is(.mode-passport,.mode-rewards) {padding:12px 16px;min-height:80px;margin-top:12px}
+#home .app-downloads,#home .home-links {background:#fffcf0e0;padding:10px;border-radius:16px;flex-wrap:wrap}
+#home :is(.app-downloads,.home-links) :is(a,button) {font-size:14px;color:#123b49}
+.flight-choice {width:100%;margin-top:12px}
+#score-image {font-size:16px;text-decoration:underline;margin:12px auto;color:#113b47}
+@media(max-width:1050px){
+  body[data-view="home"] .home-screen {--column:62vw;padding-left:4vw}
+  body[data-view="home"] .balloon {left:83%}
+  .wingmate {left:79%;top:48vh}
+  #home .home-modes button {padding:12px}
+}
+@media(max-width:800px){
+  body[data-view="home"] .home-screen {--column:100%;padding:calc(90px + env(safe-area-inset-top,0px)) 5vw 85px}
+  body[data-view="home"] .home-heading {width:65%;min-height:0}
+  body[data-view="home"] .home-heading h1 {font-size:clamp(36px,11.5vw,68px);white-space:nowrap}
+  body[data-view="home"] .balloon {left:81%;top:88px;width:min(27vw,120px)}
+  #home .wingmate {top:calc(86px + min(34vw,148px));left:65%;width:min(18vw,92px)}
+  #home .home-rule {width:64%;font-size:17px;margin:8px 0 0;min-height:clamp(76px,21vw,116px)}
+  #home .home-modes {grid-template-columns:1fr;gap:9px;margin-top:10px}
+  #home .home-modes button {flex-direction:row;align-items:center;padding:12px;min-height:76px;gap:12px}
+  #home .home-modes .mode-icon {width:34px}
+  #home .home-modes button:after {content:"↗";font-size:20px;margin-inline-start:auto}
+  #home .mode-copy strong {font-size:20px}
+  #home .mode-copy small {font-size:14px}
+  #home .daily-action-copy strong {font-size:23px}
+  #home #start {padding:14px 16px}
+  #home .extra-modes button {padding:8px}
+  #home .extra-modes strong {font-size:16px}
+  #home .extra-modes .mode-icon {display:none}
+}
+/* Opt in for comparison with ?sky=layers. */
+.layers .high-sky {opacity:clamp(0,(var(--altitude-ratio) - .255)*11,1);background:linear-gradient(#2572b4,#8acceb 49%,#fff9ed)}
+.layers .high-sky:before {
+  content:"";position:absolute;inset:0;
+  opacity:clamp(0,(var(--altitude-ratio) - .65)*10,1);
+  background:radial-gradient(circle at 14% 32%,white 1px,transparent 1.6px) 0 0/127px 151px,
+    radial-gradient(circle at 77% 12%,#ffeac7 1px,transparent 2px) 0 0/221px 189px,
+    radial-gradient(ellipse at 73% 86%,#ffdfc9,transparent 55%),
+    linear-gradient(#484283,#a099d9 31%,#d5e2fb 58%,#99c5ea);
+}
+.layers body:not([data-view="home"]) .flight-hud {background:linear-gradient(#def4ffed,#e5f6ffbf 75%,transparent)}
+.relay-room-code canvas {width:128px;height:128px;image-rendering:pixelated;max-width:100%}
+.relay-room-code:has(canvas) {flex-wrap:wrap}
+
+body[data-view="home"] :is(#foreground-canvas,#cloud-canvas) {visibility:hidden}
+#home .mode-friends .mode-icon {line-height:1}
+#home .mode-copy small {text-wrap:pretty}
+#relay-dialog .relay-setup :is(.relay-match-actions,.relay-intro) {grid-column:1/-1;margin:0}
+#relay-dialog .relay-setup label {font-size:16px;min-width:0;grid-column:1/-1}
+#relay-dialog .relay-setup {gap:14px}
+#relay-dialog .relay-setup button {white-space:normal;overflow-wrap:anywhere}
+#relay-dialog .relay-pilot strong,#relay-dialog .relay-pilot-score {font-size:14px}
+@media(max-width:800px){
+  #home .wingmate {top:calc(88px + min(25vw,114px));left:62%;width:min(16vw,82px)}
+  #home .home-heading {padding-top:6px}
+}
+
+#relay-dialog .relay-header > div {min-width:0;overflow-wrap:anywhere}
+#relay-dialog .relay-close {flex:0 0 38px;height:38px}
+#relay-dialog .relay-setup > button {grid-column:1/-1}
+#relay-dialog .relay-header .eyebrow {font-size:13px}
+#relay-dialog .relay-header h2 {font-size:clamp(24px,6vw,44px)}
+#relay-dialog :is(.relay-rules,.relay-intro,.relay-setup,.relay-public-list) {overflow-wrap:anywhere}
+#relay-dialog .relay-buddy-image {width:29%;height:auto;left:auto;right:2%}
+#friend-challenge button {font-size:16px;padding:12px 20px;border-radius:24px;background:#fff3d5;color:#57340e}
+
+body[data-view=result] .companion-stage {display:none}
+#result .report-top .eyebrow,#result-subtitle,#result .final-summary span,
+#result .final-summary small,#result .result-row small,#result .final-stop>span:not(.flight-marker) {
+  font-size:14px;letter-spacing:0;line-height:1.4;color:#344e58
+}
+#result .result-row {font-size:16px}
+#result :is(.final-stop,.final-summary > div,.result-row > div) {min-width:0;overflow-wrap:anywhere}
+#result .final-stop strong {font-size:14px;white-space:nowrap}
+#result .final-stop {text-align:center}
+#result .final-summary {padding:18px 0;gap:12px}
+#result-heading {text-wrap:balance}
+#result #friend-challenge {margin-top:10px}
+#result #friend-challenge button {width:100%}
+@media(max-width:600px){
+  #result-heading {font-size:clamp(25px,7.5vw,38px);letter-spacing:-.025em;margin-top:15px}
+  #result .final-stop>span:not(.flight-marker) {display:none}
+  #result .final-route {padding:12px 0}
+  #result .final-stop strong {font-size:13px;white-space:normal}
+  #result .final-summary > div {flex:1}
+  #result #final-score {font-size:clamp(32px,10vw,48px);letter-spacing:-.035em}
+  #home .home-links {height:auto;gap:10px 16px}
+}
+
+/* Stay above the body's solid fallback when the game locks scrolling. */
+#sky-stage {z-index:0}
+.layers body[data-view=play] .site-header,.layers body[data-view=reveal] .site-header {
+  background:linear-gradient(#e1f4ffed, #d6eeff80 75%, transparent)
+}

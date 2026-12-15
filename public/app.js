@@ -1,5 +1,7 @@
+import { englishTitle, wordFeedback } from "./english-copy.js";
 import { motionPreference } from "./motion.js";
 import { sharePreference, formatFlightShare } from "./sharing.js";
+import { friendChallenges } from "./challenges.js";
 import { initWardrobe } from "./wardrobe.js";
 import { t, language, selectLanguage, initialLanguage, applyLanguage, createLanguageSelector } from "./i18n.js";
 import { localizedPath } from "./locales.js";
@@ -95,6 +97,7 @@ function score() {
 }
 
 function practiceLabel() {
+  if (game?.mode === "english") return englishTitle[language()] || englishTitle.en;
   if (game?.chapter) return t`Chapter ${game.chapter.number} · ${t(game.chapter.label)}`;
   return puzzle?.topics?.find((topic) => topic.id === game?.topic)?.label || "Practice flight";
 }
@@ -153,7 +156,10 @@ function show(view) {
   for (const id of ["home", "launch", "play", "reveal", "result"])
     $(id).hidden = id !== view;
   document.body.dataset.view = view;
-  if (view !== "play") clearInterval(timer);
+  if (view !== "play") {
+    clearInterval(timer);
+    delete document.body.dataset.warning;
+  }
   setError();
 }
 
@@ -337,6 +343,7 @@ $("stats").onclick = () => {
     grid.append(cell);
   }
   content.append(grid);
+  challenges?.log(content);
   progression.decorateLog(content);
   const recent = history
     .slice()
@@ -437,10 +444,15 @@ function updateDailyButton() {
       : "Resume your flight"
     : "Take flight";
   const copy = element("span", undefined, "daily-action-copy");
-  copy.append(element("small", "THE DAILY CLIMB"), element("strong", label));
+  copy.append(element("strong", session ? label : "Daily Challenge"), element("small", "Five questions a day · Fly up to 5,000 m"));
   const arrow = element("span", "↑", "button-arrow");
   arrow.setAttribute("aria-hidden", "true");
   $("start").replaceChildren(copy, arrow);
+}
+
+function metricMode({ mode, day, chapter, topic }) {
+  if (mode === "daily" && day !== puzzle?.day) return "archive";
+  return chapter ? "chapter" : topic ? "topic" : mode;
 }
 
 function acceptState(data) {
@@ -449,14 +461,19 @@ function acceptState(data) {
   rememberGame();
 }
 
-async function start(mode = "daily", day = puzzle?.day, topic = null, chapter = null) {
+let invitation = null;
+const challenges = native ? null : friendChallenges({ api, language, localizedPath, openDialog, start, shareFlight, t });
+async function start(mode = "daily", day = puzzle?.day, topic = null, chapter = null, challenge = null) {
   if (busy) return;
   setBusy(true);
   setError();
   try {
+    window.rareMetric?.("mode_select", metricMode({ mode, day, topic, chapter }));
     const savedId = mode === "daily" ? storage.get("sessions", {})[day] : null;
     let data;
-    if (savedId) {
+    if (challenge) {
+      data = await api("start", { challenge });
+    } else if (savedId) {
       try {
         data = await api("resume", { id: savedId });
       } catch (error) {
@@ -464,19 +481,23 @@ async function start(mode = "daily", day = puzzle?.day, topic = null, chapter = 
         if (!error.message.includes("Game not found")) throw error;
         data = await api("start", { mode, day });
       }
-    } else data = await api("start", { mode, day, ...(topic ? { topic } : {}), ...(chapter ? { chapter } : {}) });
+    } else data = await api("start", { mode, day, ...(mode === "practice" && !native && !topic && !chapter ? { broad: true } : {}), ...(topic ? { topic } : {}), ...(chapter ? { chapter } : {}) });
+    invitation = challenge ? { id: data.id, target: data.target } : null;
     acceptState(data);
     if (game.awaitingStart && game.answers.length === 0) await launchRound();
+    if (challenge && !game.done) window.rareMetric?.("invite_start", game.mode);
     render();
     window.scrollTo({ top: 0, behavior: "instant" });
   } catch (error) {
     if (error.name === "IdentityChangedError") return;
     if (displayView === "launch") home();
+    if (challenge) return challenges.fallback(mode);
     setError(error.message);
   } finally {
     setBusy(false);
   }
 }
+window.startEnglishFlight = () => start("english");
 $("start").onclick = () => start();
 $("practice").onclick = () => start("practice");
 $("topic-practice").onclick = () => {
@@ -508,6 +529,7 @@ $("topic-practice").onclick = () => {
 $("offline-practice").hidden = !native;
 $("offline-practice").onclick = () => start("offline");
 $("play-again").onclick = () => {
+  if (game?.mode === "english") return window.startEnglishFlight();
   if (game?.chapter) return progression.openRoutes(game.chapter.route);
   start(game?.mode === "offline" ? "offline" : "practice", puzzle?.day, game?.topic || null);
 };
@@ -537,6 +559,8 @@ function render() {
   $("live-score").textContent = score().toLocaleString(language());
   answerComposing = false;
   $("answer").value = "";
+  $("answer").lang = game.mode === "english" ? "en" : language();
+  $("answer").dir = game.mode === "english" ? "ltr" : "auto";
   $("submit").replaceChildren(element("span", "Fly"), element("span", "↑"));
   renderTray("play-route");
   tick();
@@ -550,6 +574,8 @@ function tick() {
     return;
   const remaining = game.deadline - (Date.now() + serverOffset);
   const seconds = Math.max(0, Math.ceil(remaining / 1000));
+  if (seconds > 0 && seconds <= 5) document.body.dataset.warning = "on";
+  else delete document.body.dataset.warning;
   $("timer").textContent = t(seconds);
   $("timer").parentElement.classList.toggle("urgent", seconds <= 8);
   $("time-fill").style.transform =
@@ -562,14 +588,25 @@ async function submit(answer) {
   setBusy(true);
   setError();
   try {
+    const round = game.round;
     acceptState(
-      await api("answer", { id: game.id, round: game.round, answer }),
+      await api("answer", { id: game.id, round, answer }),
     );
+    // Only the tab whose write succeeded can report this transition.
+    if (game.applied) {
+      const current = game.answers.find(item => item.round === round);
+      if (round === 0 && current?.timed_out) window.rareMetric?.("first_timeout", metricMode(game));
+      if (answer && !current?.timed_out &&
+          !game.answers.some(item => item.round < round && item.label))
+        window.rareMetric?.("first_answer", metricMode(game));
+      if (round === 4 && game.done) window.rareMetric?.("game_complete", metricMode(game));
+    }
     if (game.awaitingStart || game.done) renderReveal();
     else render();
   } catch (error) {
     if (error.name === "IdentityChangedError") return;
     clearInterval(timer);
+    delete document.body.dataset.warning;
     setError(`${t(error.message)} ${t("Submit again to sync your flight.")}`);
     $("submit").textContent = t("↻");
   } finally {
@@ -615,7 +652,7 @@ function renderReveal(celebrate = true) {
     "Now that’s thinking above the clouds.",
     "An extraordinary answer. Enjoy the view up here.",
   ];
-  $("reveal-note").textContent = t(notes[tier]);
+  $("reveal-note").textContent = wordFeedback(answer, language()) || t(notes[tier]);
   $("reveal-points").textContent = t("+" + (answer?.points || 0).toLocaleString(language()));
   $("reveal-progress").textContent = t`STAGE ${game.round} OF 5`;
   $("reveal-next-note").textContent = t(game.done
@@ -640,6 +677,7 @@ async function launchRound() {
   }
   $("launch-count").textContent = t("↑");
   acceptState(await api("next", { id: game.id, round: game.round }));
+  if (game.applied && game.round === 0 && game.question) window.rareMetric?.("game_start", metricMode(game));
 }
 
 $("next").onclick = async () => {
@@ -667,6 +705,7 @@ function renderResults() {
   show("result");
   updateFlight();
   const total = score();
+  challenges?.result(game, total, invitation);
   $("play-again").textContent = t(game.chapter ? "Continue your route ↗" : "Take another flight ↗");
   $("result-heading").replaceChildren(
     element("span", total >= 2500 ? "A head for heights." : "Curiosity takes you places."),
@@ -698,7 +737,7 @@ function renderResults() {
       const text = literalElement(
         "div",
         answer.correct
-          ? answer.label
+          ? answer.meaning ? answer.label + " · " + answer.meaning : answer.label
           : answer.timed_out
             ? t("Time’s up")
             : answer.label || t("Skipped"),
@@ -723,7 +762,7 @@ function renderResults() {
       const answers = question.answers
         .map(
           (answer) =>
-            `${answer.label} (+${[0, 100, 250, 500, 1000][answer.tier].toLocaleString(language())} m)`,
+            `${answer.label}${answer.meaning ? " · " + answer.meaning : ""} (+${[0, 100, 250, 500, 1000][answer.tier].toLocaleString(language())} m)`,
         )
         .join(" · ");
       section.append(literalElement("h3", question.prompt), literalElement("p", answers));
@@ -800,6 +839,7 @@ $("share").onclick = async () => {
     t("How high can you go?"),
   ], (native ? publicOrigin : location.origin) + localizedPath("/", language()), sharePreference.includesLink());
   try {
+    window.rareMetric?.("share_action", metricMode(game));
     const outcome = await shareFlight(text);
     $("share-note").textContent = t(outcome === "cancelled"
       ? ""
@@ -827,6 +867,15 @@ async function initialize() {
       t`Next takeoff in ${Math.floor(remaining / 3600000)}h ${Math.floor((remaining % 3600000) / 60000)}m`;
     updateDailyButton();
     updateFlight();
+    const params = new URL(location.href).searchParams;
+    if (!busy && displayView === "home" && !document.querySelector("dialog[open]"))
+      await challenges?.open();
+    if (!native && !busy && displayView === "home" && location.hash === "#practice" &&
+        !document.querySelector("dialog[open]") &&
+        !["room", "friend", "passport", "challenge"].some(key => params.has(key))) {
+      history.replaceState(null, "", location.pathname + location.search);
+      await start("practice");
+    }
   } catch (error) {
     if (native) {
       $("puzzle-label").textContent = t("OFFLINE PRACTICE IS READY");
@@ -835,6 +884,9 @@ async function initialize() {
   }
 }
 
+addEventListener("hashchange", () => {
+  if (!busy && displayView === "home" && !$("modal").open) challenges?.open();
+});
 addEventListener("rare:resume", () => {
   if (displayView === "play") tick();
 });
@@ -890,3 +942,29 @@ initWardrobe({ request: api, openDialog, passport, progression });
 addEventListener("rare:identity",()=>{ flightIdentity.reset(); clearInterval(timer); game=null; home(); initialize(); });
 addEventListener("rare:history",()=>{ updateDailyButton(); updateFlight(); });
 initRelay({ request: api, shareFlight, publicOrigin, passport, onFlight: (flight) => scene?.setFlight(flight || sceneState) });
+
+$("english-entry").onclick = () => {
+  const panel = openDialog(t("English Flight"), [t("Read in your language. Answer in English.")]);
+  for (const [label, launch] of [
+    ["Play solo", () => window.startEnglishFlight()],
+    ["English relay", () => window.openRelay("english")],
+  ]) {
+    const action = element("button", label, "primary flight-choice");
+    action.onclick = () => { $("modal").close(); launch(); };
+    panel.append(action);
+  }
+};
+function openLinkedMode() {
+  if (!["#english", "#multiplayer"].includes(location.hash) || displayView !== "home" || document.querySelector("dialog[open]")) return;
+  const entry = location.hash === "#english" ? "english-entry" : "relay-entry";
+  history.replaceState(null, "", location.pathname + location.search);
+  $(entry).click();
+}
+openLinkedMode();
+addEventListener("hashchange", openLinkedMode);
+$("score-image").onclick = async () => {
+  window.rareMetric?.("share_action", metricMode(game));
+  const { saveCard } = await import("./score-card.js");
+  try { await saveCard(score(), sharePreference.includesLink() ? publicOrigin : ""); }
+  catch { $("share-note").textContent = "RARE Air · " + score() + " m"; }
+};

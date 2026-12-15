@@ -91,7 +91,7 @@ export function progressFromRecords(records, today) {
 export async function playerProgress(db, player, today) {
   const { results } = await db
     .prepare(
-      "SELECT s.day,s.mode,s.seed,s.completed_at,SUM(a.points) AS score FROM sessions s JOIN answers a ON a.session=s.id WHERE (s.player=? OR s.player IN (SELECT player FROM passport_players WHERE account=(SELECT id FROM passports WHERE player=?))) AND s.round=5 GROUP BY s.id",
+      "SELECT s.day,s.mode,s.seed,s.completed_at,SUM(a.points) AS score FROM sessions s JOIN answers a ON a.session=s.id WHERE (s.player=? OR s.player IN (SELECT player FROM passport_players WHERE account=(SELECT id FROM passports WHERE player=?))) AND s.round=5 AND (s.mode='daily' OR s.seed LIKE 'chapter:%') GROUP BY s.id",
     )
     .bind(player, player)
     .all();

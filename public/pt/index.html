@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt" dir="ltr">
   <head>
+    <meta name="rare-air-web-version" content="1.2.0" />
     <meta charset="UTF-8" />
     <meta
       name="viewport"
@@ -42,7 +43,7 @@
     <meta name="twitter:image" content="https://krillionunlimited.top/art/flight-preview.jpg" />
     <meta name="twitter:image:alt" content="Voo de trivia de respostas raras do RARE Air" data-i18n-content="RARE Air rare-answer trivia flight" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"RARE Air","url":"https://krillionunlimited.top/pt/","description":"A free daily trivia game with five open-answer questions. Rare correct answers lift a hot-air balloon higher.","applicationCategory":"GameApplication","genre":["Trivia","Educational"],"gamePlatform":["Web browser"],"playMode":"SinglePlayer","inLanguage":"pt","isAccessibleForFree":true,"image":"https://krillionunlimited.top/art/flight-preview.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"RARE Air","url":"https://krillionunlimited.top/pt/","description":"A free daily trivia game with five open-answer questions. Rare correct answers lift a hot-air balloon higher.","applicationCategory":"GameApplication","genre":["Trivia","Educational"],"gamePlatform":["Web browser"],"playMode":["SinglePlayer","MultiPlayer"],"inLanguage":"pt","isAccessibleForFree":true,"image":"https://krillionunlimited.top/art/flight-preview.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link
       rel="preload"
@@ -59,12 +60,13 @@
       crossorigin
     />
     <link rel="preload" href="/art/dawn-sky.webp" as="image" />
-    <link rel="preload" href="/art/balloon.webp" as="image" fetchpriority="high" />
+    <link rel="preload" href="/art/aerostat.webp" as="image" fetchpriority="high" />
     <link rel="stylesheet" href="/style.css" />
     <script src="/app.js" type="module"></script>
     <link rel="stylesheet" href="/relay.css" />
     <link rel="stylesheet" href="/progression.css" />
     <link rel="stylesheet" href="/home.css" />
+    <link rel="stylesheet" href="/launch.css" />
 <link rel="stylesheet" href="/passport.css"><link rel="stylesheet" href="/environments.css">
 <!-- site-analytics:start --><meta name="google-analytics-id" content="G-XQLKBWY0SS"><link rel="stylesheet" href="/analytics.css"><script src="/analytics.js" defer></script><!-- site-analytics:end -->
 <!-- site-adsense:start --><meta name="google-adsense-account" content="ca-pub-3710260158761283"><!-- site-adsense:end -->
@@ -86,7 +88,7 @@
       aria-describedby="pilot-instructions"
     >
       <span class="balloon-float"
-        ><img src="/art/balloon.webp" width="1024" height="1536" fetchpriority="high" alt="" draggable="false" /><span
+        ><img src="/art/aerostat.webp" width="1024" height="1536" fetchpriority="high" alt="" draggable="false" /><span
           class="burner-glow"
         ></span
       ></span>
@@ -140,10 +142,11 @@
     <div id="checkpoint" class="checkpoint" role="status"></div>
     <main>
       <section id="home" class="home-screen">
+        <img class="wingmate" src="/art/owl.webp" alt="" />
         <div class="home-heading">
           <div class="daily-label" id="puzzle-label"><!--i18n:THE%20DAILY%20CLIMB-->A ESCALADA DIÁRIA</div>
-          <h1><!--i18n:%0A%20%20%20%20%20%20%20%20%20%20%20%20Rare%20air-->
-            Rare air<span>.</span
+          <h1><!--i18n:%0A%20%20%20%20%20%20%20%20%20%20%20%20RARE%20-->
+            RARE <span><!--i18n:Air.-->Air.</span
             ><span class="sr-only"><!--i18n:%20%E2%80%94%20Daily%20trivia%20game--> — Jogo de trivia diário</span>
           </h1>
         </div>
@@ -154,15 +157,13 @@
             >
           </p>
           <button class="primary" id="start">
-            <span class="daily-action-copy"><small><!--i18n:THE%20DAILY%20CLIMB-->A ESCALADA DIÁRIA</small><strong><!--i18n:Take%20flight-->Decolar</strong></span><span class="button-arrow" aria-hidden="true">↑</span>
+            <span class="daily-action-copy"><small><!--i18n:Daily%20Challenge-->Desafio diário</small><strong><!--i18n:Five%20questions%20a%20day%20%C2%B7%20Fly%20up%20to%205%2C000%20m-->Cinco perguntas por dia · Até 5.000 m</strong></span><span class="button-arrow" aria-hidden="true">↑</span>
           </button>
           <nav class="home-modes" aria-label="Escolhe como jogar" data-i18n-aria-label="Choose how to play">
-            <button id="practice" class="home-mode mode-practice">
-              <span class="mode-icon" aria-hidden="true">∞</span>
-              <span class="mode-copy"><strong><!--i18n:Practice%20flight-->Voo de prática</strong><small><!--i18n:Unlimited%2C%20at%20your%20pace-->Sem limites, ao teu ritmo</small></span>
-              <span class="mode-arrow" aria-hidden="true">↗</span>
-            </button>
-            <button id="topic-practice" class="home-mode mode-topics">
+            <button id="practice" class="home-mode mode-practice"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12C9 7 7 6 5 7a5 5 0 0 0 0 10c5 1 9-11 14-10a5 5 0 0 1 0 10c-2 1-4 0-7-5"/></svg></span><span class="mode-copy"><strong><!--i18n:Unlimited%20Practice-->Treino livre</strong><small><!--i18n:Play%20freely%20or%20pick%20a%20topic-->Sem limites ou por tema</small></span></button>
+<button id="relay-entry" class="home-mode mode-friends"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2 3 14h8l-1 8 11-13h-8z"/></svg></span><span class="mode-copy"><strong><!--i18n:Multiplayer-->Multijogador</strong><small><!--i18n:Race%20the%20clock%20in%20a%20relay-->Revezamento contra o tempo</small></span></button>
+<button id="english-entry" class="home-mode mode-english"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg></span><span class="mode-copy"><strong><!--i18n:English%20Flight-->Voo em inglês</strong><small><!--i18n:Build%20vocabulary%20as%20you%20play-->Aprenda palavras jogando</small></span></button></nav>
+<div class="extra-modes"><button id="topic-practice" class="home-mode mode-topics">
               <span class="mode-icon" aria-hidden="true">◈</span>
               <span class="mode-copy"><strong><!--i18n:Pick%20a%20topic-->Escolha um tópico</strong><small><!--i18n:Follow%20your%20curiosity-->Segue a tua curiosidade</small></span>
               <span class="mode-arrow" aria-hidden="true">↗</span>
@@ -171,18 +172,14 @@
               <span class="mode-icon" aria-hidden="true">⌁</span>
               <span class="mode-copy"><strong><!--i18n:Flight%20routes%20%E2%86%97-->Rotas de voo ↗</strong><small><!--i18n:Chapters%2C%20stars%20%26%20new%20skies-->Capítulos, estrelas e novos céus</small></span>
             </button>
-            <button id="relay-entry" class="home-mode mode-friends">
-              <span class="mode-icon" aria-hidden="true">✦</span>
-              <span class="mode-copy"><strong><!--i18n:Play%20with%20friends%20%E2%86%97-->Jogue com amigos ↗</strong><small><!--i18n:Join%20a%20table.%20Chase%20the%20lead.-->Entra numa mesa e disputa a liderança.</small></span>
-            </button>
-          </nav>
+            </div>
           <button id="wardrobe-entry" class="home-mode mode-rewards">
-            <span class="reward-art" aria-hidden="true"><img id="reward-avatar" src="/art/companions/swallow.svg" width="72" height="72" alt=""><img class="reward-art-extra" src="/art/companions/moth.svg" width="42" height="42" alt=""></span>
+            <span class="reward-art" aria-hidden="true"><img id="reward-avatar" src="/art/companions/swallow.webp" width="72" height="72" alt=""><img class="reward-art-extra" src="/art/companions/moth.webp" width="42" height="42" alt=""></span>
             <span class="mode-copy"><strong><!--i18n:Icons%20%26%20rewards-->Ícones e recompensas</strong><small><!--i18n:Change%20your%20icon.%20Redeem%20earned%20points.-->Mude seu ícone. Troque os pontos que ganhar.</small><span id="reward-balance" class="reward-wallet"><!--i18n:3%20free%20icons-->3 ícones grátis</span></span>
             <span class="mode-arrow" aria-hidden="true">↗</span>
           </button>
           <button id="passport-entry" class="home-mode mode-passport">
-            <img id="pilot-avatar" class="mode-icon" src="/art/companions/swallow.svg" width="46" height="46" alt="">
+            <img id="pilot-avatar" class="mode-icon" src="/art/companions/swallow.webp" width="46" height="46" alt="">
             <span class="mode-copy"><strong id="passport-label"><!--i18n:Flight%20passport%20%E2%86%97-->Passaporte de voo ↗</strong><small id="passport-caption"><!--i18n:Save%20progress%20across%20devices-->Guarda o progresso entre dispositivos</small></span>
           </button>
           <button id="offline-practice" class="practice-link" hidden><!--i18n:%0A%20%20%20%20%20%20%20%20%20%20%20%20Offline%20practice%20%E2%86%97%0A%20%20%20%20%20%20%20%20%20%20-->
@@ -190,6 +187,8 @@
           </button>
           <!-- app-downloads:start --><nav class="app-downloads" aria-label="Baixe o aplicativo móvel" data-i18n-aria-label="Get the mobile app"><a href="https://github.com/glovenone/rare-air/releases/download/android-v1.0.13/RARE-Air-1.0.13.apk" data-download-platform="android"><!--i18n:Download%20Android%20APK%20-->Baixar APK do Android <span aria-hidden="true">↓</span></a><a href="https://apps.apple.com/us/app/rare-air-daily-trivia/id6834294339" data-download-platform="ios"><!--i18n:Apple%20App%20Store%20-->Apple App Store <span aria-hidden="true">↗</span></a><a href="https://groups.google.com/g/rare-air-android-testers"><!--i18n:Join%20Android%20test%20group%20-->Participar do grupo de testes do Android <span aria-hidden="true">↗</span></a></nav><!-- app-downloads:end -->
           <div class="home-links">
+            <a href="/pt/english-vocabulary/"><!--i18n:English%20vocabulary%20game-->Jogo de vocabulário em inglês</a>
+            <a href="/pt/multiplayer-trivia/"><!--i18n:Multiplayer%20trivia%20game-->Quiz multijogador</a>
             <a href="/pt/how-to-play/"><!--i18n:How%20to%20play-->Como jogar</a
             ><button id="archive"><!--i18n:Previous%20flights-->Voos anteriores</button
             ><span id="reset-label"><!--i18n:A%20fresh%20flight%20every%20day.-->Um voo novo todos os dias.</span>
@@ -306,6 +305,7 @@
           </div>
           <button id="result-rewards" class="result-rewards" type="button"><strong><!--i18n:Style%20%26%20rewards-->Estilo e recompensas</strong><span id="result-reward-balance"><!--i18n:Icons%2C%20companions%20%26%20trails-->Ícones, companheiros e rastos</span><span aria-hidden="true">↗</span></button>
           <p class="share-note" id="share-note" role="status"></p>
+          <button id="score-image" class="practice-link"><!--i18n:Save%20scorecard-->Salvar imagem</button>
           <div id="result-rows" class="result-rows"></div>
           <details class="answer-review">
             <summary><!--i18n:Explore%20the%20accepted%20answers%20-->Explorar as respostas aceitas <span>+</span></summary>

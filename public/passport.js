@@ -1,3 +1,4 @@
+import { guestCopy } from "./guest-copy.js";
 import { avatarImage, selectAvatar } from "./avatars.js";
 import { t, language } from "./i18n.js";
 import { startRegistration, startAuthentication } from "./vendor/passkeys.js";
@@ -15,6 +16,7 @@ export function initPassport({
     busy = false,
     view = "passport",
     recovery = null,
+    recoveryOwner = null,
     loadRevision = 0,
     loaded = false;
   let invitation = new URL(location.href).searchParams.get("friend") || "";
@@ -70,6 +72,10 @@ export function initPassport({
     const latest = await request("passport");
     if (revision !== loadRevision) return state;
     const identityChanged = loaded && state.account?.id !== latest.account?.id;
+    if (identityChanged && state.account) {
+      recovery = null;
+      pendingCode(false);
+    }
     state = latest;
     loaded = true;
     let changed = false;
@@ -123,7 +129,18 @@ export function initPassport({
     body.classList.add("passport-content");
     return body;
   }
-  function showRecovery(code) {
+  // Never persist credentials. A pending marker survives a lost create response.
+  let unconfirmed = false;
+  try { unconfirmed = !!localStorage.getItem("rare:pending-code"); } catch {}
+  function pendingCode(value) {
+    unconfirmed = value;
+    try {
+      if (value) localStorage.setItem("rare:pending-code", "1");
+      else localStorage.removeItem("rare:pending-code");
+    } catch {}
+  }
+  function showRecovery(code, owner = state.account?.id) {
+    recoveryOwner = owner;
     recovery = code;
     const body = panel(
       "Your passport is ready.",
@@ -151,6 +168,7 @@ export function initPassport({
       "Open my passport",
       async () => {
         recovery = null;
+        pendingCode(false);
         await syncIdentity();
         await open();
       },
@@ -200,16 +218,24 @@ export function initPassport({
           "Play as a guest, or create a free passport to keep your progress and play rated. No email address is required.",
         ),
       );
+      body.append(node("p", guestCopy().warning));
       const name = input("Pilot name");
       name.input.autocomplete = "nickname";
       const create = button(
         "Create a passport",
         async () => {
           if (!name.input.value.trim()) throw new Error("Enter a pilot name.");
-          const result = await request("passport/create", {
-            name: name.input.value,
-          });
-          showRecovery(result.recovery);
+          if ((await load()).account) return open();
+          pendingCode(true);
+          try {
+            const result = await request("passport/create", { name: name.input.value });
+            if (!/^[a-f0-9]{64}$/.test(result.recovery)) throw Error(guestCopy().missingCode);
+            showRecovery(result.recovery, result.owner);
+          } catch (error) {
+            if ((await load()).account) return open();
+            pendingCode(false);
+            throw error;
+          }
         },
         "primary",
       );
@@ -222,12 +248,17 @@ export function initPassport({
         recover.wrap,
         button("Restore my passport", async () => {
           await request("passport/recover", { recovery: recover.input.value });
+          pendingCode(false);
           await syncIdentity();
           await open();
         }),
       );
       status(body);
       return;
+    }
+    if (unconfirmed && !state.passkeys) {
+      if (recovery && state.account.id === recoveryOwner) return showRecovery(recovery);
+      body.append(node("p", guestCopy().missingCode));
     }
     const card = node("section", undefined, "passport-card");
     const avatar = node("img", undefined, "passport-avatar");
@@ -278,14 +309,27 @@ export function initPassport({
       await blockedPilots(body);
     } else if (view === "board") await board(body);
     else {
+      const expectedOwner = state.account.id;
       if (state.canImport)
         body.append(
+          node("strong", "\u2066+" + t`${state.importGain.toLocaleString(language())} Sky points` + "\u2069"),
+          node("p", guestCopy().warning),
           text(
             "p",
             "This browser has earlier guest flights. Import them only if they are yours.",
           ),
           button("Import this device history", async () => {
-            await request("passport/import", { confirm: true });
+            const before = await load();
+            if (before.account?.id !== expectedOwner) return open();
+            if (!before.imported) {
+              if (!before.canImport) return open();
+              try {
+                await request("passport/import", { confirm: true, expectedOwner });
+              } catch (error) {
+                const checked = await load();
+                if (checked.account?.id !== expectedOwner || !checked.imported) throw error;
+              }
+            }
             await syncIdentity();
             await open();
           }),
@@ -329,7 +373,12 @@ export function initPassport({
         );
       body.append(
         button("Sign out", async () => {
-          await request("passport/logout", {});
+          const latest = await load();
+          if (latest.account?.id !== expectedOwner) return open();
+          if (latest.canImport && !window.confirm(guestCopy().warning)) return;
+          await request("passport/logout", { expectedOwner });
+          pendingCode(false);
+          recovery = null;
           await syncIdentity();
           await open();
         }),
@@ -510,6 +559,7 @@ export function initPassport({
     run(() => open());
   return {
     ready,
+    snapshot: () => loaded ? state : null,
     open: () => run(() => open()),
     load,
     report: (target, room) => run(() => report(target, room)),

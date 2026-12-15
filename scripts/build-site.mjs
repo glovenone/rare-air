@@ -2,10 +2,19 @@ import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 import { bankInfo } from "../src/questions.js";
 import { appDownloads, androidTestGroup, googleAnalyticsId, googleAdsenseClient } from "../src/site-config.js";
 
+import { build } from "esbuild";
+await build({
+  entryPoints: ["node_modules/qrcode-generator/qrcode.js"], bundle: true,
+  format: "esm", minify: true, outfile: "public/room-qr.js",
+  banner: { js: "/*! QR Code Generator © Kazuhiko Arase, MIT license. See /room-qr-license.txt */" }
+});
 const site =
   process.env.SITE_URL || "https://krillionunlimited.top";
 const origin = new URL(site).origin;
+import { relayCopy } from "../public/relay-copy.js";
 const pages = [
+{"path":"english-vocabulary","title":"English vocabulary game — RARE Air","heading":"English vocabulary game","intro":"Read in your language. Answer in English.","description":"Play five rounds in English. After each answer, review the word and its meaning. In a relay, save your next idea until it is your turn.","sections":[["Play solo","Name a fruit or vegetable that starts with P. Try pear or plum. Each word earns the same score in every language."],["English relay","Play five rounds in English. After each answer, review the word and its meaning. In a relay, save your next idea until it is your turn."]],"target":"english"},
+{"path":"multiplayer-trivia","title":"Multiplayer trivia game — RARE Air","heading":"Multiplayer trivia game","intro":"Pass the turn with a new answer. Play against a friend by room code, try quick matching or practise with AI.","description":"Pass the turn with a new answer. Play against a friend by room code, try quick matching or practise with AI.","sections":[["Race the clock in a relay","Share one 30-second clock. Each handoff leaves at least eight seconds. Repeats cost time, so keep a second answer ready."]],"target":"multiplayer"},
   {
     path: "krillion-unlimited",
     title: "Krillion Unlimited Alternative | RARE Air Trivia Practice",
@@ -268,6 +277,8 @@ pages.push(
 );
 const navLinks = [
   ["/daily-trivia/", "Daily trivia"],
+  ["/english-vocabulary/", "English Flight"],
+  ["/multiplayer-trivia/", "Multiplayer"],
   ["/krillion-unlimited/", "Unlimited practice"],
   ["/rare-answer-trivia/", "Rare-answer trivia"],
   ["/trivia-strategy/", "Trivia tips"],
@@ -312,6 +323,8 @@ if (analyticsMetadata) {
     "Optional website analytics.",
     "When you allow analytics, the website loads Google Analytics 4 to measure visits, sessions, page views, traffic sources, device and country information, and Android or Apple download-link clicks. Google processes technical request information to deliver this service. The _ga and _ga_ cookies help distinguish visits and may persist for up to two years.",
     "The analytics tag loads after you allow it. Use Analytics settings to decline or change your choice, which is stored as rare_analytics_consent on this browser. Declining stops analytics collection and removes this website’s Google Analytics cookies. Browser privacy tools or blocked scripts can also limit collection.",
+    "With your consent, we also count game mode selections, starts, first answers, first timeouts, completed games and share actions.",
+    "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.",
     "Typed trivia answers, game session identifiers and player identifiers are excluded from analytics events. Page addresses and referrers are sent with query strings and fragments removed. Advertising storage, advertising personalization and Google signals are disabled. This website analytics integration is excluded from the packaged mobile and WeChat games.",
     "Google’s privacy information is available at https://policies.google.com/privacy and https://policies.google.com/technologies/partner-sites. Contact contact@shanxing.top for privacy questions.",
   ]);
@@ -320,13 +333,14 @@ pages.find((page) => page.path === "privacy").sections.splice(4, 0, [
   "Website advertising preparation.",
   "The website publishes a Google AdSense ownership-verification meta tag and an ads.txt authorization file for site review. Ad delivery is currently disabled. These static verification records identify the publisher account. Any future advertising activation will be reflected in this policy and the website’s privacy controls.",
 ]);
+pages.find(page => page.target === "multiplayer").sections.push(["Sky Relay", relayCopy("en").rules]);
 const socialImage = `${origin}/art/flight-preview.jpg`;
 pages.find(page => page.path === 'how-to-play').sections.push([
   'Sky Relay',
   'Invite 2–10 pilots, browse public rooms or find a quick or rated table.',
   'Each pilot has three hearts. An unused correct answer earns altitude and passes the turn. Wrong or repeated answers keep the clock running.',
   'The room shares 30 seconds, with at least 8 seconds after a pass. A timeout costs one heart and starts the next stage. Clearing every answer also advances the stage.',
-  'Private flights have five stages; ten-seat, quick and rated flights have up to 30. One remaining pilot ends the flight early. More hearts wins; altitude breaks ties. Rare answers charge extra hearts.',
+  relayCopy("en").rules,
 ]);
 pages.find(page => page.path === 'how-to-play').sections.push([
   'Style & rewards',
@@ -396,7 +410,7 @@ ${socialMetadata(page.title, page.description, url)}
 <link rel="icon" href="/favicon.svg"/><link rel="stylesheet" href="/guide.css"/>
 </head><body><header><a href="/">rare ↗</a><a href="/">Take flight ↗</a></header>
 <main><h1>${escape(page.heading)}</h1><p class="lead">${escape(page.intro)}</p>
-<a class="guide-cta" href="/">Play RARE Air ↗</a>
+${page.target ? '<a class="guide-cta" href="/#' + page.target + '">Play RARE Air ↗</a>' : page.path === "krillion-unlimited" ? '<a class="guide-cta" href="/#practice">Practice flight</a>' : '<a class="guide-cta" href="/">Play RARE Air ↗</a>'}
 ${page.sections.map(([heading, ...paragraphs]) => `<section><h2>${escape(heading)}</h2>${paragraphs.map((text) => `<p>${escape(text)}</p>`).join("")}</section>`).join("\n")}
 ${page.path === "how-to-play" ? downloads : ""}
 ${page.path === "support" ? '<p><a class="guide-cta" href="https://github.com/glovenone/rare-air/issues">Open a support issue ↗</a></p>' : ""}
