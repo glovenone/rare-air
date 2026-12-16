@@ -720,5 +720,5 @@
   "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "マッチング、待ち時間帯、招待の開封とプレイ開始も集計します。ルームコードや挑戦リンクは除外します。",
   "The connection was interrupted. Please try again.": "接続が切れました。もう一度お試しください。",
   "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.": "よくある答えは100 m、やや珍しい答えは250 m、珍しい答えは500 m、とても珍しい答えは1,000 m上昇します。5問で最大5,000 mまで飛べます。",
-  "One answer per question. An unmatched answer, a skip or a timeout earns zero points.": "回答は各問題につき1回です。回答がリストと一致しない場合、スキップ、時間切れは0点です。"
+  "One try per question. Only correct answers earn points. Skips and timeouts score zero.": "各問題の回答は1回です。正解すると得点できます。スキップや時間切れは0点です。"
 }

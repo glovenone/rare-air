@@ -2,8 +2,9 @@ import {questions as legacyQuestions} from './legacy-questions.js';
 import {bank, batches} from './bank.js';
 import {withTranslations} from './localization.js';
 import { workshop } from './workshop.js';
+import { additions, questionFamily } from './expanded.js';
 export {legacyQuestions};
-export const questions = [...legacyQuestions, ...bank, ...workshop].map(withTranslations);
+export const questions = [...legacyQuestions, ...bank, ...workshop].map(withTranslations).concat(additions);
 export const bankInfo = {bankSize:questions.length, latestBatch:batches[batches.length-1]?.batch || 'legacy'};
 export { normalize, evaluate, publicQuestion } from './answers.js';
 const topicGroups = [
@@ -59,7 +60,7 @@ export function schedule(key, legacyOnly = false, topic = null) {
     ? [...legacyQuestions]
     : [...legacyQuestions, ...bank.filter(question => !daily || question.releasedOn <= key)];
   // Studio additions are for new practice sessions. Date-based and archived flights stay immutable.
-  if (!legacyOnly && !daily) pool.push(...workshop);
+  if (!legacyOnly && !daily) pool.push(...workshop, ...additions);
   if (topic !== null) {
     const group = topicGroups.find(group => group.id === topic);
     if (!group || daily || legacyOnly) throw new Error('Choose an available practice topic.');
@@ -71,5 +72,35 @@ export function schedule(key, legacyOnly = false, topic = null) {
     const other = seed % (index + 1);
     [pool[index], pool[other]] = [pool[other], pool[index]];
   }
-  return pool.slice(0, 5).map(withTranslations);
+  if (daily || legacyOnly) return pool.slice(0, 5).map(withTranslations);
+  // Prefer distinct subjects and avoid repeating the same puzzle with new parameters.
+  const picked = [], subjects = new Set(), families = new Set();
+  // Keep some open trivia in each flight even when a topic has many generated variants.
+  for (const q of pool) {
+    if (q.family || families.has(questionFamily(q))) continue;
+    picked.push(q);
+    subjects.add(q.category);
+    families.add(questionFamily(q));
+    if (picked.length === 2) break;
+  }
+  const fresh = pool.find(q => q.family && !subjects.has(q.category)) || pool.find(q => q.family);
+  if (fresh) {
+    picked.push(fresh);
+    subjects.add(fresh.category);
+    families.add(questionFamily(fresh));
+  }
+  for (const varied of [true, false]) {
+    for (const q of pool) {
+      const family = questionFamily(q);
+      if (families.has(family) || (varied && subjects.has(q.category))) continue;
+      picked.push(q);
+      subjects.add(q.category);
+      families.add(family);
+      if (picked.length === 5) {
+        [picked[1], picked[3]] = [picked[3], picked[1]];
+        return picked.map(withTranslations);
+      }
+    }
+  }
+  return picked.concat(pool.filter(q => !picked.includes(q))).slice(0, 5).map(withTranslations);
 }

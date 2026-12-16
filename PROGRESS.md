@@ -344,3 +344,9 @@ Verified bank and site builds, 11 locales, 121 pages, TypeScript, 104 tests, nin
 One submission settles each solo question. Relay misses and duplicates pass for zero, with a new stage after a scoreless rotation. Animated cloud transfer respects reduced motion. Added [editable multilingual source tables](content/question-maintenance.md) and a [review log](content/question-review.md). 78 accepted, 3 rejected, 1 pending. Date-based daily selection unchanged. Updated analytics and guides. See [acceptance notes](docs/plans/2026-12-16-web-acceptance.md).
 
 Validated 108 tests, nine local D1/DO suites, TypeScript, site build across 11 locales and 121 pages, mobile assets, simulated relay UI and the 8790 solo miss response. Previous revision 5a5d9f6. No native version changes, push, release tag, remote migration or deployment.
+
+## 2026-12-16 · Web 1.2.0-rc.6 (local)
+
+- Added 2,646 rule-generated questions to 685 existing prompts, totaling 3,331 across 11 languages. Added a [review index](content/pool-index.md), exclusions, multilingual alias checks and mixed practice selection. Ordinary relay gained 350 candidates. Daily scheduling, stored sessions, chapters and the 40-question English deck remain unchanged.
+- Replaced dictionary-style miss copy with balloon and cloud jokes. The one-shot zero-point result remains authoritative.
+- Verified bank and site builds, type checking, 123 tests, nine local D1/DO suites and mobile asset build. Verified local puzzle metadata and 11 homepage counts, download entries and analytics loader. No new paid service. No push, tag, deployment or store action. Android and iOS release versions unchanged, shared 11-language assets built locally only. WeChat unchanged. See [acceptance](docs/plans/2026-12-16-web-acceptance.md).

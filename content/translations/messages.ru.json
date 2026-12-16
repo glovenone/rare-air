@@ -720,5 +720,5 @@
   "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "Также учитываем подбор игроков, интервалы ожидания, открытие приглашений и начало игры по ним. Коды комнат и ссылки на вызовы исключены.",
   "The connection was interrupted. Please try again.": "Соединение прервано. Попробуйте ещё раз.",
   "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.": "Обычные ответы приносят 100 метров, необычные — 250, редкие — 500, исключительные — 1 000. За пять вопросов можно набрать 5 000 метров.",
-  "One answer per question. An unmatched answer, a skip or a timeout earns zero points.": "На каждый вопрос можно ответить один раз. Если ответа нет в списке, вопрос пропущен или время вышло, вы получаете ноль очков."
+  "One try per question. Only correct answers earn points. Skips and timeouts score zero.": "Одна попытка на вопрос. Очки дают только за верный ответ. За пропуск или истечение времени начисляется ноль очков."
 }

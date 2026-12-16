@@ -337,7 +337,7 @@ test("web misses reveal zero points and advance after a single answer", async ()
   assert.equal(guesses[0].allowRetry, undefined);
   assert.equal(p.body.dataset.view, "reveal");
   assert.equal(p.el("reveal-points").textContent, "+0");
-  assert.match(p.el("reveal-note").textContent, /match/);
+  assert.match(p.el("reveal-note").textContent, /balloon/i);
   assert.equal(p.metrics.filter(([name]) => name === "first_answer").length, 1);
   assert.deepEqual(p.metrics.at(-1), ["first_miss", "daily"]);
 });

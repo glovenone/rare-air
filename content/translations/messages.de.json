@@ -720,5 +720,5 @@
   "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "Wir messen auch Spielersuche, Wartezeitbereiche, geöffnete Einladungen und Spielstarts über Einladungen. Raumcodes und Herausforderunglinks bleiben ausgeschlossen.",
   "The connection was interrupted. Please try again.": "Verbindung unterbrochen. Bitte erneut versuchen.",
   "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.": "Häufige Antworten bringen 100 Meter, ungewöhnliche 250, seltene 500 und außergewöhnliche 1.000. Mit fünf Fragen kannst du 5.000 Meter erreichen.",
-  "One answer per question. An unmatched answer, a skip or a timeout earns zero points.": "Eine Antwort pro Frage. Wird deine Antwort nicht erkannt, überspringst du die Frage oder läuft die Zeit ab, gibt es null Punkte."
+  "One try per question. Only correct answers earn points. Skips and timeouts score zero.": "Ein Versuch pro Frage. Nur richtige Antworten geben Punkte. Überspringen oder Zeitablauf ergibt null Punkte."
 }

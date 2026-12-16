@@ -66,7 +66,7 @@ const pages = [
       [
         "Why rare answers climb higher.",
         "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
-        "One answer per question. An unmatched answer, a skip or a timeout earns zero points.",
+        "One try per question. Only correct answers earn points. Skips and timeouts score zero.",
         "For a prompt such as naming a planet, several answers can be correct. Your challenge is to reach for something a little less expected. The rarity ratings are editorial difficulty choices.",
       ],
       [
@@ -98,7 +98,7 @@ const pages = [
       [
         "Turn answer rarity into altitude.",
         "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
-        "One answer per question. An unmatched answer, a skip or a timeout earns zero points.",
+        "One try per question. Only correct answers earn points. Skips and timeouts score zero.",
         "The tiers are fixed editorial ratings. They express the intended difficulty and obscurity of each answer in the curated bank.",
       ],
       [
@@ -219,7 +219,7 @@ pages.push(
       [
         "How RARE Air scores rarity.",
         "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
-        "One answer per question. An unmatched answer, a skip or a timeout earns zero points.",
+        "One try per question. Only correct answers earn points. Skips and timeouts score zero.",
         "These tiers come from the curated question bank. They do not measure what percentage of today's players typed an answer. You can inspect the accepted answers and their tiers after finishing all five stages.",
       ],
       [
@@ -253,7 +253,7 @@ pages.push(
       ],
       [
         "Keep a dependable answer in reserve.",
-        "One answer per question. An unmatched answer, a skip or a timeout earns zero points.",
+        "One try per question. Only correct answers earn points. Skips and timeouts score zero.",
         "Avoid spending the whole clock searching for a perfect answer. RARE Air gives you 30 seconds for an active prompt. The server keeps that clock running while you switch tabs or open a dialog.",
       ],
       [

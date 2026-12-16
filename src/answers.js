@@ -12,6 +12,19 @@ export function normalize(input) {
     .replace(/[^\p{L}\p{N}\p{M}]/gu, "");
 }
 
+// Signs and decimal points matter in exact puzzles. In note names # is a sharp.
+export function questionKey(question, value) {
+  if (question.family?.startsWith("music-")) {
+    return value.normalize("NFKC").trim().toLowerCase().replace(/\s/g,"")
+      .replace(/♯|sharp/g,"#").replace(/♭|flat/g,"b");
+  }
+  if (question.id?.startsWith("puzzle-") || question.family?.startsWith("calendar-")) {
+    const raw=value.normalize("NFKC").trim();
+    if (/[^\p{L}\p{N}\p{M}]/u.test(raw)) return "";
+  }
+  return normalize(value);
+}
+
 export function evaluate(question, input, language = "en") {
   if (question.english) {
     // The bank filters spellings before scoring. Never let punctuation stripping
@@ -22,12 +35,12 @@ export function evaluate(question, input, language = "en") {
     if (!match) return { correct: false, label: input, tier: 0, points: 0 };
     return { correct: true, label: match.label, tier: match.tier, points: [0,100,250,500,1000][match.tier] };
   }
-  const normalized = normalize(input);
+  const normalized = questionKey(question,input);
   const localized = question.localizations?.[language];
   let localIndex = localized?.answers.findIndex((label, index) =>
-    [label, ...(localized.aliases?.[index] || [])].some((alias) => normalize(alias) === normalized),
+    [label, ...(localized.aliases?.[index] || [])].some((alias) => questionKey(question,alias) === normalized),
   ) ?? -1;
-  if (localIndex < 0 && language === "ar" && localized && /[\u0600-\u06ff]/.test(input)) {
+  if (normalized && localIndex < 0 && language === "ar" && localized && /[\u0600-\u06ff]/.test(input)) {
     // Forgive omitted hamza only when it still identifies one answer. Its
     // position distinguishes names such as Arabic epsilon and upsilon.
     const relaxed = (value) => normalize(value).replace(/[\u0653-\u0655]/g, "");
@@ -38,7 +51,7 @@ export function evaluate(question, input, language = "en") {
   }
   const answer = localIndex >= 0 ? question.answers[localIndex] : question.answers.find((answer) =>
     [answer.label, ...answer.aliases].some(
-      (alias) => normalize(alias) === normalized,
+      (alias) => questionKey(question,alias) === normalized,
     ),
   );
   if (!answer) return { correct: false, label: input, tier: 0, points: 0 };

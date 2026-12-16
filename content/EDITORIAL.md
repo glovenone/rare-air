@@ -1,6 +1,6 @@
 # RARE question publishing
 
-[新题维护入口](question-maintenance.md) · [中文审核清单](question-review.md)
+[新题维护入口](question-maintenance.md) · [手编题审核清单](question-review.md) · [扩展题审核清单](pool-index.md)
 
 ## Daily contract
 At 07:00 Asia/Shanghai the Codex task checks current search trends and news relevant to English-speaking players. Add source-verified questions when a trend offers worthwhile new trivia. The number depends on suitable material, and a day may add zero questions. When nothing qualifies, record the review and skip creating a pack. This replaces the fixed daily quota following the owner's November 16, 2026 instruction.

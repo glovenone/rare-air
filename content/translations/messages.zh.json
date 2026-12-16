@@ -720,5 +720,5 @@
   "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "我们还统计匹配情况、等待时长区间、邀请打开和受邀开玩次数，不记录房间号或挑战链接。",
   "The connection was interrupted. Please try again.": "连接已中断，请检查网络后重试。",
   "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.": "常见答案升高 100 米，不常见答案 250 米，稀有答案 500 米，极稀有答案 1,000 米。五题最高可达 5,000 米。",
-  "One answer per question. An unmatched answer, a skip or a timeout earns zero points.": "每题只能提交一次。答案未匹配、跳过或超时，这题都不加分。"
+  "One try per question. Only correct answers earn points. Skips and timeouts score zero.": "每题提交一次，答对才得分。跳过或超时不加分。"
 }

@@ -720,5 +720,5 @@
   "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "نقيس أيضًا المطابقة وفئات وقت الانتظار وفتح الدعوات وبدء اللعب منها. نستبعد رموز الغرف وروابط التحديات.",
   "The connection was interrupted. Please try again.": "انقطع الاتصال. حاول مجددًا.",
   "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.": "تمنحك الإجابة الشائعة ١٠٠ متر وغير الشائعة ٢٥٠ والنادرة ٥٠٠ والاستثنائية ١٠٠٠. يمكنك بلوغ ٥٠٠٠ متر في خمسة أسئلة.",
-  "One answer per question. An unmatched answer, a skip or a timeout earns zero points.": "لكل سؤال إجابة واحدة فقط. تحصل على صفر إذا لم نجد إجابتك في القائمة أو تخطيت السؤال أو انتهى الوقت."
+  "One try per question. Only correct answers earn points. Skips and timeouts score zero.": "محاولة واحدة لكل سؤال. الإجابة الصحيحة وحدها تكسب نقاطًا. التخطي أو انتهاء الوقت يعني صفرًا."
 }

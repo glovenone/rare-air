@@ -1,3 +1,4 @@
+import { questionFamily } from "./expanded.js";
 import { schedule, evaluate, publicQuestion } from "./questions.js";
 import { answerLabel } from "./localization.js";
 
@@ -5,15 +6,15 @@ import { englishQuestions, broadQuestions, wordMeaning } from "./flight-bank.js"
 
 export function relayDeck(capacity, english, random = Math.random) {
   const min = capacity <= 2 ? 15 : capacity <= 4 ? 25 : capacity <= 6 ? 35 : 50;
-  const deck = (english ? englishQuestions : broadQuestions).filter(
-    q => new Set(q.answers.map(a => a.label)).size >= min,
-  );
-  // One missing-letter puzzle per flight, even in a two-seat room.
-  const letters = deck.filter(q => q.id.startsWith("studio-absent-"));
-  if (letters.length > 1) {
-    const keep = letters[Math.floor(random() * letters.length)];
-    for (const q of letters) if (q !== keep) deck.splice(deck.indexOf(q), 1);
+  const groups = new Map();
+  for (const q of english ? englishQuestions : broadQuestions) {
+    if ((q.answerCount ?? new Set(q.answers.map(a => a.label)).size) < min) continue;
+    const key = questionFamily(q);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(q);
   }
+  const deck = Array.from(groups.values(), group =>
+    group.length === 1 ? group[0] : group[Math.floor(random() * group.length)]);
   if (deck.length < 10) return [];
   for (let i = 0; i < 10; i++) {
     const j = i + Math.floor(random() * (deck.length - i));

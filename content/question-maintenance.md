@@ -31,6 +31,19 @@
 - 每题 3 到 60 个独立答案，同义词不增加答案数。按常见到冷门排列，构建时按顺序分成 1 到 4 档，落入现有的 100、250、500、1000 米计分。修改已有题的答案顺序时复核分值。
 - 题库文件只在构建时读取。运行 `npm run questions:build` 更新清单和服务端新题，再用 `npm run bank:build` 同步网站文案和各语言数量，运行 `npm run check` 与 `npm test`。若出现“校验失败”，构建终止并保留上次成功生成的题库。修复错误或明确退回问题题目，再重新构建。
 
+## 扩展题库
+
+[扩展审核清单](pool-index.md)按题号列出中文题干、标准答案、别名、独立答案数及未入选原因。清单由 [题库构建脚本](../scripts/build-pools.mjs)生成。原手编题继续使用上面的表格。
+
+要临时停用一道扩展题，请在 [暂停记录](pool-review.json) 添加题号与原因，例如 `{"board-knight-e5":"复核坐标提示"}`。执行 `npm run bank:build` 后在清单的“未入选”区查找该题号。修订后移除对应键再构建。每条规则的参数决定题号，请勿把已有题号分配给其他题意。构建遇到题干或标准答案集合重复会跳过并记录，遇到译文缺失、答案别名冲突等问题会中止。构建后运行 `npm run check` 和 `npm test`。
+
+扩展题每题有 3 至 100 个独立答案。相同答案可在多道题使用，别名与译名不单独计数。按答案顺序分档，档位未经玩家答题频率校准。题库仅在本地构建，不在答题时请求外部数据。
+
+- [词汇与字谜](../src/pools/words.js)使用已有多语词表，答案来自展示的词或给定的字母范围。拼写线索以英语为准。
+- [数字与生活推理](../src/pools/puzzles.js)按有限范围求解。[棋盘](../src/pools/board.js)按空棋盘的一步走法枚举落点。
+- [日历](../src/pools/calendar.js)用 UTC 计算[公历](https://aa.usno.navy.mil/faq/calendars)日期。[音乐](../src/pools/music.js)根据[和弦](https://openmusictheory.github.io/triads.html)和[音阶](https://openmusictheory.github.io/scales.html)的半音间隔计算，支持同音异名。
+- [地理和足球](../src/pools/atlas.js)使用[联合国会员国](https://www.un.org/en/about-us/member-states)、[联合国地理分区](https://unstats.un.org/unsd/methodology/m49/)、[World Factbook 历史资料](https://github.com/iancoleman/cia_world_factbook_api)及 [OpenFootball 世界杯数据](https://github.com/openfootball/worldcup.json)，赛果对照[国际比赛记录](https://github.com/martj42/international_results)。国名依赖 Node 的 ICU 数据，升级环境后需比对清单变动。
+
 ## 使用范围
 
 这批新题进入自由练习和对应的主题练习。普通接力按容量筛选，双人最少 15 个答案，三人最少 25 个，六人最少 35 个，十人最少 50 个。已开局的题目快照不变。每日及历史日期仍使用原始调度，章节按固定题号出题。英语学习有独立的英文拼写和释义规则。
