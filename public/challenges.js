@@ -105,7 +105,7 @@ export function friendChallenges({ api, language, localizedPath, openDialog, sta
         block.append(node("p", copy(1) + " " + meters(invitation.target) + " · " +
           (difference > 0 ? "+" : difference === 0 ? "=" : "−") + meters(Math.abs(difference))));
       }
-      block.append(button(copy(0), async () => {
+      if (!game.replay) block.append(button(copy(0), async () => {
         const content = openDialog(copy(0), []);
         try { manage(content, await api("challenge/create", { id: game.id })); }
         catch { content.append(node("p", copy(5))); }

@@ -177,7 +177,8 @@ html.calmer-sky body.relay-open:has(#relay-page.ending)::after { animation: none
 .relay-answers { margin-top:12px; background:#e2f1f5; border:2px solid #346574; }
 .relay-answers.mine { background:#fff4db; border-color:#ae4017; }
 .relay-turn { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; }
-.relay-turn bdi { min-width:0; }
+.relay-turn bdi { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.relay-turn { min-height:30px; }
 .relay-turn::before {
   content:""; flex:none; width:0; border:8px solid transparent; border-inline-start:12px solid currentColor;
   margin-inline-end:-8px;
@@ -185,18 +186,19 @@ html.calmer-sky body.relay-open:has(#relay-page.ending)::after { animation: none
 .mine .relay-turn { color:#92350e; font-size:21px; }
 #relay-page .relay-answer-form input { font-size:18px; border-color:#527380; }
 #relay-page .relay-answer-form button { font-weight:800; }
-.relay-used { max-height:6em; overflow:auto; font-size:14px; margin-bottom:0; }
+.relay-used { height:42px; overflow:auto; flex-wrap:nowrap; white-space:nowrap; font-size:14px; margin:6px 0 0; }
+.relay-used > span { flex:none; }
 .relay-answer-chip { background:white; }
 .relay-event { font-size:15px; font-weight:700; }
 [data-stage=playing] .relay-fleet {
   grid-template-columns:repeat(auto-fit,minmax(min(130px,46%),1fr)); margin:14px 0 6px;
 }
 [data-stage=playing] .relay-fleet.compact {
-  grid-template-columns:none; grid-auto-columns:clamp(126px,38vw,155px);
+  grid-auto-flow:row; grid-template-columns:repeat(auto-fit,minmax(min(112px,46%),1fr)); overflow:visible;
 }
 [data-stage=playing] .relay-pilot { background:#ffffffa8; padding:7px 4px; border-radius:16px; border:2px solid transparent; }
-[data-stage=playing] .relay-pilot.active { background:#fff4db; border-color:#ae4017; order:-2; }
-[data-stage=playing] .relay-pilot.struck:not(.active) { order:-1; }
+[data-stage=playing] .relay-pilot.active { background:#fff4db; border-color:#ae4017; }
+[data-stage=playing] .relay-pilot.self small { background:#184659; color:white; padding:2px 10px; border-radius:14px; font-weight:800; }
 [data-stage=playing] .relay-pilot-sky { height:52px; border:0; margin:0 0 3px; }
 [data-stage=playing] .relay-fleet .relay-pilot-sky > img:first-child { width:28px; height:44px; left:calc(50% - 14px); bottom:0; }
 #relay-page[data-stage=playing] .relay-buddy-image {

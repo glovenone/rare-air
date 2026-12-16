@@ -580,48 +580,129 @@ body[data-view="result"] .balloon {
 .topic-link {
   margin-top: 6px;
 }
-.topic-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+/* Subject picker and chapter browser */
+#modal:has(.topic-grid, .route-body) {
+  width: min(800px, calc(100% - 24px));
+  padding: clamp(18px, 4vw, 32px);
+  background: linear-gradient(#e3f3f3, transparent 180px), #fffcf4;
 }
-.topic-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 7px;
-  min-height: 120px;
-  padding: 16px;
-  border: 1px solid #d9e3d9;
-  border-radius: 14px;
-  background: #f2f5eb;
-  color: var(--ink);
-  text-align: left;
+#modal:has(.topic-grid, .route-body) #close-modal {
+  inset-inline: auto 12px;
+  top: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #204752;
+  background: #ffffffc9;
 }
-.topic-card:hover,
-.topic-card:focus-visible {
-  border-color: #557c70;
-  background: #e5eee1;
+#modal-content:has(.topic-grid, .route-body) h2 {
+  margin: 0;
+  padding-inline-end: 42px;
+  font-size: clamp(25px, 4vw, 34px);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
 }
-.topic-card strong {
-  font-family: var(--heading);
-  font-size: 18px;
-  letter-spacing: -0.4px;
-}
-.topic-card span {
-  font-size: 11px;
+#modal-content:has(.topic-grid, .route-body) p {
+  margin: 8px 0 18px;
+  color: #405e66;
+  font-size: 14px;
   line-height: 1.5;
-  color: #5b7467;
 }
-.topic-card small {
-  margin-top: auto;
-  font-size: 10px;
-  color: #466b5c;
+#modal :is(.topic-grid, .route-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 12px;
 }
-@media (max-width: 420px) {
-  .topic-grid {
-    grid-template-columns: 1fr;
-  }
+#modal :is(.topic-card, .route-card) {
+  --tone: #176070;
+  --wash: #d7f1f8;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  padding: 15px;
+  color: #143746;
+  text-align: start;
+  overflow-wrap: anywhere;
+  background: linear-gradient(145deg, var(--wash), white 68%);
+  border: 1px solid #14374624;
+  border-radius: 18px;
+  box-shadow: 0 3px 0 #1437460c;
+}
+#modal :is([data-subject=science], [data-subject=music]) { --tone: #594995; --wash: #e7e3ff; }
+#modal :is([data-subject=nature], [data-subject=games]) { --tone: #16644b; --wash: #d6f3df; }
+#modal :is([data-subject=movies], [data-subject=arts]) { --tone: #993e46; --wash: #ffe1da; }
+#modal :is([data-subject=books], [data-subject=everyday]) { --tone: #885014; --wash: #ffecc5; }
+#modal .route-card::before { content: none; }
+#modal :is(.topic-card, .route-card):is(:hover, :focus-visible) {
+  border-color: var(--tone);
+  box-shadow: 0 4px 12px #14374620;
+  transform: translateY(-2px);
+}
+#modal [data-subject] svg {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 13px;
+  background: white;
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#modal [data-subject] strong {
+  align-self: center;
+  font: 750 18px/1.2 var(--heading);
+}
+#modal [data-subject] > span,
+#modal [data-subject] small {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #405965;
+}
+#modal [data-subject] small {
+  color: var(--tone);
+  font-weight: 700;
+}
+#modal .topic-card small {
+  justify-self: start;
+  background: var(--wash);
+  border-radius: 14px;
+  padding: 4px 10px;
+}
+#modal .route-track {
+  height: 7px;
+  border-radius: 5px;
+  background: #dae5e8;
+}
+#modal .route-track i {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+}
+#modal .route-title {
+  padding: 16px;
+  background: var(--route-art) right center / auto 100% no-repeat, #e1f3f3;
+  border-radius: 15px;
+  text-shadow: 0 0 5px white;
+}
+#modal .chapter-path { gap: 10px; }
+#modal .chapter-card {
+  padding-inline-end: 12px;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #dae6e5;
+}
+#modal .chapter-copy small { font-size: 13px; }
+#modal .chapter-card:disabled { opacity: .72; background: #f3f4ef; }
+@media (max-width: 490px) {
+  #modal :is(.topic-card, .route-card) { padding: 12px; gap: 6px 10px; }
+  #modal [data-subject] svg { grid-row: 1 / 3; }
+  #modal [data-subject] > span:first-of-type { grid-column: 2; }
+  #modal .chapter-card { gap: 7px; }
+  #modal .chapter-copy { overflow-wrap: anywhere; }
 }
 .home-links {
   display: flex;

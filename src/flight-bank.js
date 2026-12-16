@@ -1,6 +1,6 @@
 import { lexicon } from "./flight-lexicon.js";
 
-// The four finite lists are the scope of this pilot. Keep released IDs immutable.
+import { extraBroad, extraEnglish, extraRestricted } from "./flight-sets.js";
 const copy = {
   en: "Name one|In English, name one|fruit|vegetable|mammal|bird|starts with|letters",
   zh: "说出一种|用英语写出一种|水果|蔬菜|哺乳动物|鸟类|首字母|个字母",
@@ -18,13 +18,13 @@ const languages = Object.keys(copy);
 // A plural is a spelling of the same entry. Letter-count prompts use
 // dictionary forms so the singular does not appear as a wrong-length hint.
 const irregular = new Map(Object.entries({
-  mouse:"mice", goose:"geese", wolf:"wolves", potato:"potatoes",
+  person:"people", hippopotamus:"hippopotamuses", mouse:"mice", goose:"geese", wolf:"wolves", potato:"potatoes",
   tomato:"tomatoes", mango:"mangoes", platypus:"platypuses",
 }));
 const unchanged = new Set("sheep deer cattle peafowl lettuce broccoli spinach garlic corn maize sweetcorn celery asparagus okra kale".split(" "));
 function plural(word) {
-  if (unchanged.has(word)) return [];
   if (irregular.has(word)) return [irregular.get(word)];
+  if (unchanged.has(word) || word.endsWith("s") || ["ginger","arugula","cilantro","coriander","water spinach","mustard greens","taro","garlic chives","chinese broccoli"].includes(word)) return [];
   if (/[^aeiou]y$/.test(word)) return [word.slice(0, -1) + "ies"];
   return [word + (/(ch|sh|x|s)$/.test(word) ? "es" : "s")];
 }
@@ -32,7 +32,7 @@ const groups = lexicon.map((rows, group) => rows.trim().split("\n").map((line, i
   const [english, ...translated] = line.split("|");
   if (translated.length !== languages.length) throw new Error(english);
   const [label, ...aliases] = english.split("/");
-  return { label, aliases, group, difficulty: 1 + Math.floor(i / 8),
+  return { label, aliases, group, difficulty: Math.min(4, 1 + Math.floor(i / 8)),
     meanings: translated.map(text => text.split("/")) };
 }));
 
@@ -54,7 +54,7 @@ function make(indices, english, initial = "", length = 0) {
   }));
   const localizations = Object.fromEntries(languages.map((lang, i) => {
     const strings = copy[lang].split("|");
-    const prompt = [strings[Number(english)], indices.map(n => strings[n + 2]).join(" / "),
+    const prompt = lang === "zh" ? (english ? "用英语" : "") + "写出一种" + (initial ? "以字母 " + initial.toUpperCase() + " 开头的" : length ? "英文名恰好有 " + length + " 个字母的" : "") + indices.map(n => strings[n + 2]).join("、").replace(/、([^、]+)$/, "或$1") + "。" : [strings[Number(english)], indices.map(n => strings[n + 2]).join(" / "),
       initial && strings[6] + " " + initial.toUpperCase(), length && length + " " + strings[7]]
       .filter(Boolean).join(" · ");
     return [lang, {
@@ -72,9 +72,9 @@ function make(indices, english, initial = "", length = 0) {
 
 const sets = ["0","1","2","3","01","23","02","03","12","13","012","013","023","123","0123"]
   .map(s => [...s].map(Number));
-export const broadQuestions = sets.map(set => make(set, false));
+export const broadQuestions = [...sets.map(set => make(set, false)), ...extraBroad];
 export const englishQuestions = [
-  ...sets.map(set => make(set, true)),
+  ...sets.map(set => make(set, true)), ...extraEnglish, ...extraRestricted,
   make([0], true, "p"),
   make([0,1], true, "p"),
   make([0,1,2,3], true, "p"),
@@ -84,10 +84,14 @@ export function wordMeaning(question, label, language = "en") {
   const meanings = question.answers.find(a => a.label === label)?.meanings;
   return meanings?.[languages.indexOf(language)] || meanings?.[0];
 }
+export function practiceOpener(random = Math.random) {
+  const pool = [...broadQuestions.slice(0, 4), ...extraBroad];
+  return pool[Math.floor(random() * pool.length)];
+}
 export function englishFlight(random = Math.random) {
   const choose = items => items.splice(Math.floor(random() * items.length), 1)[0];
-  const categories = englishQuestions.slice(0, 4);
+  const categories = [...englishQuestions.slice(0, 4), ...extraEnglish];
   const broad = englishQuestions.slice(4, sets.length);
-  const restricted = englishQuestions.slice(sets.length);
+  const restricted = englishQuestions.slice(sets.length + extraEnglish.length);
   return [choose(categories), choose(categories), choose(broad), choose(restricted), choose(restricted)];
 }

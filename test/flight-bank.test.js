@@ -50,3 +50,32 @@ test("spelling constraints apply before synonym resolution", () => {
   assert.ok(!evaluate(four, "kiwifruit").correct);
   assert.equal(new Set(englishFlight().map(q => q.id)).size, 5);
 });
+
+import { questions } from "../src/questions.js";
+
+test("Chinese daily prompts accept local vocabulary and keep culinary constraints", () => {
+  const find = id => questions.find(q => q.id === id);
+  const islands = find("exp-92eac625bfa1c6");
+  for (const name of ["本","九"]) assert.equal(evaluate(islands,name,"zh").correct,false);
+  assert.equal(evaluate(islands,"本州岛","zh").correct,true);
+  const stock = find("exp-ca8d16b7d09562");
+  for (const name of ["胡萝卜","洋葱","西芹","芹菜","celery"])
+    assert.ok(evaluate(stock,name,"zh").correct,name);
+  assert.equal(evaluate(stock,"白菜","zh").correct,false);
+  for (const [word, expected] of [["甜","Sweet"],["周三","Wednesday"],["三月","March"],["中锋","Center"],["钠","Sodium"]]) {
+    const q = questions.find(q=>q.localizations.zh.answers.includes(word) || q.localizations.zh.aliases.some(a=>a.includes(word)));
+    assert.equal(evaluate(q,word,"zh").label,expected);
+  }
+});
+
+test("open categories cover regional produce without allowing a wrong category or tier", () => {
+  const veg = broadQuestions.find(q => q.id === "broad-v1-1-0");
+  for (const name of ["白菜","小白菜","大白菜","青菜","空心菜","白萝卜","韭菜","土豆","番茄","豆角","青椒","丝瓜","芹菜","花菜","西蓝花","西兰花","冬瓜","莲藕","辣椒","茼蒿","山药","油麦菜","茄子","菠菜","豇豆","大葱","小葱","菜花","黄瓜","生姜","苦瓜","藕","葱","豆芽"]) {
+    const hit = evaluate(veg,name,"zh");
+    assert.ok(hit.correct && hit.points > 0, name);
+  }
+  for (const name of ["苹果","白菜汤","牛肉","菜",""]) assert.equal(evaluate(veg,name,"zh").correct,false);
+  assert.equal(evaluate(veg,"西蓝花","zh").label,evaluate(veg,"broccoli","en").label);
+  assert.equal(evaluate(veg,"洋芋","zh").label,evaluate(veg,"马铃薯","zh").label);
+  for(const q of [...broadQuestions,...englishQuestions]) assert.ok(q.answers.every(a=>a.tier>=1 && a.tier<=4));
+});

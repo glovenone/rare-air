@@ -6,6 +6,31 @@ import {
 import { t, language } from "./i18n.js";
 import { flightTrails, selectedTrail, selectTrail } from "./trails.js";
 
+const subjectPaths = {
+  world: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
+  science: "M5 12a7 7 0 1 1 14 0 7 7 0 1 1-14 0M5 10C-10 26 34 5 19 8M19 2v3m-1.5-1.5h3",
+  nature: "M5 18C-1 5 13 8 20 3c1 13-4 20-15 15Zm-2 3 11-10",
+  movies: "M3 9h18v11H3zM3 9 2 5l18-3 1 4ZM8 4l3 3m3-4 3 3M10 12l5 2.5-5 2.5z",
+  books: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+  music: "M9 17V5l11-2v12M9 9l11-2M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m11-2a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0",
+  games: "M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5Zm1 3v4m-2-2h4m5 1h.1m2-2h.1",
+  arts: "M12 2a10 10 0 1 0 0 20c5 0-3-7 4-7 9 0 7-13-4-13ZM7 9h.5M11 6.5h.5M16 8h.5M6 14h.5",
+  everyday: "M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9",
+};
+
+export function decorateSubject(button, id) {
+  if (!Object.hasOwn(subjectPaths, id)) return;
+  button.dataset.subject = id;
+  const ns = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(ns, "svg");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", subjectPaths[id]);
+  icon.append(path);
+  button.append(icon);
+}
+
 export function initProgression({ request, openDialog, startChapter }) {
   let progress = null;
   let cached = false;
@@ -62,10 +87,7 @@ export function initProgression({ request, openDialog, startChapter }) {
           ).length;
           const button = node("button", undefined, "route-card");
           button.type = "button";
-          button.style.setProperty(
-            "--route-art",
-            `url(/art/routes/${route.id}.svg)`,
-          );
+          decorateSubject(button, route.id);
           button.append(
             node("strong", t(route.label)),
             node("span", t(route.description)),
@@ -75,14 +97,10 @@ export function initProgression({ request, openDialog, startChapter }) {
             ),
           );
           const track = node("span", undefined, "route-track");
-          for (const chapter of route.chapters)
-            track.append(
-              node(
-                "i",
-                chapter.completed ? "✓" : "",
-                chapter.completed ? "complete" : "",
-              ),
-            );
+          track.setAttribute("aria-hidden", "true");
+          const fill = node("i");
+          fill.style.width = (100 * completed / route.chapters.length) + "%";
+          track.append(fill);
           button.append(track);
           button.onclick = () => openRoutes(route.id);
           grid.append(button);
@@ -92,7 +110,9 @@ export function initProgression({ request, openDialog, startChapter }) {
         const back = node("button", t("← All routes"), "back");
         back.type = "button";
         back.onclick = () => openRoutes();
-        body.append(back, node("h3", t(route.label), "route-title"));
+        const title = node("h3", t(route.label), "route-title");
+        title.style.setProperty("--route-art", "url(/art/routes/" + route.id + ".svg)");
+        body.append(back, title);
         const path = node("div", undefined, "chapter-path");
         for (const chapter of route.chapters) {
           const button = node("button", undefined, "chapter-card");

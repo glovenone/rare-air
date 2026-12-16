@@ -10,7 +10,7 @@ import { localizedPath } from "./locales.js";
 import { initPassport } from "./passport.js";
 import { setEnvironment } from "./environments.js";
 import { initRelay } from "./relay.js";
-import { initProgression } from "./progression.js";
+import { initProgression, decorateSubject } from "./progression.js";
 import {
   request as platformRequest,
   native,
@@ -439,9 +439,17 @@ $("sound").onclick = async () => {
   }
 };
 
+function forgetDaily(day, id) {
+  const sessions = storage.get("sessions", {});
+  if (sessions[day] !== id) return;
+  delete sessions[day];
+  storage.set("sessions", sessions);
+}
+
 function rememberGame() {
   if (game.mode === "daily") {
     const sessions = storage.get("sessions", {});
+    if (game.done) return forgetDaily(game.day, game.id);
     sessions[game.day] = game.id;
     storage.set("sessions", sessions);
   } else storage.set("practice", game.id);
@@ -449,14 +457,8 @@ function rememberGame() {
 
 function updateDailyButton() {
   const session = storage.get("sessions", {})[puzzle?.day];
-  const complete = storage.get("history", {})[puzzle?.day];
-  const label = session
-    ? complete
-      ? "View your flight"
-      : "Resume your flight"
-    : "Take flight";
   const copy = element("span", undefined, "daily-action-copy");
-  copy.append(element("strong", session ? label : "Daily Challenge"), element("small", "Five questions a day · Fly up to 5,000 m"));
+  copy.append(element("strong", session ? "Resume your flight" : "Daily Challenge"), element("small", "Five questions a day · Fly up to 5,000 m"));
   const arrow = element("span", "↑", "button-arrow");
   arrow.setAttribute("aria-hidden", "true");
   $("start").replaceChildren(copy, arrow);
@@ -484,16 +486,19 @@ async function start(mode = "daily", day = puzzle?.day, topic = null, chapter = 
     const savedId = mode === "daily" ? storage.get("sessions", {})[day] : null;
     let data;
     if (challenge) {
-      data = await api("start", { challenge });
+      data = await api("start", { challenge, restart: true });
     } else if (savedId) {
       try {
         data = await api("resume", { id: savedId });
       } catch (error) {
         if (error.name === "IdentityChangedError") throw error;
         if (!error.message.includes("Game not found")) throw error;
-        data = await api("start", { mode, day });
       }
-    } else data = await api("start", { mode, day, ...(mode === "practice" && !native && !topic && !chapter ? { broad: true } : {}), ...(topic ? { topic } : {}), ...(chapter ? { chapter } : {}) });
+      if (!data || data.done) {
+        forgetDaily(day, savedId);
+        data = await api("start", { mode, day, restart: true });
+      }
+    } else data = await api("start", { mode, day, ...(mode === "daily" ? { restart: true } : {}), ...(mode === "practice" && !native && !topic && !chapter ? { broad: true } : {}), ...(topic ? { topic } : {}), ...(chapter ? { chapter } : {}) });
     invitation = challenge ? { id: data.id, target: data.target } : null;
     acceptState(data);
     if (game.awaitingStart && game.answers.length === 0) await launchRound();
@@ -526,6 +531,7 @@ $("topic-practice").onclick = () => {
   for (const topic of topics) {
     const button = element("button", undefined, "topic-card");
     button.type = "button";
+    decorateSubject(button, topic.id);
     button.append(
       element("strong", topic.label),
       element("span", topic.description),
@@ -548,12 +554,18 @@ $("play-again").onclick = () => {
 };
 
 function home() {
+  game = null;
+  invitation = null;
   show("home");
   updateFlight();
   updateDailyButton();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
-$("back-home").onclick = $("result-home").onclick = home;
+$("back-home").onclick = $("result-home").onclick = () => {
+  // Only an explicit exit discards recovery. A failed launch or reload keeps it.
+  if (game?.mode === "daily") forgetDaily(game.day, game.id);
+  home();
+};
 
 const feedback = literalElement("div");
 feedback.id = "answer-feedback";

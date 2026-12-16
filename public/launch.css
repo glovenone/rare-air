@@ -63,7 +63,10 @@ body[data-view=home] #home :is(.home-heading,.home-dock),.language-hub {
   box-shadow:0 3px 10px #14384214;gap:8px;justify-content:center;
 }
 #home :is(.extra-modes,.pilot-tools) strong {font-size:15px;line-height:1.3}
-#home .extra-modes .mode-icon {background:none;font-size:22px;width:22px;height:22px}
+#home .extra-modes button {padding:7px;padding-inline:9px 17px;gap:9px}
+#home .extra-modes .mode-icon {width:32px;height:32px;border-radius:50%;background:#ffebbd;color:#894f16}
+#home .extra-modes .mode-routes .mode-icon {background:#cff1e8;color:#12635f}
+#home .extra-modes #practice .mode-icon {background:#ffffff20}
 #home .extra-modes svg {width:22px;height:22px}
 #home .extra-modes #practice {background:#143c49;border-color:#143c49;color:white}
 #home #practice :is(.mode-icon,strong) {color:white;font-size:17px}
@@ -108,7 +111,10 @@ body[data-view=home] #home :is(.home-heading,.home-dock),.language-hub {
   #home .home-modes .mode-icon,#home #start:before,#english .flight-choice:before {flex:0 0 44px;width:44px;height:44px;font-size:28px}
   #home .mode-icon svg {width:24px;height:24px}
   #home :is(.extra-modes,.pilot-tools) button {padding:7px 11px}
-  #home .extra-modes button:not(#practice) .mode-icon {display:none}
+  #home .extra-modes button {padding:6px;padding-inline-end:11px;gap:6px}
+  #home .extra-modes .mode-icon {width:26px;height:26px}
+  #home .extra-modes .mode-icon svg {width:18px;height:18px}
+  #home .extra-modes #practice strong {font-size:15px}
   #home .app-downloads {margin-top:24px}
   #home .extra-modes {margin:21px auto 10px}
   #home :is(.home-links,.app-downloads) {gap:7px}
@@ -116,7 +122,6 @@ body[data-view=home] #home :is(.home-heading,.home-dock),.language-hub {
 @media(max-width:370px){
   #home .extra-modes button {padding:7px 8px}
   #home .extra-modes strong,#home .extra-modes #practice strong {font-size:14px}
-  #home .extra-modes #practice .mode-icon {display:none}
 }
 @media(max-height:760px) and (min-width:851px){
   body[data-view=home] #home {padding-top:76px;padding-bottom:20px}
@@ -164,4 +169,12 @@ body[data-view=result] .companion-stage {display:none}
 #sky-stage {z-index:0}
 .layers body[data-view=play] .site-header,.layers body[data-view=reveal] .site-header {
   background:linear-gradient(#e1f4ffed, #d6eeff80 75%, transparent)
+}
+
+/* Keep the three secondary modes in one row on phones. */
+@media(max-width:620px) {
+  #home .extra-modes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:7px}
+  #home .extra-modes button {display:flex;flex-direction:column;justify-content:flex-start;gap:5px;padding:8px 4px;border-radius:18px}
+  #home .extra-modes .mode-copy {text-align:center;max-width:100%;overflow-wrap:anywhere}
+  #home .extra-modes strong,#home .extra-modes #practice strong {font-size:14px;letter-spacing:0}
 }

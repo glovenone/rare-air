@@ -51,6 +51,9 @@
           ],
           "Bishop": [
             "主教"
+          ],
+          "Knight": [
+            "午马"
           ]
         }
       },
@@ -338,7 +341,8 @@
           "Application": [
             "应用"
           ]
-        }
+        },
+        "prompt": "说出经典七层OSI网络模型中的一层。"
       },
       "exp-3cf5ef7cccf41d": {
         "answers": {
@@ -346,7 +350,8 @@
           "Abstraction": "抽象",
           "Inheritance": "继承",
           "Polymorphism": "多态"
-        }
+        },
+        "prompt": "在常见的四支柱模型中，写出面向对象编程的一个支柱。"
       },
       "exp-dd8f28df8fc892": {
         "answers": {
@@ -354,7 +359,8 @@
           "Consistency": "一致性",
           "Isolation": "隔离性",
           "Durability": "持久性"
-        }
+        },
+        "prompt": "在ACID中，写出一个数据库事务属性。"
       },
       "exp-fd776f979c8928": {
         "answers": {
@@ -370,14 +376,16 @@
           "Boolean": [
             "布尔"
           ]
-        }
+        },
+        "prompt": "写出一个基本JSON值类型，不包括数组和对象。"
       },
       "exp-e010b6e5fcba24": {
         "answers": {
           "Modified": "已修改",
           "Staged": "已暂存",
           "Committed": "已提交"
-        }
+        },
+        "prompt": "在Git的基本修改-暂存-提交模型中，写出一个状态。"
       },
       "exp-a4eddea09f20ed": {
         "answers": {
@@ -389,7 +397,8 @@
           "Confidentiality": [
             "保密性"
           ]
-        }
+        },
+        "prompt": "写出CIA信息安全三元组的组成部分。"
       },
       "disney": {
         "answers": {
@@ -405,7 +414,8 @@
       "exp-81758f0c0fbe22": {
         "answers": {
           "Captain Falcon": "飞隼队长"
-        }
+        },
+        "prompt": "写出1999年任天堂64版《任天堂明星大乱斗》中的原始可玩格斗家之一。"
       },
       "exp-a48b9f233aaa1f": {
         "answers": {
@@ -426,8 +436,15 @@
       },
       "exp-674c20d29e5cfc": {
         "answers": {
-          "Tennessine": "鿬"
-        }
+          "Tennessine": "鿬",
+          "Fluorine": "氟",
+          "Chlorine": "氯",
+          "Bromine": "溴",
+          "Iodine": "碘",
+          "Astatine": "砹"
+        },
+        "prompt": "写出一种卤族元素。",
+        "aliases": {}
       },
       "exp-26f5b5b3d6f2fe": {
         "answers": {
@@ -458,8 +475,12 @@
           ],
           "Bishop": [
             "主教"
+          ],
+          "Knight": [
+            "午马"
           ]
-        }
+        },
+        "prompt": "写出国际象棋中允许作为兵升变选择的棋子之一。"
       },
       "cards": {
         "aliases": {
@@ -469,7 +490,8 @@
           "Clubs": [
             "草花"
           ]
-        }
+        },
+        "prompt": "说出一副标准法式扑克牌中的一种花色。"
       },
       "daily-20261115-harry-potter-seven-novels": {
         "answers": {
@@ -528,7 +550,8 @@
           "Saturn": "土星",
           "Mercury": "水星"
         },
-        "aliases": {}
+        "aliases": {},
+        "prompt": "不用望远镜，在地球上通常能用肉眼看见哪五颗行星？写出一颗。"
       },
       "exp-777847c8960a10": {
         "answers": {
@@ -537,7 +560,8 @@
           "Uranus": "天王星",
           "Neptune": "海王星"
         },
-        "aliases": {}
+        "aliases": {},
+        "prompt": "太阳系中有哪些行星有光环？写出一颗即可。"
       },
       "exp-2bdb9129038074": {
         "answers": {
@@ -546,7 +570,8 @@
           "Venus": "金星",
           "Mercury": "水星"
         },
-        "aliases": {}
+        "aliases": {},
+        "prompt": "写出太阳系中的一颗类地行星。"
       },
       "daily-20261114-holst-planets-movements": {
         "answers": {
@@ -654,6 +679,1827 @@
             "乔治亚大学",
             "佐治亚",
             "乔治亚"
+          ]
+        }
+      },
+      "exp-552ce6a66ab2ab": {
+        "prompt": "英语代词的主格、宾格和所有格中，任选一种写出它的名称。",
+        "answers": {
+          "Nominative": "主格",
+          "Objective": "宾格",
+          "Possessive": "所有格"
+        },
+        "aliases": {
+          "Possessive": [
+            "属格"
+          ]
+        }
+      },
+      "exp-0fb5434f3a93eb": {
+        "prompt": "写出一门常说的五大罗曼语族语言。",
+        "answers": {
+          "Spanish": "西班牙语",
+          "French": "法语",
+          "Italian": "意大利语",
+          "Portuguese": "葡萄牙语",
+          "Romanian": "罗马尼亚语"
+        },
+        "aliases": {
+          "Spanish": [
+            "西语",
+            "西班牙文"
+          ],
+          "French": [
+            "法文"
+          ],
+          "Italian": [
+            "意语",
+            "意大利文"
+          ],
+          "Portuguese": [
+            "葡语",
+            "葡萄牙文"
+          ],
+          "Romanian": [
+            "罗马尼亚文"
+          ]
+        }
+      },
+      "exp-9ae140abdd5469": {
+        "prompt": "写出一种斯堪的纳维亚大陆北日耳曼语言。",
+        "answers": {
+          "Swedish": "瑞典语",
+          "Danish": "丹麦语",
+          "Norwegian": "挪威语"
+        },
+        "aliases": {
+          "Swedish": [
+            "瑞典文"
+          ],
+          "Danish": [
+            "丹麦文"
+          ],
+          "Norwegian": [
+            "挪威文"
+          ]
+        }
+      },
+      "exp-6088f556dbc33a": {
+        "prompt": "人的舌头能感知五种基本味道，请写出一种。",
+        "answers": {
+          "Sweet": "甜",
+          "Sour": "酸",
+          "Salty": "咸",
+          "Bitter": "苦",
+          "Umami": "鲜"
+        },
+        "aliases": {
+          "Sweet": [
+            "甜味",
+            "甜的"
+          ],
+          "Sour": [
+            "酸味",
+            "酸的"
+          ],
+          "Salty": [
+            "咸味",
+            "咸的",
+            "鹹"
+          ],
+          "Bitter": [
+            "苦味",
+            "苦的"
+          ],
+          "Umami": [
+            "鲜味",
+            "鲜美",
+            "鮮"
+          ]
+        }
+      },
+      "exp-bd34ec0b47d9c8": {
+        "prompt": "经典法餐有五种基础酱汁，写出其中一种。",
+        "answers": {
+          "Bechamel": "贝夏梅尔酱",
+          "Veloute": "丝绒酱",
+          "Espagnole": "西班牙酱",
+          "Hollandaise": "荷兰酱",
+          "Tomato": "番茄酱"
+        },
+        "aliases": {
+          "Bechamel": [
+            "白酱",
+            "白汁",
+            "奶油白酱"
+          ],
+          "Veloute": [
+            "天鹅绒酱",
+            "白高汤酱"
+          ],
+          "Espagnole": [
+            "褐酱",
+            "棕酱"
+          ],
+          "Hollandaise": [
+            "荷兰汁"
+          ],
+          "Tomato": [
+            "西红柿酱",
+            "番茄汁"
+          ]
+        }
+      },
+      "exp-1ebdde1ebd0c67": {
+        "prompt": "经典尼格罗尼鸡尾酒由三种酒等量调成，写出其中一种。",
+        "answers": {
+          "Gin": "金酒",
+          "Campari": "金巴利",
+          "Sweet vermouth": "甜味美思"
+        },
+        "aliases": {
+          "Gin": [
+            "琴酒",
+            "杜松子酒"
+          ],
+          "Campari": [
+            "金巴利苦酒",
+            "坎帕里"
+          ],
+          "Sweet vermouth": [
+            "甜苦艾酒",
+            "甜红味美思"
+          ]
+        }
+      },
+      "exp-b415de8d26063b": {
+        "prompt": "经典边车鸡尾酒（Sidecar）的三种原料中，写出一种。",
+        "answers": {
+          "Cognac": "干邑",
+          "Orange liqueur": "橙味利口酒",
+          "Lemon juice": "柠檬汁"
+        },
+        "aliases": {
+          "Cognac": [
+            "干邑白兰地"
+          ],
+          "Orange liqueur": [
+            "橙酒",
+            "君度",
+            "橙皮酒"
+          ],
+          "Lemon juice": [
+            "鲜柠檬汁"
+          ]
+        }
+      },
+      "exp-50713e4c32db1e": {
+        "prompt": "蛋白霜按经典制作方法分为三种，写出其中一种。",
+        "answers": {
+          "French": "法式",
+          "Italian": "意式",
+          "Swiss": "瑞士式"
+        },
+        "aliases": {
+          "French": [
+            "法式蛋白霜"
+          ],
+          "Italian": [
+            "意式蛋白霜",
+            "意大利式"
+          ],
+          "Swiss": [
+            "瑞士蛋白霜",
+            "瑞式",
+            "瑞士式蛋白霜"
+          ]
+        }
+      },
+      "exp-445343c0ef073b": {
+        "prompt": "按配料区分，最常见的三种巧克力中你知道哪一种？",
+        "answers": {
+          "Dark": "黑巧克力",
+          "Milk": "牛奶巧克力",
+          "White": "白巧克力"
+        },
+        "aliases": {
+          "Dark": [
+            "黑巧",
+            "黑"
+          ],
+          "Milk": [
+            "奶巧",
+            "牛奶"
+          ],
+          "White": [
+            "白巧",
+            "白"
+          ]
+        }
+      },
+      "exp-dcdbb3e8a6b4f8": {
+        "prompt": "美洲原住民把三种作物一起种植，称为“三姐妹”。写出其中一种。",
+        "answers": {
+          "Corn": "玉米",
+          "Beans": "豆类",
+          "Squash": "南瓜"
+        },
+        "aliases": {
+          "Corn": [
+            "苞米",
+            "包谷"
+          ],
+          "Beans": [
+            "豆子",
+            "菜豆",
+            "豆角",
+            "豆"
+          ],
+          "Squash": [
+            "西葫芦"
+          ]
+        }
+      },
+      "exp-ca8d16b7d09562": {
+        "prompt": "法式高汤的经典蔬菜底料（Mirepoix）由三种蔬菜组成。写出其中一种。",
+        "answers": {
+          "Onion": "洋葱",
+          "Carrot": "胡萝卜",
+          "Celery": "芹菜"
+        },
+        "aliases": {
+          "Onion": [
+            "圆葱",
+            "白洋葱",
+            "黄洋葱",
+            "洋葱头"
+          ],
+          "Carrot": [
+            "红萝卜",
+            "胡罗卜"
+          ],
+          "Celery": [
+            "西芹",
+            "洋芹"
+          ]
+        }
+      },
+      "exp-900290c95353af": {
+        "prompt": "美国卡真菜的经典蔬菜底料被称为“三位一体”。写出其中一种蔬菜。",
+        "answers": {
+          "Onion": "洋葱",
+          "Celery": "芹菜",
+          "Bell pepper": "甜椒"
+        },
+        "aliases": {
+          "Onion": [
+            "圆葱",
+            "白洋葱"
+          ],
+          "Celery": [
+            "西芹"
+          ],
+          "Bell pepper": [
+            "青椒",
+            "青甜椒",
+            "灯笼椒",
+            "彩椒"
+          ]
+        }
+      },
+      "exp-35ac13592efa1c": {
+        "prompt": "BLT三明治名字里的三个字母各代表一种食材。写出其中一种。",
+        "answers": {
+          "Bacon": "培根",
+          "Lettuce": "生菜",
+          "Tomato": "番茄"
+        },
+        "aliases": {
+          "Bacon": [
+            "烟肉",
+            "培根肉"
+          ],
+          "Lettuce": [
+            "莴苣"
+          ],
+          "Tomato": [
+            "西红柿"
+          ]
+        }
+      },
+      "exp-ee2fe385b3f8e9": {
+        "prompt": "奥运会游泳比赛中，哪一种泳姿设有独立的个人项目？",
+        "answers": {
+          "Freestyle": "自由泳",
+          "Backstroke": "仰泳",
+          "Breaststroke": "蛙泳",
+          "Butterfly": "蝶泳"
+        },
+        "aliases": {
+          "Freestyle": [
+            "爬泳"
+          ],
+          "Backstroke": [
+            "背泳"
+          ]
+        }
+      },
+      "exp-9db6a86a6dc525": {
+        "prompt": "男子竞技体操有六个单项，写出其中一个。",
+        "answers": {
+          "Floor": "自由体操",
+          "Pommel horse": "鞍马",
+          "Rings": "吊环",
+          "Vault": "跳马",
+          "Parallel bars": "双杠",
+          "Horizontal bar": "单杠"
+        },
+        "aliases": {
+          "Floor": [
+            "自由操"
+          ]
+        }
+      },
+      "exp-c5bec71c62267a": {
+        "prompt": "写出三种基本逻辑运算中的一种。",
+        "answers": {
+          "AND": "与",
+          "OR": "或",
+          "NOT": "非"
+        },
+        "aliases": {
+          "AND": [
+            "与运算",
+            "逻辑与"
+          ],
+          "OR": [
+            "或运算",
+            "逻辑或"
+          ],
+          "NOT": [
+            "非运算",
+            "逻辑非"
+          ]
+        }
+      },
+      "exp-90d599e7f5140d": {
+        "prompt": "按周一至周五上班的作息，写出一个工作日。",
+        "answers": {
+          "Monday": "星期一",
+          "Tuesday": "星期二",
+          "Wednesday": "星期三",
+          "Thursday": "星期四",
+          "Friday": "星期五"
+        },
+        "aliases": {
+          "Monday": [
+            "周一",
+            "礼拜一",
+            "星期1",
+            "周1"
+          ],
+          "Tuesday": [
+            "周二",
+            "礼拜二",
+            "星期2",
+            "周2"
+          ],
+          "Wednesday": [
+            "周三",
+            "礼拜三",
+            "星期3",
+            "周3"
+          ],
+          "Thursday": [
+            "周四",
+            "礼拜四",
+            "星期4",
+            "周4"
+          ],
+          "Friday": [
+            "周五",
+            "礼拜五",
+            "星期5",
+            "周5"
+          ]
+        }
+      },
+      "exp-d1ad7326172097": {
+        "prompt": "公历中，哪个月有31天？写出一个即可。",
+        "answers": {
+          "January": "一月",
+          "March": "三月",
+          "May": "五月",
+          "July": "七月",
+          "August": "八月",
+          "October": "十月",
+          "December": "十二月"
+        },
+        "aliases": {
+          "January": [
+            "1月",
+            "一月份",
+            "1月份",
+            "1",
+            "01月"
+          ],
+          "March": [
+            "3月",
+            "三月份",
+            "3月份",
+            "3",
+            "03月"
+          ],
+          "May": [
+            "5月",
+            "五月份",
+            "5月份",
+            "5",
+            "05月"
+          ],
+          "July": [
+            "7月",
+            "七月份",
+            "7月份",
+            "7",
+            "07月"
+          ],
+          "August": [
+            "8月",
+            "八月份",
+            "8月份",
+            "8",
+            "08月"
+          ],
+          "October": [
+            "10月",
+            "十月份",
+            "10月份",
+            "10"
+          ],
+          "December": [
+            "12月",
+            "十二月份",
+            "12月份",
+            "12"
+          ]
+        }
+      },
+      "exp-8e1fb06f6d217d": {
+        "prompt": "指南针上有四个基本方向，写出其中一个。",
+        "answers": {
+          "North": "北",
+          "South": "南",
+          "East": "东",
+          "West": "西"
+        },
+        "aliases": {
+          "North": [
+            "北方",
+            "正北"
+          ],
+          "South": [
+            "南方",
+            "正南"
+          ],
+          "East": [
+            "东方",
+            "正东"
+          ],
+          "West": [
+            "西方",
+            "正西"
+          ]
+        }
+      },
+      "exp-b912dbac8e2f1b": {
+        "prompt": "在指南针上，相邻两个基本方向的正中间是什么方向？写出一个即可。",
+        "answers": {
+          "Northeast": "东北",
+          "Southeast": "东南",
+          "Southwest": "西南",
+          "Northwest": "西北"
+        },
+        "aliases": {
+          "Northeast": [
+            "东北方"
+          ],
+          "Southeast": [
+            "东南方"
+          ],
+          "Southwest": [
+            "西南方"
+          ],
+          "Northwest": [
+            "西北方"
+          ]
+        }
+      },
+      "exp-a45ac68b8c187a": {
+        "prompt": "十字路口常见的三色交通信号灯有哪些颜色？写出一种。",
+        "answers": {
+          "Red": "红",
+          "Yellow": "黄",
+          "Green": "绿"
+        },
+        "aliases": {
+          "Red": [
+            "红色",
+            "红灯"
+          ],
+          "Yellow": [
+            "黄色",
+            "黄灯",
+            "琥珀色"
+          ],
+          "Green": [
+            "绿色",
+            "绿灯"
+          ]
+        }
+      },
+      "exp-e5167ccea712f9": {
+        "prompt": "从毫米到千米，写出一种长度单位（只限毫米、厘米、米和千米）。",
+        "answers": {
+          "Meter": "米",
+          "Centimeter": "厘米",
+          "Kilometer": "千米",
+          "Millimeter": "毫米"
+        },
+        "aliases": {
+          "Meter": [
+            "公尺"
+          ],
+          "Centimeter": [
+            "公分"
+          ],
+          "Kilometer": [
+            "公里"
+          ],
+          "Millimeter": [
+            "公厘"
+          ]
+        }
+      },
+      "exp-8997664ddecd72": {
+        "prompt": "在元素周期表中，写出一种碱金属元素。",
+        "answers": {
+          "Lithium": "锂",
+          "Sodium": "钠",
+          "Potassium": "钾",
+          "Rubidium": "铷",
+          "Cesium": "铯",
+          "Francium": "钫"
+        },
+        "aliases": {}
+      },
+      "exp-ab806b234c7eb5": {
+        "prompt": "在元素周期表中，写出一种碱土金属元素。",
+        "answers": {
+          "Beryllium": "铍",
+          "Magnesium": "镁",
+          "Calcium": "钙",
+          "Strontium": "锶",
+          "Barium": "钡",
+          "Radium": "镭"
+        },
+        "aliases": {}
+      },
+      "daily-20261114-curling-delivery-positions": {
+        "prompt": "四人冰壶比赛按投壶顺序分工，写出一个位置。",
+        "answers": {
+          "Lead": "一垒",
+          "Second": "二垒",
+          "Third": "三垒",
+          "Fourth": "四垒"
+        },
+        "aliases": {
+          "Lead": [
+            "第一棒",
+            "第一投"
+          ],
+          "Second": [
+            "第二棒",
+            "第二投"
+          ],
+          "Third": [
+            "第三棒",
+            "第三投"
+          ],
+          "Fourth": [
+            "第四棒",
+            "第四投"
+          ]
+        }
+      },
+      "daily-20261114-triple-jump-phases": {
+        "prompt": "三级跳远由三个连续动作组成，请写出其中一个。",
+        "answers": {
+          "Hop": "单足跳",
+          "Step": "跨步跳",
+          "Jump": "跳跃"
+        },
+        "aliases": {
+          "Hop": [
+            "单脚跳"
+          ],
+          "Step": [
+            "跨跳"
+          ],
+          "Jump": [
+            "最后一跳"
+          ]
+        }
+      },
+      "daily-20261114-baseball-fielding-positions": {
+        "prompt": "棒球场上有九个防守位置，写出其中一个。",
+        "answers": {
+          "Pitcher": "投手",
+          "Catcher": "捕手",
+          "First baseman": "一垒手",
+          "Second baseman": "二垒手",
+          "Third baseman": "三垒手",
+          "Shortstop": "游击手",
+          "Left fielder": "左外野手",
+          "Center fielder": "中外野手",
+          "Right fielder": "右外野手"
+        },
+        "aliases": {
+          "Catcher": [
+            "接手"
+          ],
+          "Left fielder": [
+            "左外场手"
+          ],
+          "Center fielder": [
+            "中外场手"
+          ],
+          "Right fielder": [
+            "右外场手"
+          ]
+        }
+      },
+      "g7": {
+        "prompt": "说出一个七国集团成员国。"
+      },
+      "mercury": {
+        "prompt": "说出一个化学符号为单个字母的元素。"
+      },
+      "us-states-a": {
+        "prompt": "说出一个以字母A开头的美国州。",
+        "aliases": {
+          "Alabama": [
+            "阿拉巴马"
+          ],
+          "Alaska": [
+            "阿拉斯加"
+          ],
+          "Arizona": [
+            "亚利桑那"
+          ],
+          "Arkansas": [
+            "阿肯色"
+          ]
+        }
+      },
+      "senses": {
+        "prompt": "说出五种传统人类感官之一。"
+      },
+      "bronte": {
+        "prompt": "说出一位出版过小说的勃朗特姐妹。"
+      },
+      "continents": {
+        "prompt": "按七大洲的划分，写出一个洲的名称。",
+        "aliases": {
+          "North America": [
+            "北美"
+          ],
+          "South America": [
+            "南美"
+          ],
+          "Australia": [
+            "澳洲",
+            "澳大利亚洲"
+          ]
+        }
+      },
+      "solids": {
+        "prompt": "说出一种柏拉图立体。"
+      },
+      "musical-notes": {
+        "prompt": "说出一个在英文记谱法中用于表示自然音的字母。"
+      },
+      "us-states-n": {
+        "prompt": "说出一个以字母N开头的美国州。",
+        "aliases": {
+          "New York": [
+            "纽约"
+          ],
+          "New Jersey": [
+            "新泽西"
+          ],
+          "Nevada": [
+            "内华达"
+          ],
+          "North Carolina": [
+            "北卡罗来纳"
+          ],
+          "New Mexico": [
+            "新墨西哥"
+          ],
+          "Nebraska": [
+            "内布拉斯加"
+          ],
+          "New Hampshire": [
+            "新罕布什尔"
+          ],
+          "North Dakota": [
+            "北达科他"
+          ]
+        }
+      },
+      "mars-moons": {
+        "prompt": "说出火星的一颗卫星。"
+      },
+      "ninja-turtles": {
+        "prompt": "说出一只忍者神龟。"
+      },
+      "track": {
+        "prompt": "说出男子奥运十项运动中的一个项目。"
+      },
+      "exp-55622ba9509049": {
+        "prompt": "说出木星的四颗伽利略卫星之一。"
+      },
+      "exp-3c159bbe3f304d": {
+        "prompt": "说出阿波罗11号任务中的三名宇航员之一。"
+      },
+      "exp-6e023fed54321c": {
+        "prompt": "说出阿波罗8号任务中的三名宇航员之一。"
+      },
+      "exp-14319ba2a869d4": {
+        "prompt": "说出阿波罗13号任务中的三名宇航员之一。"
+      },
+      "exp-e62cef64877e56": {
+        "prompt": "写出一架曾在太空飞行的NASA航天飞机轨道器。"
+      },
+      "exp-45a934868a4667": {
+        "prompt": "写出五个拉格朗日点中任意一个的代号。"
+      },
+      "exp-08e963b245d16d": {
+        "prompt": "写出一架到2024年底在火星上成功运行的NASA火星车。"
+      },
+      "exp-2fb35b34f35fe1": {
+        "prompt": "夏季大三角的三颗亮星分别属于三个星座，写出其中一个星座。"
+      },
+      "exp-88861f905ce810": {
+        "prompt": "写出组成夏季大三角的一颗亮星。",
+        "answers": {
+          "Vega": "织女星",
+          "Altair": "牛郎星",
+          "Deneb": "天津四"
+        },
+        "aliases": {
+          "Vega": [
+            "织女一"
+          ],
+          "Altair": [
+            "河鼓二"
+          ]
+        }
+      },
+      "exp-3e436d72681cea": {
+        "prompt": "构成原子的三种基本粒子中，写出一种。"
+      },
+      "exp-0cdc81c8237b39": {
+        "prompt": "按生物三域分类法，生物分为哪三个域？写出一个即可。",
+        "answers": {
+          "Bacteria": "细菌",
+          "Archaea": "古菌",
+          "Eukarya": "真核生物"
+        },
+        "aliases": {
+          "Bacteria": [
+            "细菌域",
+            "真细菌域"
+          ],
+          "Archaea": [
+            "古菌域",
+            "古细菌"
+          ],
+          "Eukarya": [
+            "真核域",
+            "真核生物域"
+          ]
+        }
+      },
+      "exp-bcdc3979059bfc": {
+        "prompt": "写出有丝分裂四个阶段中的一个。"
+      },
+      "exp-82f9a52f3608fc": {
+        "prompt": "人的心脏有四个腔，写出其中一个的名称。"
+      },
+      "exp-fc635a98213828": {
+        "prompt": "按传统四分法，大脑皮层分为四个脑叶。请写出其中一个。"
+      },
+      "exp-ff0a813d6ed740": {
+        "prompt": "写出人类中耳中的一块骨头。"
+      },
+      "exp-318bd219be107c": {
+        "prompt": "人的小肠分为三段，写出其中一段的名称。"
+      },
+      "exp-0c10b1d327cd2f": {
+        "prompt": "写出一类主要的血细胞。"
+      },
+      "exp-f13fb78dc9a3c2": {
+        "prompt": "写出一个ABO血型。"
+      },
+      "exp-531c776d101167": {
+        "prompt": "写出人类的一种免疫球蛋白类别。"
+      },
+      "exp-5f7922edf17138": {
+        "prompt": "把皮下组织也算在内，皮肤由三层构成。写出其中一层。"
+      },
+      "exp-1a03c925078a71": {
+        "prompt": "说出维管植物的三个主要器官之一。"
+      },
+      "exp-8abebf39abf236": {
+        "prompt": "说出植物中的一个初生分生组织。"
+      },
+      "exp-6441382fe03ea6": {
+        "prompt": "说出一种被认可的火烈鸟物种。"
+      },
+      "exp-602781b64ac91d": {
+        "prompt": "说出一个三角倒数函数。"
+      },
+      "exp-110e596c9130bf": {
+        "prompt": "说出一个小于 30 的正质数。"
+      },
+      "exp-ec3d4ef656ca1c": {
+        "prompt": "说出一个大于零且小于 100 的完全平方数。"
+      },
+      "exp-6b7963777aa401": {
+        "prompt": "说出 24 的一个正因数。"
+      },
+      "exp-66c11e2800c243": {
+        "prompt": "说出 36 的一个正因数。"
+      },
+      "exp-f46fe6644a0d0f": {
+        "prompt": "说出一个也是质数的十进制数字。"
+      },
+      "exp-29fc476bde3d76": {
+        "prompt": "说出一个小于 1,000 的正立方数。"
+      },
+      "exp-8f2eddcb852945": {
+        "prompt": "说出三维笛卡尔坐标系中的一个坐标轴。"
+      },
+      "exp-d984d81c650783": {
+        "prompt": "写出一种可以单独铺满平面的正多边形。"
+      },
+      "exp-5a23c730e993f4": {
+        "prompt": "写出经典美式《大富翁》棋盘上的起始地产颜色组。"
+      },
+      "exp-7decc034e51c27": {
+        "prompt": "写出经典美式《大富翁》棋盘上的一条铁路。"
+      },
+      "exp-92705b70f0fb95": {
+        "prompt": "写出经典美式《大富翁》棋盘上的一个角落格子。"
+      },
+      "exp-504d6d68cd8a2a": {
+        "prompt": "写出原版六名嫌疑人《妙探寻凶》游戏中的一个嫌疑人。"
+      },
+      "exp-aec6d3f3bae3a8": {
+        "prompt": "写出经典六件武器《妙探寻凶》游戏中的一个武器。"
+      },
+      "exp-ba69edf391273b": {
+        "prompt": "写出经典《妙探寻凶》棋盘上的一个房间。"
+      },
+      "exp-7f8fbd9db1cdbf": {
+        "prompt": "用单个字母表示一种常见的四格骨牌。"
+      },
+      "exp-b4579ba525cea0": {
+        "prompt": "写出《宝可梦 红/蓝》中的初始宝可梦物种之一。"
+      },
+      "exp-34f7832aa450ed": {
+        "prompt": "写出关都地区传说三神鸟之一。"
+      },
+      "exp-3c4d0f7df4d54b": {
+        "prompt": "《宝可梦 金／银》中首次登场的三圣兽，写出一只的名字。"
+      },
+      "exp-4bbe21d3a296bd": {
+        "prompt": "写出第一代引入的伊布进化型之一。"
+      },
+      "exp-1ceb161098faa8": {
+        "prompt": "写出1992年原版《超级马里奥赛车》中的可玩角色之一。"
+      },
+      "exp-8f60ab2845bc85": {
+        "prompt": "说出一项女子竞技体操器械。"
+      },
+      "exp-cc51a250b2f56f": {
+        "prompt": "说出颁发给奥运会前三名的奖牌颜色。"
+      },
+      "exp-f0fbd561523cac": {
+        "prompt": "说出2024年奥运会的一项马术比赛项目。"
+      },
+      "exp-c2cf1c8c4618e1": {
+        "prompt": "说出标准奥运会田径投掷项目之一。"
+      },
+      "exp-44f64334b1af7c": {
+        "prompt": "说出标准奥运会田径跳跃项目之一。"
+      },
+      "exp-07db50a92c503e": {
+        "prompt": "说出奥运五环中的一种颜色。"
+      },
+      "exp-0ad824109ba833": {
+        "prompt": "说出足球守门员-后卫-中场-前锋阵型中的一种位置类别。"
+      },
+      "exp-c85210e71bc3e2": {
+        "prompt": "说出橄榄球联盟中的一种得分方式。"
+      },
+      "exp-0feb98a73d8d22": {
+        "prompt": "说出包括本垒在内的一个棒球垒包。"
+      },
+      "exp-4247ef2faa8dfc": {
+        "prompt": "五人制篮球中，写出一个场上位置。",
+        "answers": {
+          "Point guard": "控球后卫",
+          "Shooting guard": "得分后卫",
+          "Small forward": "小前锋",
+          "Power forward": "大前锋",
+          "Center": "中锋"
+        },
+        "aliases": {
+          "Point guard": [
+            "控卫",
+            "组织后卫",
+            "一号位",
+            "1号位",
+            "PG"
+          ],
+          "Shooting guard": [
+            "分卫",
+            "二号位",
+            "2号位",
+            "SG"
+          ],
+          "Small forward": [
+            "小前",
+            "三号位",
+            "3号位",
+            "SF"
+          ],
+          "Power forward": [
+            "大前",
+            "四号位",
+            "4号位",
+            "PF"
+          ],
+          "Center": [
+            "五号位",
+            "5号位",
+            "C"
+          ]
+        }
+      },
+      "exp-654effc195d720": {
+        "prompt": "说出网球在平分前的一个得分，使用常规词汇或数字。"
+      },
+      "exp-f703d6116c40fa": {
+        "prompt": "说出2024年巴黎奥运会的一项个人奥运球拍类运动。"
+      },
+      "exp-0cd497d3f463d8": {
+        "prompt": "说出2024年奥运会五项自行车运动中的一项自行车赛事类型。"
+      },
+      "exp-bcb6c396a9f063": {
+        "prompt": "说出HTML-CSS-JavaScript组合中的一种核心网页技术。"
+      },
+      "exp-0421c37abb3de5": {
+        "prompt": "说出RFC 9110中定义的一种HTTP请求方法。"
+      },
+      "exp-be60256400a97b": {
+        "prompt": "在COUNT-SUM-AVG-MIN-MAX集合中，写出一个SQL聚合函数。"
+      },
+      "exp-de9496b2a7468e": {
+        "prompt": "写出一个 HTML 标题标签的名称。"
+      },
+      "exp-04d9d4b741bceb": {
+        "prompt": "在2024年，写出原始网页浏览器“三大”引擎家族之一的成员。"
+      },
+      "daily-20261113-7cb2e62ddedd": {
+        "prompt": "人的脊柱从上到下分为五个部分，请写出其中一个。"
+      },
+      "daily-20261113-c3fab0cc6fd6": {
+        "prompt": "在标准的蛋白质合成三联体中，写出一种RNA类别。"
+      },
+      "daily-20261113-42c720e97eb4": {
+        "prompt": "写出一种现存的袋熊物种。"
+      },
+      "daily-20261113-0d41a5d30871": {
+        "prompt": "在三胚层动物胚胎中，写出一个主要胚层。"
+      },
+      "daily-20261113-57eeedaa407b": {
+        "prompt": "在Spheniscus属中，写出一种现存的企鹅物种。"
+      },
+      "daily-20261113-34e9abc3fa27": {
+        "prompt": "写出一种现存的猩猩物种。"
+      },
+      "daily-20261113-caab4eac2229": {
+        "prompt": "写出一个现存的鳄目科。"
+      },
+      "daily-20261113-57798a5c570d": {
+        "prompt": "在五个现存的棘皮动物纲中，写出一个纲。"
+      },
+      "daily-20261113-1116c266f1d3": {
+        "prompt": "在苔藓植物的传统三分法中，写出一个类群。"
+      },
+      "daily-20261113-911905b0af8f": {
+        "prompt": "在美国养犬俱乐部的七组系统中，写出一个犬种组。"
+      },
+      "daily-20261113-d4933272ea0a": {
+        "prompt": "牛的胃分成四个胃室，写出其中一个的名称。",
+        "aliases": {
+          "Reticulum": [
+            "蜂巢胃"
+          ],
+          "Omasum": [
+            "重瓣胃"
+          ],
+          "Abomasum": [
+            "真胃"
+          ]
+        }
+      },
+      "daily-20261113-d2555752e401": {
+        "prompt": "在植物学雌蕊的三个主要部分中，写出一个部分。"
+      },
+      "daily-20261113-6a02a016bbeb": {
+        "prompt": "写出一部简·奥斯汀的小说，该小说在她生前出版或于1817年死后出版。"
+      },
+      "daily-20261113-2fc750207d10": {
+        "prompt": "写出查尔斯·狄更斯的五本圣诞故事书之一。"
+      },
+      "daily-20261113-a75672327415": {
+        "prompt": "在《霍比特人》中，索林公司的十三个矮人中，写出一个。"
+      },
+      "daily-20261113-9d7c91082325": {
+        "prompt": "说出一部截至2010年底上映的《怪物史瑞克》系列正传电影。"
+      },
+      "daily-20261113-9f5445239f47": {
+        "prompt": "说出梦工厂原创动画《驯龙高手》三部曲中的一部电影。"
+      },
+      "daily-20261113-9a5a0ca0b545": {
+        "prompt": "说出埃德加·赖特“三色洋葱”三部曲中的一部电影。"
+      },
+      "daily-20261113-b641eab59e7d": {
+        "prompt": "说出截至2003年底上映的《黑客帝国》原三部曲中的一部电影。"
+      },
+      "daily-20261113-dd9a235ea4b2": {
+        "prompt": "说出平克·弗洛伊德经典四人阵容（1970年代）中的一名成员。"
+      },
+      "daily-20261113-fced20795127": {
+        "prompt": "说出齐柏林飞艇原始四人阵容中的一名成员。"
+      },
+      "daily-20261113-402e343b98c5": {
+        "prompt": "说出谁乐队经典四人阵容中的一名成员。"
+      },
+      "daily-20261113-a2fb90d738f4": {
+        "prompt": "说出在1991年同名黑胶专辑中演出的金属乐队成员。"
+      },
+      "daily-20261113-52da427ccf2b": {
+        "prompt": "说出传统七调式体系中大调音阶的一种调式。"
+      },
+      "daily-20261113-661a89350970": {
+        "prompt": "说出标准古典弦乐四重奏中的一种乐器类型。"
+      },
+      "daily-20261113-c9efb98b323a": {
+        "prompt": "说出标准木管三重奏中的一种乐器。"
+      },
+      "daily-20261113-0a8ac98f7f55": {
+        "prompt": "说出标准古典钢琴三重奏中的一种乐器类型。"
+      },
+      "daily-20261113-ae83038bf6b2": {
+        "prompt": "说出标准SATB萨克斯管四重奏中的一种萨克斯管类型。"
+      },
+      "daily-20261113-2a710f138591": {
+        "prompt": "说出原版《卡坦岛》基础游戏中由地形六边形格子产出的资源。"
+      },
+      "daily-20261113-8bf0c85d5bf4": {
+        "prompt": "说出原版《卡坦岛》基础游戏中的发展卡类型。"
+      },
+      "daily-20261113-4ca18937fe84": {
+        "prompt": "说出第一次世界大战中同盟国的一个成员国。"
+      },
+      "daily-20261113-777ac8b7a80e": {
+        "prompt": "说出1940年9月最初签署《三国同盟条约》的一个国家。"
+      },
+      "daily-20261113-5539906b7349": {
+        "prompt": "说出截至2024年底，在任期内遇刺身亡的一位美国总统。"
+      },
+      "daily-20261113-e764371f71ec": {
+        "prompt": "说出一位主要金字塔位于吉萨三座金字塔之一的法老。"
+      },
+      "daily-20261113-a40dc205df65": {
+        "prompt": "说出国际调酒师协会（IBA）经典玛格丽特配方中的一种液体配料。"
+      },
+      "daily-20261113-aa90bae7c2b0": {
+        "prompt": "说出国际调酒师协会（IBA）经典代基里配方中的基础配料（不含冰）。"
+      },
+      "daily-20261113-e413d3476d59": {
+        "prompt": "说出经典白俄罗斯鸡尾酒三种基础配料之一。"
+      },
+      "daily-20261113-dadcba76077b": {
+        "prompt": "说出国际调酒师协会（IBA）亚历山大鸡尾酒中的一种液体配料（不含装饰）。"
+      },
+      "daily-20261113-ed4790c8eb0d": {
+        "prompt": "说出传统那不勒斯三色冰淇淋中的一种口味。"
+      },
+      "daily-20261113-a092b55cba00": {
+        "prompt": "说出《苏格兰威士忌法规》五类分类法中的一类。"
+      },
+      "daily-20261113-bec94028b003": {
+        "prompt": "说出罗马传统四种经典意面中的一种。"
+      },
+      "daily-20261113-467bcae95a4b": {
+        "prompt": "说出巧克力制作传统三分法中的一种可可品种。"
+      },
+      "daily-20261113-c95821be811e": {
+        "prompt": "说出国际调酒师协会（IBA）爱尔兰咖啡配方中的一种配料。"
+      },
+      "daily-20261113-facae5552bd4": {
+        "prompt": "说出传统七种配料热那亚青酱中的一种配料。"
+      },
+      "daily-20261114-webb-instruments": {
+        "prompt": "说出詹姆斯·韦伯太空望远镜搭载的四种科学仪器之一。"
+      },
+      "daily-20261114-spitzer-instruments": {
+        "prompt": "说出曾搭载在斯皮策太空望远镜上的一种科学仪器。"
+      },
+      "daily-20261114-chandra-instruments": {
+        "prompt": "说出钱德拉X射线天文台的四个主要科学仪器之一。"
+      },
+      "daily-20261114-artemis-one-manikins": {
+        "prompt": "说出2022年阿尔忒弥斯一号携带的三个人体测试假人之一。"
+      },
+      "daily-20261114-solar-eclipse-types": {
+        "prompt": "说出NASA四种分类中的一种日食类型。"
+      },
+      "daily-20261114-martian-geologic-ages": {
+        "prompt": "说出火星标准撞击坑年代尺度中的三个主要地质时代之一。"
+      },
+      "daily-20261114-solar-layers": {
+        "prompt": "说出NASA七层结构图中太阳或其大气层的一层。"
+      },
+      "daily-20261114-meteorite-main-groups": {
+        "prompt": "说出按金属和硅酸盐含量分类的三个主要陨石群之一。"
+      },
+      "daily-20261114-apollo-moonwalkers": {
+        "prompt": "说出1969年至1972年阿波罗计划期间在月球上行走的宇航员之一。"
+      },
+      "daily-20261114-iss-partner-agencies": {
+        "prompt": "说出参与组装国际空间站的五个航天机构之一。"
+      },
+      "daily-20261114-human-tissue-types": {
+        "prompt": "说出四种基本人体组织类型之一。"
+      },
+      "daily-20261114-synovial-joint-types": {
+        "prompt": "说出标准六种形状分类中的一种滑膜关节类型。"
+      },
+      "daily-20261114-cranial-bone-types": {
+        "prompt": "说出成人颅骨中的一块骨头（左右对称的骨头算作一块）。"
+      },
+      "daily-20261114-carpal-bones": {
+        "prompt": "说出人类手腕中的八块腕骨之一。"
+      },
+      "daily-20261114-leukocyte-types": {
+        "prompt": "说出标准血常规分类中的五种主要白细胞类型之一。"
+      },
+      "daily-20261114-heart-valves": {
+        "prompt": "说出人类心脏的四个瓣膜之一。"
+      },
+      "daily-20261114-german-occupation-powers": {
+        "prompt": "说出一个在二战后管理德国占领区的盟国。"
+      },
+      "daily-20261114-chinese-three-kingdoms": {
+        "prompt": "说出中国三国时期（公元三世纪）的一个政权。"
+      },
+      "daily-20261114-first-triumvirate": {
+        "prompt": "说出古罗马前三头同盟的一名成员。"
+      },
+      "daily-20261114-rosetta-scripts": {
+        "prompt": "说出罗塞塔石碑上使用的三种书写系统之一。"
+      },
+      "daily-20261114-columbus-first-fleet": {
+        "prompt": "说出克里斯托弗·哥伦布1492年首次大西洋探险中的一艘船。"
+      },
+      "daily-20261114-oz-road-companions": {
+        "prompt": "说出鲍姆原著小说中多萝西在前往奥兹的途中遇到的三位同伴之一（托托除外）。"
+      },
+      "daily-20261114-christmas-spirits": {
+        "prompt": "说出狄更斯《圣诞颂歌》中在马利之后拜访史克鲁奇的圣诞精灵之一。"
+      },
+      "daily-20261114-divine-comedy-canticles": {
+        "prompt": "说出但丁《神曲》的三部诗篇之一。"
+      },
+      "daily-20261114-bennet-sisters": {
+        "prompt": "说出简·奥斯汀《傲慢与偏见》中班纳特家的五个女儿之一。"
+      },
+      "daily-20261114-potter-rabbit-siblings": {
+        "prompt": "说出碧翠丝·波特《彼得兔的故事》中兔太太的四个孩子之一。"
+      },
+      "daily-20261114-darling-children": {
+        "prompt": "说出J.M.巴里《彼得潘》中的达林家三个孩子之一。"
+      },
+      "daily-20261114-karamazov-acknowledged-sons": {
+        "prompt": "说出费奥多尔·巴甫洛维奇在《卡拉马佐夫兄弟》中承认的三个儿子之一。"
+      },
+      "daily-20261114-pickwick-corresponding-society": {
+        "prompt": "说出狄更斯《匹克威克外传》中四人通信社的成员之一。"
+      },
+      "daily-20261114-bradley-shakespeare-tragedies": {
+        "prompt": "说出A.C.布拉德利经典著作《莎士比亚悲剧》中研究的四部伟大悲剧之一。"
+      },
+      "daily-20261114-three-pigs-house-materials": {
+        "prompt": "说出约瑟夫·雅各布版《三只小猪》中一只小猪使用的建房材料。"
+      },
+      "daily-20261114-bosch-triptych-scenes": {
+        "prompt": "写出博斯《人间乐园》三联画内板上展示的一个场景。"
+      },
+      "daily-20261114-javascript-primitive-types": {
+        "prompt": "写出 ECMAScript 2024 中定义的一种原始 JavaScript 值类型。"
+      },
+      "daily-20261114-css-position-values": {
+        "prompt": "写出 CSS 定位布局第 3 级定义的一个 position 属性值，排除 CSS 通用关键字。"
+      },
+      "daily-20261114-unicode-encoding-forms": {
+        "prompt": "写出 Unicode 标准定义的三种编码形式之一。"
+      },
+      "daily-20261114-png-critical-chunks": {
+        "prompt": "写出 PNG 图像格式中四种标准化的关键块类型之一。"
+      },
+      "daily-20261114-xml-predefined-entities": {
+        "prompt": "XML 1.0 有五个预定义实体，写出其中一个的英文名称。"
+      },
+      "daily-20261114-css-two-generic-families": {
+        "prompt": "写出 CSS 2.1 中定义的一个通用字体族。"
+      },
+      "daily-20261114-html-table-row-groups": {
+        "prompt": "写出一个代表表格行组的 HTML 元素。"
+      },
+      "daily-20261114-http-two-frame-types": {
+        "prompt": "写出 2015 年 HTTP/2 原始 RFC 7540 规范中定义的一种帧类型。"
+      },
+      "daily-20261114-triathlon-disciplines": {
+        "prompt": "写出标准铁人三项中的一个项目。"
+      },
+      "daily-20261114-womens-heptathlon-events": {
+        "prompt": "写出女子室外田径七项全能中的一个项目。"
+      },
+      "daily-20261114-tour-de-france-jerseys": {
+        "prompt": "2022 年男子环法自行车赛中，各项排名领先者的骑行衫有哪些颜色或图案？写出一种。",
+        "aliases": {
+          "Polka dot": [
+            "波点",
+            "红白波点",
+            "圆点衫"
+          ]
+        }
+      },
+      "daily-20261115-tapir-species": {
+        "prompt": "在IUCN貘专家小组的四物种分类中，写出一种貘物种。"
+      },
+      "daily-20261115-alaska-pacific-salmon": {
+        "prompt": "在NOAA阿拉斯加鲑鱼渔业计划管理的五种太平洋鲑鱼物种中，写出一种。"
+      },
+      "daily-20261115-bluebird-species": {
+        "prompt": "在Sialia属的三种北美蓝鸟物种中，写出一种。"
+      },
+      "daily-20261115-hyena-family-species": {
+        "prompt": "在鬣狗科Hyaenidae的四种现存成员中，写出一种。"
+      },
+      "daily-20261115-manatee-species": {
+        "prompt": "在传统的三物种Trichechus分类中，写出一种海牛物种。"
+      },
+      "daily-20261115-mammal-living-groups": {
+        "prompt": "在现存哺乳动物的标准三组分类中，写出一个主要类群。"
+      },
+      "daily-20261115-biodiversity-levels": {
+        "prompt": "在《生物多样性公约》认可的三种主要生物多样性水平中，写出一种。"
+      },
+      "daily-20261115-nyc-boroughs": {
+        "prompt": "在纽约市的五个行政区中，写出一个。"
+      },
+      "daily-20261115-northern-ireland-counties": {
+        "prompt": "在北爱尔兰的六个历史郡中，写出一个。"
+      },
+      "daily-20261115-ireland-provinces": {
+        "prompt": "在爱尔兰的四个传统省中，写出一个。"
+      },
+      "daily-20261115-french-overseas-departments": {
+        "prompt": "在马约特于2011年加入后的五个海外省列表中，写出一个法国海外省。"
+      },
+      "daily-20261115-canary-inhabited-islands": {
+        "prompt": "在官方旅游局推广的八个有人居住的加那利群岛中，写出一个。"
+      },
+      "daily-20261115-azores-islands": {
+        "prompt": "在亚速尔的九个岛屿中，写出一个。"
+      },
+      "daily-20261115-balearic-main-islands": {
+        "prompt": "在区域旅游局推广的四个主要有人居住的巴利阿里群岛中，写出一个。"
+      },
+      "rainbow": {
+        "aliases": {
+          "Red": [
+            "红色"
+          ],
+          "Orange": [
+            "橙色",
+            "橘色",
+            "橘黄",
+            "橙黄"
+          ],
+          "Yellow": [
+            "黄色"
+          ],
+          "Green": [
+            "绿色"
+          ],
+          "Blue": [
+            "蓝色"
+          ],
+          "Indigo": [
+            "靛色",
+            "靛蓝",
+            "靛蓝色"
+          ],
+          "Violet": [
+            "紫色"
+          ]
+        }
+      },
+      "exp-3d7ed6dc1ae07b": {
+        "aliases": {
+          "Horse": [
+            "午马"
+          ]
+        }
+      },
+      "exp-27ce50957ef996": {
+        "prompt": "直角三角形中，最常用的三个三角函数是哪几个？写出一个。"
+      },
+      "exp-7f23e5008d9bf8": {
+        "prompt": "统计学中，常用哪三种指标表示一组数据的集中趋势？写出一种。",
+        "aliases": {
+          "Mean": [
+            "均值",
+            "平均值",
+            "算术平均数"
+          ],
+          "Median": [
+            "中值"
+          ]
+        }
+      },
+      "exp-aa8508a0ebc10b": {
+        "prompt": "一个圆周可以分成 360、2π 或 400 个角度单位，写出其中一种单位。",
+        "answers": {
+          "Gradian": "百分度"
+        },
+        "aliases": {
+          "Degree": [
+            "角度",
+            "度数"
+          ],
+          "Gradian": [
+            "新度"
+          ]
+        }
+      },
+      "exp-e1baf50050622c": {
+        "aliases": {
+          "Rat": [
+            "老鼠",
+            "耗子",
+            "子鼠"
+          ],
+          "Ox": [
+            "公牛",
+            "黄牛",
+            "丑牛"
+          ],
+          "Tiger": [
+            "老虎",
+            "寅虎"
+          ],
+          "Rabbit": [
+            "兔子",
+            "卯兔"
+          ],
+          "Dragon": [
+            "辰龙"
+          ],
+          "Snake": [
+            "巳蛇"
+          ],
+          "Horse": [
+            "午马"
+          ],
+          "Goat": [
+            "山羊",
+            "绵羊",
+            "未羊"
+          ],
+          "Monkey": [
+            "猴子",
+            "申猴"
+          ],
+          "Rooster": [
+            "公鸡",
+            "酉鸡"
+          ],
+          "Dog": [
+            "犬",
+            "小狗",
+            "戌狗"
+          ],
+          "Pig": [
+            "亥猪"
+          ]
+        }
+      },
+      "exp-4d923a977be1fc": {
+        "aliases": {
+          "Red": [
+            "红色"
+          ],
+          "Yellow": [
+            "黄色"
+          ],
+          "Blue": [
+            "蓝色"
+          ]
+        }
+      },
+      "exp-056650edd1977e": {
+        "aliases": {
+          "Orange": [
+            "橙色",
+            "橘色",
+            "橘黄",
+            "橙黄"
+          ],
+          "Green": [
+            "绿色"
+          ],
+          "Purple": [
+            "紫色"
+          ]
+        }
+      },
+      "exp-6d3c487a0f8a64": {
+        "aliases": {
+          "California": [
+            "加利福尼亚",
+            "加州"
+          ],
+          "Colorado": [
+            "科罗拉多"
+          ],
+          "Connecticut": [
+            "康涅狄格"
+          ]
+        }
+      },
+      "exp-fe65870ed274ad": {
+        "aliases": {
+          "Idaho": [
+            "爱达荷"
+          ],
+          "Illinois": [
+            "伊利诺伊"
+          ],
+          "Indiana": [
+            "印第安纳"
+          ],
+          "Iowa": [
+            "爱荷华"
+          ]
+        }
+      },
+      "exp-33898616a197c8": {
+        "aliases": {
+          "Maine": [
+            "缅因"
+          ],
+          "Maryland": [
+            "马里兰"
+          ],
+          "Massachusetts": [
+            "马萨诸塞"
+          ],
+          "Michigan": [
+            "密歇根"
+          ],
+          "Minnesota": [
+            "明尼苏达"
+          ],
+          "Mississippi": [
+            "密西西比"
+          ],
+          "Missouri": [
+            "密苏里"
+          ],
+          "Montana": [
+            "蒙大拿"
+          ]
+        }
+      },
+      "exp-d538f3a5e7779e": {
+        "aliases": {
+          "Ohio": [
+            "俄亥俄"
+          ],
+          "Oklahoma": [
+            "俄克拉荷马"
+          ],
+          "Oregon": [
+            "俄勒冈"
+          ]
+        }
+      },
+      "exp-84ff24338193ea": {
+        "aliases": {
+          "Washington": [
+            "华盛顿"
+          ],
+          "West Virginia": [
+            "西弗吉尼亚"
+          ],
+          "Wisconsin": [
+            "威斯康星"
+          ],
+          "Wyoming": [
+            "怀俄明"
+          ]
+        }
+      },
+      "exp-2c1d15d7c9f95e": {
+        "aliases": {
+          "Connecticut": [
+            "康涅狄格"
+          ],
+          "Maine": [
+            "缅因"
+          ],
+          "Massachusetts": [
+            "马萨诸塞"
+          ],
+          "New Hampshire": [
+            "新罕布什尔"
+          ],
+          "Rhode Island": [
+            "罗德岛"
+          ],
+          "Vermont": [
+            "佛蒙特"
+          ]
+        }
+      },
+      "exp-76643a0ec9fbd4": {
+        "aliases": {
+          "New Jersey": [
+            "新泽西"
+          ],
+          "New York": [
+            "纽约"
+          ],
+          "Pennsylvania": [
+            "宾夕法尼亚"
+          ]
+        }
+      },
+      "exp-c96aaffc01fdaf": {
+        "aliases": {
+          "Illinois": [
+            "伊利诺伊"
+          ],
+          "Indiana": [
+            "印第安纳"
+          ],
+          "Michigan": [
+            "密歇根"
+          ],
+          "Ohio": [
+            "俄亥俄"
+          ],
+          "Wisconsin": [
+            "威斯康星"
+          ]
+        }
+      },
+      "exp-b5186e138b28d8": {
+        "aliases": {
+          "Iowa": [
+            "爱荷华"
+          ],
+          "Kansas": [
+            "堪萨斯"
+          ],
+          "Minnesota": [
+            "明尼苏达"
+          ],
+          "Missouri": [
+            "密苏里"
+          ],
+          "Nebraska": [
+            "内布拉斯加"
+          ],
+          "North Dakota": [
+            "北达科他"
+          ],
+          "South Dakota": [
+            "南达科他"
+          ]
+        }
+      },
+      "exp-83aceb3b7c0785": {
+        "aliases": {
+          "Delaware": [
+            "特拉华"
+          ],
+          "Florida": [
+            "佛罗里达",
+            "佛州"
+          ],
+          "Georgia": [
+            "佐治亚"
+          ],
+          "Maryland": [
+            "马里兰"
+          ],
+          "North Carolina": [
+            "北卡罗来纳"
+          ],
+          "South Carolina": [
+            "南卡罗来纳"
+          ],
+          "Virginia": [
+            "弗吉尼亚"
+          ],
+          "West Virginia": [
+            "西弗吉尼亚"
+          ]
+        }
+      },
+      "exp-7072c46a66cf07": {
+        "aliases": {
+          "Alabama": [
+            "阿拉巴马"
+          ],
+          "Kentucky": [
+            "肯塔基"
+          ],
+          "Mississippi": [
+            "密西西比"
+          ],
+          "Tennessee": [
+            "田纳西"
+          ]
+        }
+      },
+      "exp-e046d311fa631b": {
+        "aliases": {
+          "Arkansas": [
+            "阿肯色"
+          ],
+          "Louisiana": [
+            "路易斯安那"
+          ],
+          "Oklahoma": [
+            "俄克拉荷马"
+          ],
+          "Texas": [
+            "德克萨斯",
+            "德州",
+            "得克萨斯州",
+            "得克萨斯"
+          ]
+        }
+      },
+      "exp-33ff8961eee508": {
+        "aliases": {
+          "Arizona": [
+            "亚利桑那"
+          ],
+          "Colorado": [
+            "科罗拉多"
+          ],
+          "Idaho": [
+            "爱达荷"
+          ],
+          "Montana": [
+            "蒙大拿"
+          ],
+          "Nevada": [
+            "内华达"
+          ],
+          "New Mexico": [
+            "新墨西哥"
+          ],
+          "Utah": [
+            "犹他"
+          ],
+          "Wyoming": [
+            "怀俄明"
+          ]
+        }
+      },
+      "exp-b9d46d5b83799d": {
+        "aliases": {
+          "Alaska": [
+            "阿拉斯加"
+          ],
+          "California": [
+            "加利福尼亚",
+            "加州"
+          ],
+          "Hawaii": [
+            "夏威夷"
+          ],
+          "Oregon": [
+            "俄勒冈"
+          ],
+          "Washington": [
+            "华盛顿"
+          ]
+        }
+      },
+      "exp-c028ea3e182c74": {
+        "aliases": {
+          "New South Wales": [
+            "新南威尔士"
+          ],
+          "Victoria": [
+            "维多利亚"
+          ],
+          "Queensland": [
+            "昆士兰"
+          ],
+          "Western Australia": [
+            "西澳大利亚"
+          ],
+          "South Australia": [
+            "南澳大利亚"
+          ],
+          "Tasmania": [
+            "塔斯马尼亚"
+          ]
+        }
+      },
+      "exp-92eac625bfa1c6": {
+        "prompt": "写出日本四大岛屿中任意一座岛的名称。",
+        "aliases": {
+          "Honshu": [
+            "本州岛"
+          ],
+          "Kyushu": [
+            "九州岛"
+          ]
+        }
+      },
+      "daily-20261113-7ade5d48a023": {
+        "aliases": {
+          "Dragon": [
+            "辰龙"
+          ]
+        }
+      },
+      "daily-20261114-phase-transition-names": {
+        "prompt": "物质在固态、液态、气态之间可以相互转化。写出一种物态变化的名称。",
+        "aliases": {
+          "Melting": [
+            "融化"
+          ],
+          "Vaporization": [
+            "气化"
+          ],
+          "Condensation": [
+            "液化",
+            "冷凝"
+          ]
+        }
+      },
+      "daily-20261114-four-corners-states": {
+        "aliases": {
+          "Arizona": [
+            "亚利桑那"
+          ],
+          "Colorado": [
+            "科罗拉多"
+          ],
+          "New Mexico": [
+            "新墨西哥"
+          ],
+          "Utah": [
+            "犹他"
           ]
         }
       }
@@ -2827,7 +4673,6 @@
       "TAKE YOUR CURIOSITY SOMEWHERE NEW.": "让好奇心带你探索新天地。",
       "TAKE YOUR CURIOSITY SOMEWHERE NEW": "让好奇心带你探索新天地",
       "Rarer answers take you higher.": "越冷门的正确答案，让你飞得越高。",
-      "Take flight": "开始飞行",
       "Practice flight": "自由练习",
       "Pick a topic": "选择主题",
       "Fly": "起飞",
@@ -2900,8 +4745,8 @@
       "Play with friends ↗": "多人挑战 ↗",
       "Already flown": "本关已用答案",
       "{0} caught {1} m.": "{0} 上升了 {1} 米。",
-      "Your flight routes.": "你的主题航线。",
-      "Flight routes ↗": "主题航线 ↗",
+      "Your flight routes.": "主题航线",
+      "Flight routes ↗": "主题航线",
       "Keep your sky streak.": "连续挑战",
       "day streak": "天连续挑战",
       "Best streak {0} days": "最长连续 {0} 天",

@@ -20,6 +20,7 @@ export function initRelay({
   let room = null;
   let token = "";
   let busy = false;
+  let generation = 0;
   let poll;
   let clock;
   let serverOffset = 0;
@@ -68,6 +69,8 @@ export function initRelay({
   }
   function clearSeat() {
     saved = null;
+    setupCode = feedback = "";
+    connectionFailed = false;
     waitingSince = 0;
     room = null;
     token = "";
@@ -160,13 +163,15 @@ export function initRelay({
   }
   async function refresh() {
     if (busy || page.hidden || !room) return schedulePoll();
+    const epoch = generation;
     try {
       if (room.fallbackAt && room.fallbackAt <= Date.now() + serverOffset)
         return act("practice");
       const seat = token;
       const next = await request("relay/state", { code: room.code, token });
-      if (!busy && token === seat) accept(next);
+      if (generation === epoch && !busy && token === seat) accept(next);
     } catch (error) {
+      if (generation !== epoch || !room) return;
       connectionFailed = true;
       showFailure(error);
       schedulePoll(5000);
@@ -174,6 +179,8 @@ export function initRelay({
   }
   async function act(action, data = {}) {
     if (busy) return;
+    const epoch = generation;
+    const seat = token;
     busy = true;
     message("");
     updateControls();
@@ -194,6 +201,10 @@ export function initRelay({
         buddy: selectedCompanion().id,
         ...data,
       });
+      if (epoch !== generation) {
+        if (["match", "create", "join", "recover", "practice"].includes(action)) release(result, result.seatToken || seat);
+        return;
+      }
       if (action === "create" && result.ai) window.rareMetric?.("ai_chosen", "ai");
       if (action === "practice" && result.ai) {
         window.rareMetric?.(data.ai ? "ai_chosen" : "ai_auto", "ai");
@@ -208,13 +219,16 @@ export function initRelay({
         render();
       } else accept(result, action === "recover");
     } catch (error) {
+      if (epoch !== generation) return;
       if (["create","join","match","practice","start"].includes(action))
         window.rareMetric?.("match_error", mode({english, ai: data.ai || action === "practice"}));
       showFailure(error);
     } finally {
-      busy = false;
-      updateControls();
-      schedulePoll();
+      if (epoch === generation) {
+        busy = false;
+        updateControls();
+        schedulePoll();
+      }
     }
   }
   function updateControls() {
@@ -387,11 +401,13 @@ export function initRelay({
       page.append(button("Resume rated flight", () => act("recover")));
     if (saved) {
       const resume = button("Resume your room", async () => {
+        const epoch = generation;
         token = saved.token;
         try {
-          accept(await request("relay/state", { code: saved.code, token }), true);
+          const next = await request("relay/state", { code: saved.code, token });
+          if (generation === epoch && !room) accept(next, true);
         } catch (error) {
-          showFailure(error);
+          if (generation === epoch && !room) showFailure(error);
         }
       });
       page.append(resume);
@@ -481,6 +497,7 @@ export function initRelay({
     for (const player of room.players) {
       const card = node("article", undefined, "relay-pilot");
       card.dataset.pilot = player.id;
+      if (player.id === room.self) card.classList.add("self");
       if (player.id === room.current) {
         card.classList.add("active");
         card.setAttribute("aria-current", "true");
@@ -524,10 +541,11 @@ export function initRelay({
           button(
             "Report pilot",
             () => {
-              backHome();
+              const code = room.code;
+              backHome(true);
               passport.report(
                 player.account || player.identity || player.id,
-                room.code,
+                code,
               );
             },
             "relay-report",
@@ -679,9 +697,10 @@ export function initRelay({
     answers.append(turn, form);
     const used = node("div", undefined, "relay-used");
     used.append(node("span", t("Already flown")));
-    for (const answer of room.used)
+    for (const answer of [...room.used].reverse())
       used.append(node("span", answer, "relay-answer-chip"));
-    if (room.used.length) answers.append(used);
+    if (!room.used.length) used.append(node("span", "—"));
+    answers.append(used);
     page.append(fleet());
     const latest = room.events.at(-1);
     if (latest) {
@@ -814,8 +833,23 @@ export function initRelay({
     render(true);
     if (room) refresh();
   }
-  function hidePage() {
+  function release(previous, seat) {
+    if (!previous || previous.status === "finished" || !seat) return;
+    // Leaving is best effort. An offline exit must not restore an old screen.
+    request("relay/leave", { code: previous.code, token: seat, turn: previous.turn, rules: previous.rules, english: previous.english }).catch(() => {});
+  }
+  function hidePage(reporting = false) {
     if (page.hidden) return;
+    generation++;
+    busy = false;
+    if (!reporting) {
+      if (room?.status === "waiting") window.rareMetric?.("match_cancel", mode(room), waitingSince ? Date.now() - waitingSince : undefined);
+      release(room, token);
+      if (room) clearSeat();
+      setupCode = feedback = token = rendered = "";
+      waitingSince = 0;
+      connectionFailed = false;
+    }
     page.hidden = true;
     document.body.classList.remove("relay-open");
     page.classList.remove("ending");
@@ -825,8 +859,8 @@ export function initRelay({
     previousFocus?.focus({ preventScroll: true });
     window.scrollTo(0, previousScroll);
   }
-  function backHome() {
-    hidePage();
+  function backHome(reporting) {
+    hidePage(reporting === true);
     if (history.state?.rareRelay) history.back();
   }
   window.openRelay = open;

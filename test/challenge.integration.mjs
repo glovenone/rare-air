@@ -66,6 +66,17 @@ for (const mode of ["practice", "daily"]) {
   const completed = await finish(friend, first, questions);
   assert.deepEqual(completed.answers, result.answers);
   assert.equal((await request()).done, true);
+  const replay = await post(friend, "start", { challenge: ref, restart: true });
+  assert.equal(replay.mode, "practice");
+  assert.equal(replay.replay, true);
+  assert.equal(replay.target, link.target);
+  assert.notEqual(replay.id, first.id);
+  assert.equal(replay.round, 0);
+  assert.equal(replay.review, null);
+  assert.deepEqual(replay.answers, []);
+  await finish(friend, replay, questions);
+  await post(friend, "challenge/create", { id: replay.id }, 404);
+  assert.deepEqual((await request()).answers, completed.answers);
   await post(owner, "challenge/revoke", { ref });
   await post(friend, "challenge/open", { ref }, 404);
   await post(friend, "start", { challenge: ref }, 404);
@@ -76,3 +87,13 @@ for (const mode of ["practice", "daily"]) {
   await post(owner, "challenge/revoke", { ref: replacement.ref });
 }
 console.log("Guest daily and practice challenge flows passed.");
+
+const pilot = guest();
+const original = await post(pilot, "start", { mode: "daily" });
+const first = await post(pilot, "next", { id: original.id, round: 0 });
+const replay = await post(pilot, "start", { mode: "daily", restart: true });
+assert.equal(replay.mode, "practice");
+assert.equal(replay.deadline, null);
+assert.equal((await post(pilot, "next", { id: replay.id, round: 0 })).question.id, first.question.id);
+await post(pilot, "answer", { id: original.id, round: 0, answer: "" }, 404);
+assert.equal((await post(pilot, "start", { mode: "daily" })).mode, "practice");

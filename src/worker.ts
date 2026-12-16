@@ -6,7 +6,7 @@ import {
   practiceTopics,
 } from "./questions.js";
 import { challengeApi, findChallenge } from "./challenges.js";
-import { broadQuestions, englishFlight, wordMeaning } from "./flight-bank.js";
+import { practiceOpener, englishFlight, wordMeaning } from "./flight-bank.js";
 import { withTranslations, answerLabel } from "./localization.js";
 import { resolveLocale } from "../public/locales.js";
 import type { Question } from "./questions.js";
@@ -74,6 +74,7 @@ async function state(s: Session, env: Env, language = "en") {
     id: s.id,
     day: s.day,
     mode: s.seed.startsWith("english:v1:") ? "english" : s.mode,
+    ...(s.seed.startsWith("replay:v1:") ? { replay: true } : {}),
     name: s.name,
     round: s.round,
     done,
@@ -238,6 +239,7 @@ async function api(req: Request, env: Env) {
   if (path.startsWith("/api/challenge/"))
     return challengeApi(env.DB, player, path.slice("/api/challenge/".length), b, out);
   if (path === "/api/start") {
+    const restart = b.restart === true;
     const challenge = await findChallenge(env.DB, b.challenge);
     let source: Session | null = null;
     if (b.challenge !== undefined) {
@@ -291,7 +293,14 @@ async function api(req: Request, env: Env) {
             .bind(player, player, day)
             .first<Session>()
         : null;
-    if (!s) {
+    // started = -1 seals a forfeited rated attempt. Keep the unique daily
+    // row and its answers intact, including when two tabs race to replay.
+    if (s && source) {
+      const attempt = sessionQuestions(s);
+      if (sessionQuestions(source).some((q, i) => q.id !== attempt[i].id))
+        return fail("Game not found.", 409);
+    }
+    if (!s || s.started < 0 || (restart && (s.round > 0 || s.started > 0))) {
       const rate = await env.DB.prepare(
         "SELECT COUNT(*) n FROM sessions WHERE player=? AND created>?",
       )
@@ -304,6 +313,17 @@ async function api(req: Request, env: Env) {
         );
       const id = crypto.randomUUID();
       const now = Date.now();
+      if (s) {
+        await env.DB.batch([
+          env.DB.prepare("UPDATE sessions SET started=-1 WHERE id=? AND round<5").bind(s.id),
+          env.DB.prepare(
+            "INSERT INTO sessions(id,player,day,mode,seed,started,created,name,questions_json) VALUES(?,?,?,'practice',?,0,?,?,?)",
+          ).bind(id, player, day, "replay:v1:" + id, now, s.name,
+            s.questions_json ?? JSON.stringify(sessionQuestions(s))),
+        ]);
+        const replay = await env.DB.prepare("SELECT * FROM sessions WHERE id=?").bind(id).first<Session>();
+        return out({ ...await state(replay!, env, language), target: challenge?.target });
+      }
       const seed = challengeSeed || (english ? "english:v1:" + id : chapter
         ? `chapter:${chapter.id}:${id}`
         : mode === "daily"
@@ -316,7 +336,7 @@ async function api(req: Request, env: Env) {
         if (chapter) return chapterQuestions(chapter.id);
         const deck = schedule(seed, false, topic);
         if (b.broad === true && mode === "practice" && !topic && !challenge) {
-          deck[0] = broadQuestions[Math.floor(Math.random() * 4)];
+          deck[0] = practiceOpener();
         }
         return deck;
       };
@@ -349,10 +369,6 @@ async function api(req: Request, env: Env) {
         .first<Session>();
     }
     if (challenge && source && s) {
-      // Never replace an existing daily attempt or compare different puzzles.
-      const attempt = sessionQuestions(s);
-      if (sessionQuestions(source).some((q, i) => q.id !== attempt[i].id))
-        return fail("Game not found.", 409);
       return out({ ...await state(s, env, language), target: challenge.target });
     }
     return out(await state(s!, env, language));
@@ -371,7 +387,7 @@ async function api(req: Request, env: Env) {
     )
       .bind(...(account ? [b.id, player, account.id] : [b.id, player, player, player]))
       .first<Session>();
-    if (!s) return fail("Game not found. Start a new game.", 404);
+    if (!s || s.started < 0) return fail("Game not found. Start a new game.", 404);
     if (path === "/api/resume" || s.round >= 5)
       return out(await state(s, env, language));
     if (path === "/api/next") {
@@ -384,6 +400,7 @@ async function api(req: Request, env: Env) {
       const started = await env.DB.prepare("SELECT * FROM sessions WHERE id=?")
         .bind(s.id)
         .first<Session>();
+      if (started!.started < 0) return fail("Game not found. Start a new game.", 404);
       return out({ ...await state(started!, env, language), applied: update.meta.changes === 1 });
     }
     if (!Number.isInteger(b.round) || b.round !== s.round)
@@ -415,7 +432,7 @@ async function api(req: Request, env: Env) {
       result.points = [0, 100, 250, 500, 1000][result.tier];
     const [insert] = await env.DB.batch([
       env.DB.prepare(
-        `INSERT OR IGNORE INTO answers(session,round,question,answer,label,tier,points,correct,timed_out) SELECT id,?,?,?,?,?,?,?,? FROM sessions WHERE id=? AND round=?`,
+        `INSERT OR IGNORE INTO answers(session,round,question,answer,label,tier,points,correct,timed_out) SELECT id,?,?,?,?,?,?,?,? FROM sessions WHERE id=? AND round=? AND started>0`,
       ).bind(
         s.round,
         q.id,
@@ -429,12 +446,13 @@ async function api(req: Request, env: Env) {
         s.round,
       ),
       env.DB.prepare(
-        "UPDATE sessions SET round=round+1, started=0, completed_at=CASE WHEN round=4 THEN ? ELSE completed_at END WHERE id=? AND round=? AND EXISTS(SELECT 1 FROM answers WHERE session=? AND round=?)",
+        "UPDATE sessions SET round=round+1, started=0, completed_at=CASE WHEN round=4 THEN ? ELSE completed_at END WHERE id=? AND round=? AND started>0 AND EXISTS(SELECT 1 FROM answers WHERE session=? AND round=?)",
       ).bind(now, s.id, s.round, s.id, s.round),
     ]);
     const next = await env.DB.prepare("SELECT * FROM sessions WHERE id=?")
       .bind(s.id)
       .first<Session>();
+    if (next!.started < 0) return fail("Game not found. Start a new game.", 404);
     return out({ ...await state(next!, env, language), applied: insert.meta.changes === 1 });
   }
   return fail("Not found.", 404);

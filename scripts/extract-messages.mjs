@@ -7,6 +7,7 @@ const decode = (text) => text.replaceAll("&amp;", "&").replaceAll("&quot;", '"')
   .replaceAll("&#39;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">");
 function add(text) {
   const key = decode(text.trim().replace(/\s+/g, " "));
+  if (/^M[0-9][0-9MmZzAaCcLlQqHhVvSsTt., +\\-]+$/.test(key)) return;
   if (key && !["primary relay-quick", "AI ·", "primary flight-choice", "RARE Air ·", "RARE Air", "Rare air", "Rare air.", "rare", "rare ↗", "home", "daily", "offline", "cancelled", "shared", "POST", "GET", "HEAD", "DENY", "UTC"].includes(key) &&
       /[A-Za-z]{2}/.test(key) && !key.startsWith("http") &&
       !/<\/?(?:div|span|p|button)\b/.test(key) &&

@@ -332,3 +332,9 @@ Local validation passed for 121 static pages in 11 languages, 96 tests, TypeScri
 Moved solo controls below the prompt, differentiated question results and highlighted the active step. Split relay play into prompt, turn controls and compact pilots. Damage follows new server timeout events, including multiple turns between polls. Extended opt-in analytics for guide clicks, errors, first-round retries and AI selection. Updated the [acceptance checklist](docs/plans/2026-12-16-web-acceptance.md). GA4 acquisition read verified. Search Console access unavailable. Local daily analysis scheduled, first scheduled execution pending.
 
 Verified 121 pages in 11 languages, 607 localized base questions, TypeScript, 99 tests, nine local D1/DO suites, mobile resource build, simulated Chrome layouts and accessibility states, and local port 8790 assets. Physical-device validation, production event receipt and publishing remain pending. Previous local version 400d877. No native release, remote migrations, tag, push, deployment or upload.
+
+## 2026-12-16 · Web 1.2.0-rc.4 · local review
+
+Expanded curated produce and animal vocabulary to 182 entries and the practice/relay sets to 26 ordinary and 40 English prompts. Updated Chinese question wording and aliases without changing the daily schedule. Added explicit restart and unranked replay protection, fixed seat order, refreshed secondary icons and topic/route dialogs. [Acceptance notes](docs/plans/2026-12-16-web-acceptance.md).
+
+Verified bank and site builds, 11 locales, 121 pages, TypeScript, 104 tests, nine local integration suites, mobile asset build, simulated relay rotation and dialog layouts, plus daily replay on port 8790. Previous local revision 055bcc9. No native version change, remote writes, deployment, tags or push.

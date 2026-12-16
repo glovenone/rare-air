@@ -12,7 +12,7 @@ const substitutes = {
   "./i18n.js": `export const language=()=> 'en',initialLanguage=()=> 'en',selectLanguage=()=>{},applyLanguage=()=>{},createLanguageSelector=()=>{}; export function t(a,...v){return Array.isArray(a)?a.reduce((s,p,i)=>s+(i?v[i-1]:'')+p,''):String(a)}`,
   "./locales.js": `export const localizedPath=p=>p`,
   "./passport.js": `export const initPassport=()=>({account:()=>null})`,
-  "./progression.js": `export const initProgression=()=>({openRoutes(){},decorateLog(){}})`,
+  "./progression.js": `export const decorateSubject=()=>{},initProgression=()=>({openRoutes(){},decorateLog(){}})`,
   "./relay.js": `export const initRelay=()=>({})`,
   "./environments.js": `export const setEnvironment=()=>{}`,
   "./platform.js": `export const native=false,publicOrigin='http://localhost',request=(...a)=>__request(...a),haptic=async()=>{},shareFlight=async()=>{}`,
@@ -348,4 +348,17 @@ test("web misses keep the active question, announce feedback and accept another 
   assert.deepEqual(guesses.map(g => [g.round, g.allowRetry]), [[0,true],[0,true]]);
   assert.equal(p.body.dataset.view, "reveal");
   assert.deepEqual(p.metrics.at(-1), ["first_recovery", "daily"]);
+});
+
+test("daily recovery survives interruption, explicit exit starts fresh", async () => {
+  const p = await page((path, body) => {
+    if (path === "start") assert.equal(body.restart, true);
+    return flight();
+  });
+  p.storage.set("rare:sessions", JSON.stringify({"2026-11-17": "old-flight"}));
+  await p.el("start").onclick();
+  assert.equal(p.calls.at(-1), "resume");
+  p.el("back-home").onclick();
+  await p.el("start").onclick();
+  assert.equal(p.calls.at(-1), "start");
 });
