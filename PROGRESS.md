@@ -354,3 +354,7 @@ Validated 108 tests, nine local D1/DO suites, TypeScript, site build across 11 l
 ## 2026-12-16 · Website 1.2.0 Git delivery
 
 The owner accepted RC6 and requested Git-only delivery, pausing production. [Release and rollback notes](release/web-v1.2.0.md) cover web-v1.1.0 at 9581b67 and web-v1.2.0 on web/v1.2.0. All 11 homepage builds now identify 1.2.0. Rebuilt 121 pages, passed type checking, 123 tests, nine local D1/DO suites, packaged mobile assets, Worker dry run and SQLite legacy read/write checks across 0007. Production access unverified, no remote migration or site deployment. Native releases unchanged.
+
+## 2026-12-16 · Web 1.2.0 repository overview
+
+Updated the English project overview with four gameplay screenshots from the local 1.2.0 build. Developer notes are in docs/running-rare-air.md. The web release tag stays on d9716ec. No application, native package or production changes.
