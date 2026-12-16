@@ -137,10 +137,12 @@ function updateFlight(celebrate = false) {
       const stage = t`STAGE ${index + 1} OF 5`;
       segment.setAttribute("role", "img");
       if (answer) {
-        segment.className = "complete";
-        segment.dataset.tier = answer.tier;
-        segment.textContent = raritySymbols[answer.tier] || raritySymbols[0];
-        segment.setAttribute("aria-label", `${stage} · ${t`${t(rarityNames[answer.tier])}, ${answer.points} meters`}`);
+        const state = answer.correct ? "correct" : answer.timed_out ? "timeout" : answer.label ? "miss" : "skipped";
+        segment.className = ["complete", state].join(" ");
+        segment.textContent = { correct: "✓", timeout: "◷", miss: "×", skipped: "–" }[state];
+        const result = state === "timeout" ? t("Time’s up") : state === "skipped" ? t("Skipped")
+          : t`${t(rarityNames[answer.tier])}, ${answer.points} meters`;
+        segment.setAttribute("aria-label", `${stage} · ${result}`);
       } else {
         segment.setAttribute("aria-label", `${stage} · ${t("Upcoming flight stage")}`);
         if (["play", "launch"].includes(displayView) && index === game?.round) {
@@ -500,6 +502,7 @@ async function start(mode = "daily", day = puzzle?.day, topic = null, chapter = 
     window.scrollTo({ top: 0, behavior: "instant" });
   } catch (error) {
     if (error.name === "IdentityChangedError") return;
+    window.rareMetric?.("start_error", metricMode({ mode, day, topic, chapter }));
     if (displayView === "launch") home();
     if (challenge) return challenges.fallback(mode);
     setError(error.message);
@@ -607,7 +610,7 @@ function tick() {
 }
 
 // A retry is a real submission, even when the player never finds a correct answer.
-let attemptedFlight;
+let attemptedFlight, firstRetryFlight;
 function recordFirstAttempt() {
   if (attemptedFlight === game.id || game.answers.some(item => item.label)) return;
   attemptedFlight = game.id;
@@ -623,6 +626,10 @@ async function submit(answer) {
     const data = await api("answer", { id: game.id, round, answer, allowRetry: !native });
     if (answer && (data.retry || data.applied)) recordFirstAttempt();
     if (data.retry) {
+      if (round === 0 && firstRetryFlight !== game.id) {
+        firstRetryFlight = game.id;
+        window.rareMetric?.("first_retry", metricMode(game));
+      }
       // Preserve the running clock, including time spent waiting for the server.
       if (displayView !== "play" || game.deadline <= Date.now() + serverOffset) return;
       const input = $("answer");
@@ -640,6 +647,8 @@ async function submit(answer) {
     if (game.applied) {
       const current = game.answers.find(item => item.round === round);
       if (round === 0 && current?.timed_out) window.rareMetric?.("first_timeout", metricMode(game));
+      else if (round === 0 && current?.correct && firstRetryFlight === game.id) window.rareMetric?.("first_recovery", metricMode(game));
+      else if (round === 0 && current && !answer) window.rareMetric?.("first_skip", metricMode(game));
       if (round === 4 && game.done) window.rareMetric?.("game_complete", metricMode(game));
     }
     if (game.awaitingStart || game.done) renderReveal();

@@ -68,6 +68,7 @@ export function initRelay({
   }
   function clearSeat() {
     saved = null;
+    waitingSince = 0;
     room = null;
     token = "";
     try {
@@ -104,7 +105,8 @@ export function initRelay({
       poll = setTimeout(refresh, delay);
     }
   }
-  function accept(next) {
+  function accept(next, restored = false) {
+    if (restored) waitingSince = 0;
     if (room?.code === next.code && next.turn < room.turn) return;
     if (connectionFailed) {
       feedback = "";
@@ -116,22 +118,44 @@ export function initRelay({
       delete next.seatToken;
     }
     if (next.status === "playing" && room?.status !== "playing") {
-      firstAttempt = firstTimeout = false;
+      firstAttempt = firstTimeout = restored;
+    }
+    if (!restored && next.status === "playing" && room?.status !== "playing") {
       window.rareMetric?.("match_ready", mode(next), waitingSince ? Date.now() - waitingSince : undefined);
       window.rareMetric?.("game_start", mode(next));
       if (invitation && next.code === invitation) window.rareMetric?.("invite_start", mode(next));
     }
     if (next.status === "finished" && room?.status === "playing")
       window.rareMetric?.("game_complete", mode(next));
-    if (!firstTimeout && next.events?.some(e => e.kind === "timeout" && e.stage === 0 && e.pilot === next.self)) {
+    if (!restored && !firstTimeout && next.events?.some(e => e.kind === "timeout" && e.stage === 0 && e.pilot === next.self)) {
       firstTimeout = true;
       window.rareMetric?.("first_timeout", mode(next));
+    }
+    // One poll can span several turns, including a timeout followed by a pass.
+    const losses = new Map();
+    if (room?.code === next.code && room.status === "playing") {
+      for (const event of next.events) {
+        if (event.id > room.turn && event.kind === "timeout")
+          losses.set(event.pilot, (losses.get(event.pilot) || 0) + 1);
+      }
     }
     room = next;
     serverOffset = next.serverNow - Date.now();
     saveSeat();
     if (next.feedback) feedback = next.feedback;
     render();
+    for (const card of page.querySelectorAll(".relay-pilot")) {
+      const count = losses.get(card.dataset.pilot);
+      if (!count) continue;
+      const loss = node("span", "−" + count + " ♥", "relay-loss");
+      loss.dir = "ltr";
+      card.append(loss);
+      card.classList.add("struck");
+      setTimeout(() => {
+        card.classList.remove("struck");
+        loss.remove();
+      }, 1800);
+    }
     schedulePoll();
   }
   async function refresh() {
@@ -170,17 +194,22 @@ export function initRelay({
         buddy: selectedCompanion().id,
         ...data,
       });
+      if (action === "create" && result.ai) window.rareMetric?.("ai_chosen", "ai");
       if (action === "practice" && result.ai) {
-        window.rareMetric?.("match_cancel", mode(room), Date.now() - waitingSince);
+        window.rareMetric?.(data.ai ? "ai_chosen" : "ai_auto", "ai");
+        window.rareMetric?.("match_cancel", mode(room), waitingSince ? Date.now() - waitingSince : undefined);
+        waitingSince = Date.now();
         window.rareMetric?.("match_start", "ai");
       }
       if (action === "leave") {
-        if (room.status === "waiting") window.rareMetric?.("match_cancel", mode(room));
+        if (room.status === "waiting") window.rareMetric?.("match_cancel", mode(room), waitingSince ? Date.now() - waitingSince : undefined);
         clearSeat();
         rendered = "";
         render();
-      } else accept(result);
+      } else accept(result, action === "recover");
     } catch (error) {
+      if (["create","join","match","practice","start"].includes(action))
+        window.rareMetric?.("match_error", mode({english, ai: data.ai || action === "practice"}));
       showFailure(error);
     } finally {
       busy = false;
@@ -360,7 +389,7 @@ export function initRelay({
       const resume = button("Resume your room", async () => {
         token = saved.token;
         try {
-          accept(await request("relay/state", { code: saved.code, token }));
+          accept(await request("relay/state", { code: saved.code, token }), true);
         } catch (error) {
           showFailure(error);
         }
@@ -451,16 +480,18 @@ export function initRelay({
     field.setAttribute("aria-label", t("Pilots in this room"));
     for (const player of room.players) {
       const card = node("article", undefined, "relay-pilot");
-      if (player.id === room.current) card.classList.add("active");
+      card.dataset.pilot = player.id;
+      if (player.id === room.current) {
+        card.classList.add("active");
+        card.setAttribute("aria-current", "true");
+      }
       if (player.left || player.hearts === 0) card.classList.add("grounded");
-      const last = room.events.at(-1);
-      if (last?.kind === "timeout" && last.pilot === player.id) card.classList.add("struck");
       if (room.status === "finished" && player.rank === 1 && !player.left) card.classList.add("winner");
       const sky = node("div", undefined, "relay-pilot-sky");
       const balloon = node("img");
       balloon.src = document.querySelector("#balloon img").src;
       balloon.alt = "";
-      balloon.style.bottom = Math.min(48, player.score / 100) + "px";
+      if (room.status !== "playing") balloon.style.bottom = Math.min(48, player.score / 100) + "px";
       sky.append(balloon);
       const companion =
         companions.find((item) => item.id === player.buddy) || companions[0];
@@ -605,12 +636,14 @@ export function initRelay({
     );
     const question = node("h2", room.question.prompt, "relay-question");
     question.dir = "auto";
-    const turn = node(
-      "p",
-      mine ? t("Your turn. Catch the breeze.") : t`${pilot.name} is flying.`,
-      "relay-turn",
-    );
-    page.append(status, question, turn);
+    const prompt = node("section", undefined, "relay-prompt");
+    prompt.append(status, question);
+    const answers = node("section", undefined, "relay-answers");
+    const turn = node("p", mine ? words().yourTurn : words().answering, "relay-turn");
+    turn.setAttribute("role", "status");
+    turn.append(node("bdi", pilot.name));
+    if (mine) answers.classList.add("mine");
+    page.append(node("p", words().guide, "relay-guide"), prompt, answers);
     const form = node("form", undefined, "relay-answer-form");
     const label = node("label", t("Your answer"), "sr-only");
     label.htmlFor = "relay-answer";
@@ -643,12 +676,13 @@ export function initRelay({
       if (!composing && input.value.trim() && mine)
         act("answer", { answer: input.value.trim() });
     };
-    page.append(form, fleet());
+    answers.append(turn, form);
     const used = node("div", undefined, "relay-used");
     used.append(node("span", t("Already flown")));
     for (const answer of room.used)
       used.append(node("span", answer, "relay-answer-chip"));
-    page.append(used);
+    if (room.used.length) answers.append(used);
+    page.append(fleet());
     const latest = room.events.at(-1);
     if (latest) {
       const name =

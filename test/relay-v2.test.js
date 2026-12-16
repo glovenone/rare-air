@@ -94,7 +94,10 @@ test("copy covers eleven interface languages", () => {
   for (const lang of "en zh es fr pt de ja ko ru ar id".split(" ")) {
     const copy = relayCopy(lang);
     assert.ok(copy.incompatible && copy.levels.every(Boolean));
-    if (lang !== "en") assert.notEqual(copy.rules, relayCopy("en").rules);
+    for (const key of ["rules", "guide", "yourTurn", "answering"]) {
+      assert.ok(copy[key]?.trim());
+      if (lang !== "en") assert.notEqual(copy[key], relayCopy("en")[key]);
+    }
   }
 });
 

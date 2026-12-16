@@ -14,10 +14,13 @@
 
   let loaded = false;
   const send = (...args) => {
-    if (choice === "granted" && loaded) window.gtag(...args);
+    if (choice !== "granted" || !loaded) return;
+    const lang = document.documentElement?.lang?.split("-")[0];
+    if (["en","zh","es","fr","pt","de","ja","ko","ru","ar","id"].includes(lang)) args[2].ui_language = lang;
+    window.gtag(...args);
   };
   // Only fixed values cross the analytics boundary. Never send a flight or its ID.
-  const metrics = new Set(["mode_select", "game_start", "first_answer", "first_timeout", "game_complete", "share_action", "match_start", "match_ready", "match_cancel", "invite_open", "invite_start"]);
+  const metrics = new Set(["mode_select", "game_start", "first_answer", "first_timeout", "game_complete", "share_action", "match_start", "match_ready", "match_cancel", "invite_open", "invite_start", "start_error", "match_error", "first_retry", "first_recovery", "first_skip", "ai_auto", "ai_chosen"]);
   const modes = new Set(["daily", "archive", "practice", "topic", "chapter", "english", "relay", "ai", "english_relay"]);
   window.rareMetric = (event, mode, elapsed) => {
     if (!metrics.has(event) || !modes.has(mode)) return;
@@ -123,7 +126,16 @@
 
   document.addEventListener("click", (event) => {
     const link = event.target.closest("a[data-download-platform]");
-    if (link) send("event", "app_download_click", { app_platform: link.dataset.downloadPlatform });
+    if (["android", "ios"].includes(link?.dataset.downloadPlatform)) {
+      send("event", "app_download_click", { app_platform: link.dataset.downloadPlatform });
+      return;
+    }
+    const guide = event.target.closest("a.guide-cta");
+    if (!guide?.href) return;
+    const target = new URL(guide.href, location.href);
+    if (target.origin !== new URL(location.href).origin || !/^\/(?:[a-z]{2}\/)?$/.test(target.pathname)) return;
+    const entry = target.hash.slice(1) || "home";
+    if (["home","english","multiplayer","practice"].includes(entry)) send("event", "guide_play_click", { entry });
   });
   if (choice === "granted") enable();
 })();

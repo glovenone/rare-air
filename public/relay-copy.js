@@ -22,8 +22,23 @@ const nickname = {
   de: "Spitzname", ja: "ニックネーム", ko: "닉네임", ru: "Ник", ar: "اللقب", id: "Nama panggilan",
 };
 
+const playGuide = {
+  en: ["Take turns giving new correct answers to pass the storm cloud before time runs out or lose a heart.", "Your turn", "Now answering"],
+  zh: ["轮流答题，答对且不重复就把乌云传给下一位，超时会被雷劈并失去一颗心。", "轮到你了", "正在答题"],
+  es: ["Por turnos, da una respuesta correcta sin repetir para pasar la nube antes de que se agote el tiempo o perderás un corazón.", "Tu turno", "Responde"],
+  fr: ["À tour de rôle, donnez une bonne réponse inédite pour passer le nuage avant la fin du temps imparti ou vous perdrez un cœur.", "À vous", "À son tour"],
+  pt: ["Na sua vez, acerte sem repetir para passar a nuvem antes que o tempo acabe ou você perderá um coração.", "Sua vez", "Respondendo"],
+  de: ["Gib in deinem Zug eine neue richtige Antwort, um die Gewitterwolke weiterzugeben, sonst verlierst du bei Zeitablauf ein Herz.", "Du bist dran", "Am Zug"],
+  ja: ["順番にまだ出ていない正解を答えて雷雲を次の人に渡し、時間切れになるとハートを1つ失います。", "あなたの番です", "回答中"],
+  ko: ["차례대로 새로운 정답을 말해 먹구름을 넘기세요. 시간이 다 되면 하트 하나를 잃어요.", "내 차례", "답변 중"],
+  ru: ["В свой ход дайте новый верный ответ, чтобы передать тучу, иначе по истечении времени потеряете сердце.", "Ваш ход", "Отвечает"],
+  ar: ["في دورك، أعطِ إجابة صحيحة غير مكررة لتمرير سحابة البرق قبل انتهاء الوقت وإلا خسرت قلبًا.", "دورك", "يجيب الآن"],
+  id: ["Saat giliranmu, beri jawaban benar yang belum disebut untuk mengoper awan sebelum waktu habis atau kamu kehilangan satu nyawa.", "Giliranmu", "Sedang menjawab"],
+};
+
 export function relayCopy(language) {
   const [english, practice, easy, medium, hard, notice, rules, incompatible] =
     (copy[language] || copy.en).split("|");
-  return { nickname: nickname[language] || nickname.en, players: playerCount[language] || playerCount.en, english, practice, levels: [easy, medium, hard], notice, rules, incompatible };
+  const [guide, yourTurn, answering] = playGuide[language] || playGuide.en;
+  return { guide, yourTurn, answering, nickname: nickname[language] || nickname.en, players: playerCount[language] || playerCount.en, english, practice, levels: [easy, medium, hard], notice, rules, incompatible };
 }

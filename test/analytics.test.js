@@ -5,14 +5,14 @@ import { runInNewContext } from "node:vm";
 
 const source = await readFile(new URL("../public/analytics.js", import.meta.url), "utf8");
 
-function visit({ consent = null, hostname = "krillionunlimited.top", id = "G-TEST123", translate } = {}) {
+function visit({ consent = null, hostname = "krillionunlimited.top", id = "G-TEST123", translate, lang } = {}) {
   const scripts = [];
   const elements = [];
   const listeners = {};
   const cookieWrites = [];
   const window = translate ? { RareI18n: { t: translate } } : {};
   const document = {
-    title: "RARE Air",
+    title: "RARE Air", documentElement: { lang },
     referrer: "https://example.com/guide?email=private#section",
     get cookie() { return "_ga=existing; rare_player=private-player"; },
     set cookie(value) { cookieWrites.push(value); },
@@ -128,4 +128,27 @@ test("match and invitation events carry only mode and bounded wait ranges", () =
     ["event","match_ready",{game_mode:"ai",wait_bucket:"60s+"}],
     ["event","invite_start",{game_mode:"english_relay"}],
   ]));
+});
+
+test("guide links and early friction use only fixed fields under consent", () => {
+  const p = visit({lang:"zh-Hans"});
+  const click = href => p.listeners.click({target:{closest:selector=>selector === "a.guide-cta" ? {href} : null}});
+  click("/zh/#english");
+  p.window.rareMetric("start_error","daily");
+  assert.equal(p.events().length,0);
+  p.choose("granted");
+  click("/zh/?private#english");
+  click("https://example.com/");
+  click("/zh/#private");
+  for (const event of ["first_retry","first_recovery","first_skip","start_error","match_error","ai_auto","ai_chosen"])
+    p.window.rareMetric(event,"practice","private");
+  const events = p.events().filter(([kind])=>kind === "event");
+  assert.equal(events.length,9);
+  assert.ok(events.every(([, , fields])=>fields.ui_language === "zh"));
+  assert.equal(events[1][1],"guide_play_click");
+  assert.equal(events[1][2].entry,"english");
+  assert.ok(!JSON.stringify(events).includes("private"));
+  p.choose("denied");
+  click("/");
+  assert.equal(p.events().filter(([kind])=>kind === "event").length,9);
 });

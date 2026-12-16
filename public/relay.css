@@ -133,7 +133,7 @@ body.relay-open #balloon { left: 10%; width: min(15vw,260px); }
 }
 @media (prefers-reduced-motion: reduce) { .relay-pilot img, .relay-pilot { transition: none; } }
 .relay-public-list{border-top:1px solid #24576530;padding-top:15px;font-size:13px}.relay-room-row{display:flex;gap:15px;align-items:center;padding:8px 0}.relay-room-row strong{flex:1;overflow-wrap:anywhere}.relay-report{border:0;background:none;color:inherit;font-size:10px;text-decoration:underline;cursor:pointer;padding:8px}.relay-buddy{position:absolute;inset-inline-end:18%;bottom:30%;font:26px 'Bricolage Grotesque';animation:buddy-orbit 4s ease-in-out infinite}.relay-queue-note{padding:14px 18px;background:#fff6;border-radius:15px;font-size:13px;line-height:1.6}.relay-rating-result{font-size:24px;font-weight:700;color:#256954}@keyframes buddy-orbit{50%{transform:translateY(-10px) rotate(20deg)}}@media(prefers-reduced-motion:reduce){.relay-buddy{animation:none}}
-.relay-fleet.compact{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:90px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}.relay-fleet.compact .relay-pilot{scroll-snap-align:start}.relay-fleet.compact .relay-pilot-sky{height:60px}.relay-fleet.compact .relay-pilot-sky>img:not(.relay-buddy-image){width:28px;height:45px;left:calc(50% - 14px)}.relay-fleet.compact .relay-hearts{font-size:12px;letter-spacing:1px}.relay-fleet.compact .relay-pilot small{font-size:9px}
+.relay-fleet.compact{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:90px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}.relay-fleet.compact .relay-pilot{scroll-snap-align:start}
 
 body.relay-open:has(#relay-page.ending)::after {
   content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 8;
@@ -149,10 +149,10 @@ html.calmer-sky body.relay-open:has(#relay-page.ending)::after { animation: none
 #relay-page .relay-language[aria-pressed=true]{color:white;background:#245765}
 
 .relay-glossary{columns:2 14em;overflow-wrap:anywhere;line-height:1.8}
-.relay-pilot.active .relay-pilot-sky::before,.relay-pilot.struck .relay-pilot-sky::before,.relay-pilot.winner .relay-pilot-sky::before{
+.relay-pilot.winner .relay-pilot-sky::before{
   position:absolute;inset-block-start:-10px;inset-inline-start:6%;font-size:28px;line-height:1;z-index:1;content:"☁";color:#39455d;
 }
-.relay-pilot.struck .relay-pilot-sky::before{content:"⚡"}
+
 .relay-pilot.winner .relay-pilot-sky::before{content:"☀";color:#ad6610}
 .relay-pilot.winner .relay-pilot-sky{background:radial-gradient(ellipse at center,#ffeeb1,transparent 75%)}
 .relay-pilot.grounded .relay-pilot-sky>img:first-child{bottom:0!important}
@@ -162,3 +162,77 @@ html.calmer-sky body.relay-open:has(#relay-page.ending)::after { animation: none
 }
 @keyframes relay-drop{from{transform:translateY(-16px) rotate(8deg);filter:brightness(1.8)}}
 @keyframes relay-rise{from{transform:translateY(30px);opacity:.45}}
+
+/* The clock belongs to the question. Only the player under the cloud is at risk. */
+#relay-page[data-stage=playing] { padding-top: max(8px, env(safe-area-inset-top)); }
+[data-stage=playing] .relay-header { display:flex; justify-content:space-between; margin:0; }
+[data-stage=playing] .relay-header > div { text-align:end; font-size:13px; }
+.relay-guide { margin:8px 0 14px; font-size:15px; line-height:1.5; }
+.relay-prompt, .relay-answers {
+  border-radius:22px; padding:clamp(14px,3vw,24px);
+  background:#fffffff0; box-shadow:0 4px 12px #1239440d;
+}
+.relay-stage { border:none; padding:0; font-size:15px; font-weight:700; }
+.relay-question { font-size:clamp(24px,4vw,34px); font-weight:800; margin:15px 0 6px; }
+.relay-answers { margin-top:12px; background:#e2f1f5; border:2px solid #346574; }
+.relay-answers.mine { background:#fff4db; border-color:#ae4017; }
+.relay-turn { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; }
+.relay-turn bdi { min-width:0; }
+.relay-turn::before {
+  content:""; flex:none; width:0; border:8px solid transparent; border-inline-start:12px solid currentColor;
+  margin-inline-end:-8px;
+}
+.mine .relay-turn { color:#92350e; font-size:21px; }
+#relay-page .relay-answer-form input { font-size:18px; border-color:#527380; }
+#relay-page .relay-answer-form button { font-weight:800; }
+.relay-used { max-height:6em; overflow:auto; font-size:14px; margin-bottom:0; }
+.relay-answer-chip { background:white; }
+.relay-event { font-size:15px; font-weight:700; }
+[data-stage=playing] .relay-fleet {
+  grid-template-columns:repeat(auto-fit,minmax(min(130px,46%),1fr)); margin:14px 0 6px;
+}
+[data-stage=playing] .relay-fleet.compact {
+  grid-template-columns:none; grid-auto-columns:clamp(126px,38vw,155px);
+}
+[data-stage=playing] .relay-pilot { background:#ffffffa8; padding:7px 4px; border-radius:16px; border:2px solid transparent; }
+[data-stage=playing] .relay-pilot.active { background:#fff4db; border-color:#ae4017; order:-2; }
+[data-stage=playing] .relay-pilot.struck:not(.active) { order:-1; }
+[data-stage=playing] .relay-pilot-sky { height:52px; border:0; margin:0 0 3px; }
+[data-stage=playing] .relay-fleet .relay-pilot-sky > img:first-child { width:28px; height:44px; left:calc(50% - 14px); bottom:0; }
+#relay-page[data-stage=playing] .relay-buddy-image {
+  width:24px !important; height:24px !important; bottom:0 !important;
+  right:calc(50% - 38px) !important; animation:none;
+}
+[data-stage=playing] .relay-fleet .relay-hearts { color:#b33237; letter-spacing:1px; margin:2px 0; font-size:16px; }
+[data-stage=playing] .relay-pilot small { font-size:12px; margin:3px 0 0; }
+.relay-pilot.active .relay-pilot-sky::before {
+  content:""; position:absolute; top:5px; left:calc(50% - 31px); z-index:1;
+  width:30px; height:11px; border-radius:12px; background:#374660;
+  box-shadow:6px -7px 0 -1px #374660, 15px -2px 0 -1px #374660;
+}
+[data-stage=finished] .relay-pilot.struck .relay-pilot-sky::after { height:70px; }
+.relay-pilot.struck { opacity:1; background:#ffe1dc; }
+.relay-pilot.struck .relay-pilot-sky::after {
+  content:""; position:absolute; z-index:2; top:2px; left:calc(50% - 17px);
+  width:23px; height:36px; background:linear-gradient(#ffec58,#ec7500);
+  clip-path:polygon(46% 0,100% 0,54% 39%,90% 39%,9% 100%,35% 56%,0 56%);
+}
+.relay-loss {
+  position:absolute; top:28px; left:calc(50% + 10px); border-radius:14px; background:#aa2433;
+  color:white; font:bold 15px/1.4 sans-serif; padding:2px 5px; z-index:3; white-space:nowrap;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.calmer-sky) .relay-pilot.struck .relay-pilot-sky::after { animation:relay-bolt .5s ease-out; transform-origin:top; }
+  html:not(.calmer-sky) .relay-loss { animation:relay-heart 1.7s ease-out both; }
+  html:not(.calmer-sky) .struck .relay-hearts { animation:relay-hit .65s ease-in-out; }
+}
+@keyframes relay-bolt { from { transform:scaleY(0); } 40% { transform:scaleY(1.1); } }
+@keyframes relay-heart { from { transform:translateY(36px); opacity:0; } 25%,75% { opacity:1; } to { transform:translateY(-24px); opacity:0; } }
+@keyframes relay-hit { 30%,70% { transform:translateX(-3px); } 50% { transform:translateX(3px); color:#ed172a; } }
+@media(max-width:520px) {
+  .relay-answer-form { flex-direction:column; gap:8px; }
+  #relay-page .relay-answer-form button { max-width:none; }
+  .relay-answer-form input { flex:auto; }
+  .relay-guide { font-size:14px; margin:5px 0 10px; }
+  .relay-turn { font-size:16px; }
+}

@@ -359,23 +359,27 @@ body[data-view="result"] .balloon {
   box-shadow: inset 0 1px 0 #fff5;
 }
 .round-progress .active {
-  border-color: #173f48;
-  background: #fff8e8;
-  box-shadow: inset 0 0 0 2px #fff8e8, inset 0 0 0 4px #173f48;
+  border-color: #985800;
+  background: #ffdf75;
+  box-shadow: 0 0 0 2px #fff, 0 0 8px 3px #eb9300;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.calmer-sky) .round-progress .active {
+    animation: stage-glow 1.25s ease-in-out infinite alternate;
+  }
+}
+@keyframes stage-glow {
+  to { box-shadow: 0 0 0 2px #fff, 0 0 4px 1px #eb9300; }
 }
 .round-progress .complete {
-  border-color: #4f888a;
-  background: #dbe7dc;
-}
-.round-progress [data-tier="4"] {
-  background: #f1dcc8;
-  border-color: #bf6249;
-}
-.round-progress [data-tier="3"] {
-  background: #d2e6e6;
-}
-.round-progress [data-tier="0"].complete {
+  font: bold 14px/1 "Segoe UI Symbol", sans-serif;
+  border-color: #667e80;
   background: #e6e9df;
+}
+.round-progress .correct {
+  color: white;
+  background: #137348;
+  border-color: #095636;
 }
 #question-number {
   display: block;
@@ -2286,7 +2290,8 @@ body:is([data-view="play"], [data-view="launch"], [data-view="reveal"]) .flight-
   #reveal .rarity-medal { display: none; }
   #play .question-content h1, #reveal .reveal-content h1 { margin-top: 10px; }
   #play .question-hint, #reveal .reveal-answer { margin-top: 8px; }
-  body[data-view="play"] .balloon, body[data-view="reveal"] .balloon { top: 58%; left: 20%; }
+  body[data-view="reveal"] .balloon { top: 58%; left: 20%; }
+  body[data-view="play"] .balloon { top: 72%; left: 20%; }
 }
 @media (max-height: 740px) {
   #reveal .rarity-medal { display: none; }
@@ -2305,27 +2310,49 @@ body:is([data-view="play"], [data-view="reveal"]) .checkpoint { font-size: 14px;
     inset-inline-start: 40%;
     transform: none;
   }
+  body[data-view="play"] .companion-stage { top: 74%; }
   #play #question { font-size: clamp(20px, 6vw, 27px); }
   #reveal .reveal-content, #play .question-content { background: #f6fcf6f7; }
 }
-#play, #reveal { container-type: size; }
-#play .question-content, #reveal .reveal-content {
+/* Keep the controls next to the prompt as it wraps or the keyboard opens. */
+#play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-top: max(178px + env(safe-area-inset-top), var(--screen-height, 100dvh) * .22);
+  gap: 12px;
+}
+#play .question-content, #play .control-dock {
+  position: relative;
+  inset: auto;
+  transform: none;
+}
+#play .question-content {
+  overflow: auto;
+  pointer-events: auto;
+}
+#play .control-dock { flex: none; width: min(590px, 92%); }
+#play .control-dock::before { display: none; }
+#reveal { container-type: size; }
+#reveal .reveal-content {
   max-height: calc(var(--screen-height, 100dvh) - 388px);
   overflow: auto;
   pointer-events: auto;
 }
-@container (max-height: 570px) {
-  #play .question-content, #reveal .reveal-content {
+@container flight (max-height: 570px) {
+  #play { padding-block: 6px; gap: 6px; }
+  #reveal .reveal-content {
     top: 6px;
     max-height: calc(100cqh - 140px);
   }
   #play .question-meta, #play .question-hint,
   #reveal .rarity-medal, #reveal .reveal-footer { display: none; }
   #play #question, #reveal .reveal-content h1 { font-size: 20px; margin: 0; }
-  #play .control-dock, #reveal .control-dock { bottom: 6px; }
+  #reveal .control-dock { bottom: 6px; }
   #play .dock-bottom { padding: 2px 10px; margin-top: 2px; }
   #play .timer-row { padding-block: 2px; margin-bottom: 3px; }
-  #play .question-content { max-height: calc(100cqh - 152px); }
+  #play .question-content { padding-block: 8px; }
 }
 body:is([data-view="play"],[data-view="reveal"]) { container-name: flight; container-type: size; }
 @container flight (max-height: 570px) {

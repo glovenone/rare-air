@@ -231,10 +231,10 @@ test("flight HUD and history distinguish tiers without relying on color", async 
     const p = await page(async () => flight({ round: count, answers: answers.slice(0, count), awaitingStart: true, deadline }));
     await p.el("start").onclick();
     const markers = p.el("progress").children;
-    assert.deepEqual(markers.slice(0, count).map(node => node.textContent), expected.slice(0, count));
+    assert.deepEqual(markers.slice(0, count).map(node => node.textContent), ["–", "✓", "✓", "✓", "✓"].slice(0, count));
     markers.slice(0, count).forEach((node, index) => {
       assert.equal(node.attributes.get("role"), "img");
-      assert.equal(node.attributes.get("aria-label"), `STAGE ${index + 1} OF 5 · ${tiers[index]}, ${answers[index].points} meters`);
+      assert.equal(node.attributes.get("aria-label"), index === 0 ? "STAGE 1 OF 5 · Skipped" : `STAGE ${index + 1} OF 5 · ${tiers[index]}, ${answers[index].points} meters`);
       assert.equal(node.attributes.has("aria-current"), false);
     });
     assert.equal(p.el("rarity-medal").textContent, expected[count - 1]);
@@ -251,6 +251,17 @@ test("flight HUD and history distinguish tiers without relying on color", async 
   const history = p.el("modal-content").children[0].children.find(node => node.className === "history-flight");
   assert.deepEqual(history.children[1].children.map(node => node.textContent), expected);
   assert.deepEqual(history.children[1].children.map(node => node.attributes.get("aria-label")), tiers);
+});
+
+test("the progress row distinguishes timeouts, misses and the active question", async () => {
+  const p = await page(async () => flight({ round: 2, deadline: Date.now()+30000, answers: [
+    {tier:0,points:0,timed_out:true}, {tier:0,points:0,label:"miss"}
+  ] }));
+  await p.el("start").onclick();
+  const [timeout,miss,active] = p.el("progress").children;
+  assert.equal(timeout.textContent,"◷");
+  assert.equal(miss.textContent,"×");
+  assert.equal(active.attributes.get("aria-current"),"step");
 });
 
 test("localized practice link starts only once, never ahead of an invite", async () => {
@@ -327,7 +338,7 @@ test("web misses keep the active question, announce feedback and accept another 
   assert.equal(input.selected, true);
   assert.equal(input.attributes.get("aria-invalid"), "true");
   assert.match(form.children[0].textContent, /Try again/);
-  assert.deepEqual(p.metrics.at(-1), ["first_answer", "daily"]);
+  assert.deepEqual(p.metrics.at(-1), ["first_retry", "daily"]);
   input.value = "correct";
   input.dispatchEvent(new Event("input"));
   assert.equal(form.children[0].textContent, "");
@@ -336,5 +347,5 @@ test("web misses keep the active question, announce feedback and accept another 
   assert.equal(p.metrics.filter(([name]) => name === "first_answer").length, 1);
   assert.deepEqual(guesses.map(g => [g.round, g.allowRetry]), [[0,true],[0,true]]);
   assert.equal(p.body.dataset.view, "reveal");
-  assert.deepEqual(p.metrics.at(-1), ["first_answer", "daily"]);
+  assert.deepEqual(p.metrics.at(-1), ["first_recovery", "daily"]);
 });

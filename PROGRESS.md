@@ -326,3 +326,9 @@ Local validation passed for 121 static pages in 11 languages, 96 tests, TypeScri
 ## 2026-12-16 · Web 1.2.0-rc.2 · local review
 
 [Acceptance and open items](docs/plans/2026-12-16-web-acceptance.md). Updated the homepage hierarchy, animated the owl, moved English and relay out of dialogs, added timed retry and fixed first-submission counting. Local port 8790 was offline at inspection. Started the acceptance database independently and added preview-local.cmd. Verified the English flow, AI, room creation, all nine icons and recovery after simulated connection failure on 8790. Bank build, 11 languages, 121 pages, TypeScript, 97 tests, 9 integration suites and mobile resource build passed. No live analytics readback, production changes, tags, pushes or native releases. Previous local revision 391d6df.
+
+## 2026-12-16 · Web 1.2.0-rc.3 · local review
+
+Moved solo controls below the prompt, differentiated question results and highlighted the active step. Split relay play into prompt, turn controls and compact pilots. Damage follows new server timeout events, including multiple turns between polls. Extended opt-in analytics for guide clicks, errors, first-round retries and AI selection. Updated the [acceptance checklist](docs/plans/2026-12-16-web-acceptance.md). GA4 acquisition read verified. Search Console access unavailable. Local daily analysis scheduled, first scheduled execution pending.
+
+Verified 121 pages in 11 languages, 607 localized base questions, TypeScript, 99 tests, nine local D1/DO suites, mobile resource build, simulated Chrome layouts and accessibility states, and local port 8790 assets. Physical-device validation, production event receipt and publishing remain pending. Previous local version 400d877. No native release, remote migrations, tag, push, deployment or upload.
