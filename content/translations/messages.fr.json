@@ -714,5 +714,8 @@
   "Game not found.": "Partie introuvable.",
   "English vocabulary game — RARE Air": "Jeu de vocabulaire anglais — RARE Air",
   "Multiplayer trivia game — RARE Air": "Quiz multijoueur — RARE Air",
-  "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "Nous mesurons aussi la mise en relation, les plages d’attente et les invitations ouvertes ou suivies d’une partie. Les codes et liens de défi sont exclus."
+  "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "Nous mesurons aussi la mise en relation, les plages d’attente et les invitations ouvertes ou suivies d’une partie. Les codes et liens de défi sont exclus.",
+  "The connection was interrupted. Please try again.": "Connexion interrompue. Réessayez.",
+  "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.": "Une réponse courante rapporte 100 mètres, une peu courante 250, une rare 500 et une exceptionnelle 1 000. En cinq questions, tu peux atteindre 5 000 mètres.",
+  "If you miss, try again before time runs out. Skipping or running out of time earns zero.": "En cas d’erreur, tu peux réessayer tant qu’il reste du temps. Si tu passes ou si le temps est écoulé, tu marques zéro point."
 }

@@ -63,6 +63,11 @@ class Element extends EventTarget {
   append(...nodes) {
     this.children.push(...nodes);
   }
+  insertBefore(node, next) {
+    if (!next) this.append(node);
+    else this.children.splice(this.children.indexOf(next), 0, node);
+  }
+  select() { this.selected = true; }
   focus() {}
   close() {}
   showModal() {}
@@ -162,6 +167,7 @@ test("the real game ignores a pending start response after a passport transition
   const start = deferred();
   const p = await page(() => start.promise);
   const action = p.el("start").onclick();
+  assert.equal(p.el("relay-entry").disabled, true);
   p.window.dispatchEvent(new Event("rare:identity"));
   start.resolve(flight());
   await action;
@@ -295,5 +301,40 @@ test("a first active answer after a skip counts without the answer text", async 
   p.el("answer").value = "secret";
   p.el("answer-form").onsubmit({preventDefault() {}});
   await tick();
+  assert.deepEqual(p.metrics.at(-1), ["first_answer", "daily"]);
+});
+
+test("web misses keep the active question, announce feedback and accept another guess", async () => {
+  const guesses = [];
+  const pending = deferred();
+  const p = await page(async (path, body) => {
+    if (path !== "answer") return flight();
+    guesses.push(body);
+    if (guesses.length === 1) await pending.promise;
+    return guesses.length === 1 ? flight({retry:true, applied:false}) :
+      flight({round:1, awaitingStart:true, applied:true,
+        answers:[{round:0, points:100, tier:1, label:"correct", correct:1}]});
+  });
+  await p.el("start").onclick();
+  const input = p.el("answer"), form = p.el("answer-form");
+  input.value = "wrong";
+  form.onsubmit({preventDefault() {}});
+  assert.equal(p.el("back-home").disabled, true);
+  pending.resolve();
+  await tick();
+  assert.equal(p.body.dataset.view, "play");
+  assert.equal(p.el("back-home").disabled, false);
+  assert.equal(input.selected, true);
+  assert.equal(input.attributes.get("aria-invalid"), "true");
+  assert.match(form.children[0].textContent, /Try again/);
+  assert.deepEqual(p.metrics.at(-1), ["first_answer", "daily"]);
+  input.value = "correct";
+  input.dispatchEvent(new Event("input"));
+  assert.equal(form.children[0].textContent, "");
+  form.onsubmit({preventDefault() {}});
+  await tick();
+  assert.equal(p.metrics.filter(([name]) => name === "first_answer").length, 1);
+  assert.deepEqual(guesses.map(g => [g.round, g.allowRetry]), [[0,true],[0,true]]);
+  assert.equal(p.body.dataset.view, "reveal");
   assert.deepEqual(p.metrics.at(-1), ["first_answer", "daily"]);
 });

@@ -12,8 +12,18 @@ const copy = {
   id: "Jawaban hanya dalam bahasa Inggris|Latihan AI|Mudah|Sedang|Sulit|Dalam duel cepat, AI bergabung setelah 60 dtk. Keluar untuk membatalkan.|Hingga 10 tahap dan 3 hati tanpa isi ulang. Hati terbanyak menang, lalu ketinggian menentukan. Mode peringkat hingga 30 tahap dengan hati tambahan.|Ruang tidak kompatibel. Buka situs terbaru atau coba main cepat.",
 };
 
+const playerCount = {
+  en: "Players", zh: "人数", es: "Jugadores", fr: "Joueurs", pt: "Jogadores",
+  de: "Spieler", ja: "人数", ko: "인원", ru: "Игроки", ar: "اللاعبون", id: "Pemain",
+};
+
+const nickname = {
+  en: "Nickname", zh: "昵称", es: "Apodo", fr: "Pseudo", pt: "Apelido",
+  de: "Spitzname", ja: "ニックネーム", ko: "닉네임", ru: "Ник", ar: "اللقب", id: "Nama panggilan",
+};
+
 export function relayCopy(language) {
   const [english, practice, easy, medium, hard, notice, rules, incompatible] =
     (copy[language] || copy.en).split("|");
-  return { english, practice, levels: [easy, medium, hard], notice, rules, incompatible };
+  return { nickname: nickname[language] || nickname.en, players: playerCount[language] || playerCount.en, english, practice, levels: [easy, medium, hard], notice, rules, incompatible };
 }

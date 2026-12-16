@@ -714,5 +714,8 @@
   "Game not found.": "ゲームが見つかりません。",
   "English vocabulary game — RARE Air": "英単語ゲーム — RARE Air",
   "Multiplayer trivia game — RARE Air": "みんなで遊べる雑学クイズ — RARE Air",
-  "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "マッチング、待ち時間帯、招待の開封とプレイ開始も集計します。ルームコードや挑戦リンクは除外します。"
+  "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "マッチング、待ち時間帯、招待の開封とプレイ開始も集計します。ルームコードや挑戦リンクは除外します。",
+  "The connection was interrupted. Please try again.": "接続が切れました。もう一度お試しください。",
+  "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.": "よくある答えは100 m、やや珍しい答えは250 m、珍しい答えは500 m、とても珍しい答えは1,000 m上昇します。5問で最大5,000 mまで飛べます。",
+  "If you miss, try again before time runs out. Skipping or running out of time earns zero.": "間違えても、時間内なら再挑戦できます。スキップまたは時間切れは0点です。"
 }

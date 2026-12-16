@@ -24,6 +24,14 @@ export function initWardrobe({ request, openDialog, passport, progression }) {
   };
   function image(id, cls) {
     const img = node("img", undefined, cls);
+    img.onerror = () => {
+      img.onerror = () => {
+        const fallback = node("span", "✦", "avatar-fallback");
+        fallback.setAttribute("aria-hidden", "true");
+        img.replaceWith(fallback);
+      };
+      img.src = avatarImage(id).replace(/\.webp$/, ".svg");
+    };
     img.src = avatarImage(id);
     img.alt = "";
     img.width = 80;

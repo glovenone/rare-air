@@ -65,7 +65,8 @@ const pages = [
       ],
       [
         "Why rare answers climb higher.",
-        "Every accepted answer has a fixed editorial rarity tier. Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. A wrong answer, skip or timeout adds zero. Across five stages, a perfect flight reaches 5,000 meters.",
+        "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
+        "If you miss, try again before time runs out. Skipping or running out of time earns zero.",
         "For a prompt such as naming a planet, several answers can be correct. Your challenge is to reach for something a little less expected. The rarity ratings are editorial difficulty choices.",
       ],
       [
@@ -96,7 +97,8 @@ const pages = [
       ],
       [
         "Turn answer rarity into altitude.",
-        "Common answers add 100 meters. Uncommon answers add 250 meters. Rare answers add 500 meters. Exceptional answers add 1,000 meters. The server checks each answer and adds the five stage results. Wrong answers, skips and timeouts add zero.",
+        "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
+        "If you miss, try again before time runs out. Skipping or running out of time earns zero.",
         "The tiers are fixed editorial ratings. They express the intended difficulty and obscurity of each answer in the curated bank.",
       ],
       [
@@ -216,7 +218,8 @@ pages.push(
       ],
       [
         "How RARE Air scores rarity.",
-        "Each accepted answer has a fixed editorial tier. Common answers earn 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. A wrong answer, skip or timeout earns zero. The ratings stay fixed for your flight and express the intended obscurity of each answer.",
+        "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
+        "If you miss, try again before time runs out. Skipping or running out of time earns zero.",
         "These tiers come from the curated question bank. They do not measure what percentage of today's players typed an answer. You can inspect the accepted answers and their tiers after finishing all five stages.",
       ],
       [
@@ -250,7 +253,7 @@ pages.push(
       ],
       [
         "Keep a dependable answer in reserve.",
-        "Recall a familiar example first. If another answer comes to mind, check that it belongs to the same set before submitting. Correctness earns altitude at every tier, so an unfamiliar guess needs to justify the risk of scoring zero.",
+        "If you miss, try again before time runs out. Skipping or running out of time earns zero.",
         "Avoid spending the whole clock searching for a perfect answer. RARE Air gives you 30 seconds for an active prompt. The server keeps that clock running while you switch tabs or open a dialog.",
       ],
       [

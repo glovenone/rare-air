@@ -11,10 +11,12 @@ export function initRelay({
   passport,
 }) {
   const entry = document.getElementById("relay-entry");
-  const dialog = document.createElement("dialog");
-  dialog.id = "relay-dialog";
-  dialog.setAttribute("aria-labelledby", "relay-title");
-  document.body.append(dialog);
+  const page = document.createElement("main");
+  page.hidden = true;
+  page.tabIndex = -1;
+  page.id = "relay-page";
+  page.setAttribute("aria-labelledby", "relay-title");
+  document.body.append(page);
   let room = null;
   let token = "";
   let busy = false;
@@ -74,10 +76,11 @@ export function initRelay({
   }
   function message(text) {
     feedback = text;
-    const output = dialog.querySelector(".relay-feedback");
+    const output = page.querySelector(".relay-feedback");
     if (output) output.textContent = t(feedback);
   }
   function showFailure(error) {
+    if (error instanceof TypeError) return message("The connection was interrupted. Please try again.");
     if (
       [
         "This room has expired or could not be found.",
@@ -97,7 +100,7 @@ export function initRelay({
   }
   function schedulePoll(delay = 2000) {
     clearTimeout(poll);
-    if (dialog.open && room && room.status !== "finished" && !document.hidden) {
+    if (!page.hidden && room && room.status !== "finished" && !document.hidden) {
       poll = setTimeout(refresh, delay);
     }
   }
@@ -132,7 +135,7 @@ export function initRelay({
     schedulePoll();
   }
   async function refresh() {
-    if (busy || !dialog.open || !room) return schedulePoll();
+    if (busy || page.hidden || !room) return schedulePoll();
     try {
       if (room.fallbackAt && room.fallbackAt <= Date.now() + serverOffset)
         return act("practice");
@@ -187,28 +190,28 @@ export function initRelay({
   }
   function updateControls() {
     const selfTurn = room?.status === "playing" && room.self === room.current;
-    for (const control of dialog.querySelectorAll(
+    for (const control of page.querySelectorAll(
       "button[data-action], input",
     )) {
       control.disabled =
         busy || (control.dataset.answer === "true" && !selfTurn);
     }
-    const start = dialog.querySelector("[data-start]");
+    const start = page.querySelector("[data-start]");
     if (start)
       start.disabled =
         busy || room.players.filter((player) => !player.left).length < 2;
   }
   function tick() {
-    const countdown = dialog.querySelector("[data-fallback]");
+    const countdown = page.querySelector("[data-fallback]");
     if (countdown && room?.fallbackAt)
       countdown.textContent = Math.max(0, Math.ceil((room.fallbackAt - Date.now() - serverOffset) / 1000));
-    const value = dialog.querySelector("[data-relay-clock]");
+    const value = page.querySelector("[data-relay-clock]");
     if (!value || !room?.deadline) return;
     const seconds = Math.max(
       0,
       Math.ceil((room.deadline - Date.now() - serverOffset) / 1000),
     );
-    dialog.classList.toggle("ending", seconds > 0 && seconds <= 5);
+    page.classList.toggle("ending", seconds > 0 && seconds <= 5);
     value.textContent = String(seconds);
     value.parentElement.classList.toggle("urgent", seconds <= 8);
   }
@@ -217,37 +220,29 @@ export function initRelay({
     const title = node("div");
     title.append(
       node("span", t("PLAY WITH FRIENDS"), "eyebrow"),
-      node("h2", t("Sky Relay")),
+      node("h1", t("Sky Relay")),
     );
     if (room?.english) title.append(node("strong", words().english));
     if (room?.ai) title.append(node("p", words().practice + " · " + words().levels[room.ai-1]));
-    title.querySelector("h2").id = "relay-title";
-    const close = button("Close dialog", () => dialog.close(), "relay-close");
-    close.textContent = "×";
-    close.setAttribute("aria-label", t("Close dialog"));
-    header.append(title, close);
+    title.querySelector("h1").id = "relay-title";
+    const back = button("← Back to RARE", backHome, "relay-back");
+    header.append(back, title);
     return header;
   }
   function practiceButtons(handler) {
-    const group = node("div", undefined, "relay-match-actions");
-    group.append(node("strong", words().practice));
+    const group = node("details", undefined, "relay-practice");
+    const levels = node("div", undefined, "relay-levels");
+    group.append(node("summary", words().practice), levels);
     words().levels.forEach((label, i) => {
       const choice = button(label, () => handler(i + 1));
       choice.dataset.action = "practice";
-      group.append(choice);
+      levels.append(choice);
     });
     return group;
   }
   function setup() {
-    const intro = node(
-      "p",
-      t(
-        "Meet in the flight deck. Find a table, invite your crew or fly for a rating.",
-      ),
-      "relay-intro",
-    );
     const form = node("form", undefined, "relay-setup");
-    const nameLabel = node("label", t("Pilot name"));
+    const nameLabel = node("label", words().nickname);
     const name = node("input");
     name.id = "relay-name";
     name.maxLength = 24;
@@ -266,11 +261,11 @@ export function initRelay({
     code.placeholder = "ABC234";
     code.value = setupCode;
     codeLabel.append(code);
-    const actions = node("div", undefined, "relay-actions");
+    const invite = node("div", undefined, "relay-invite");
     const create = button(
       "Create a room",
       () => {
-        if (!name.reportValidity()) return;
+        if (busy || !name.reportValidity()) return;
         savedName = name.value.trim();
         token = crypto.randomUUID();
         act("create", {
@@ -279,30 +274,32 @@ export function initRelay({
           visibility: isPublic ? "public" : "private",
         });
       },
-      "primary",
+      "secondary",
     );
     create.dataset.action = "create";
     const join = button("Join room", () => form.requestSubmit());
     join.dataset.action = "join";
-    actions.append(create, join);
+    invite.append(codeLabel, join);
     form.onsubmit = (event) => {
       event.preventDefault();
-      if (!name.reportValidity()) return;
+      if (busy || !name.reportValidity()) return;
+      if (!code.value.trim()) return code.focus();
       setupCode = code.value.trim().toUpperCase();
       savedName = name.value.trim();
       token = saved?.code === setupCode ? saved.token : crypto.randomUUID();
       act("join", { code: setupCode, name: savedName });
     };
-    form.append(nameLabel, codeLabel, actions);
+    const settings = node("div", undefined, "relay-settings");
     const sizes = node("div", undefined, "relay-table-sizes");
     sizes.setAttribute("role", "group");
-    sizes.setAttribute("aria-label", t("Table size"));
+    sizes.setAttribute("aria-label", words().players);
+    sizes.append(node("span", words().players));
     for (const size of [2, 3, 6, 10]) {
       const choice = button(String(size), () => {
         tableSize = size;
-        for (const other of sizes.children)
+        for (const other of sizes.querySelectorAll("button"))
           other.setAttribute("aria-pressed", String(other === choice));
-      });
+      }, "relay-size");
       choice.setAttribute("aria-pressed", String(size === tableSize));
       sizes.append(choice);
     }
@@ -310,28 +307,32 @@ export function initRelay({
       isPublic = !isPublic;
       visibility.textContent = t(isPublic ? "Public room" : "Private room");
     });
-    form.prepend(sizes, visibility);
-    const matchmaking = node("div", undefined, "relay-match-actions");
+    settings.append(nameLabel, sizes);
+    const options = node("div", undefined, "relay-options");
     const match = (rated, ai) => {
       if (busy) return;
       if (!name.reportValidity()) return;
       if (rated && !passport.account()) {
-        dialog.close();
+        backHome();
         passport.open();
         return;
       }
       savedName = name.value.trim();
       token = crypto.randomUUID();
-      act(ai ? "create" : "match", { name: savedName, capacity: tableSize, rated, ai });
+      act(ai ? "create" : "match", { name: savedName, capacity: ai ? 2 : tableSize, rated, ai });
     };
-    matchmaking.append(
-      button("Quick play", () => match(false), "primary"),
-      ...english ? [] : [button("Rated flight", () => match(true))],
-      button("Browse public rooms", () => loadRooms(name.value)),
-    );
+    const quick = button("Quick play", () => match(false), "primary relay-quick");
+    quick.dataset.action = "match";
+    if (!english) {
+      const rated = button("Rated flight", () => match(true));
+      rated.dataset.action = "match";
+      options.append(rated);
+    }
+    options.append(practiceButtons(level => match(false, level)));
     const toggle = button(words().english, () => {
       if (busy) return;
       english = !english;
+      history.replaceState({ ...history.state, rareRelay: english ? "english" : "relay" }, "");
       savedName = name.value.trim();
       setupCode = code.value;
       render(true);
@@ -341,28 +342,20 @@ export function initRelay({
     const note = node("p", words().notice, "relay-intro");
     note.hidden = tableSize !== 2;
     sizes.addEventListener("click", () => note.hidden = tableSize !== 2);
-    for (const control of matchmaking.children) control.dataset.action = "match";
-    if (!setupCode) {
-      const ai = practiceButtons(level => match(false, level));
-      for (const control of [...matchmaking.querySelectorAll("button"), ...ai.querySelectorAll("button")])
-        control.type = "button";
-      nameLabel.after(matchmaking, note, ai, visibility);
-    }
-    dialog.append(intro, toggle, form);
-    if (setupCode) dialog.append(matchmaking, note, practiceButtons(level => match(false, level)));
-    dialog.append(rules());
+    const roomActions = node("div", undefined, "relay-room-actions");
+    roomActions.append(create, visibility);
+    const browse = button("Browse public rooms", loadRooms, "relay-browse");
     const publicList = node("section", undefined, "relay-public-list");
-    publicList.append(
-      node(
-        "p",
-        t(
-          "Public rooms appear here. Your table may be quiet while the community grows.",
-        ),
-      ),
-    );
-    dialog.append(publicList);
+    publicList.hidden = true;
+    form.append(settings);
+    if (setupCode) form.append(invite);
+    form.append(quick, note, options, roomActions);
+    if (!setupCode) form.append(invite);
+    form.append(browse, publicList);
+    page.querySelector(".relay-header").append(toggle);
+    page.append(form, rules());
     if (passport.account())
-      dialog.append(button("Resume rated flight", () => act("recover")));
+      page.append(button("Resume rated flight", () => act("recover")));
     if (saved) {
       const resume = button("Resume your room", async () => {
         token = saved.token;
@@ -372,15 +365,16 @@ export function initRelay({
           showFailure(error);
         }
       });
-      dialog.append(resume);
+      page.append(resume);
     }
   }
-  async function loadRooms(name) {
+  async function loadRooms() {
     if (listing) return;
     listing = true;
-    const output = dialog.querySelector(".relay-public-list");
+    const output = page.querySelector(".relay-public-list");
     try {
       const result = await request("relay/list", {rules: 2, english});
+      output.hidden = false;
       output.replaceChildren();
       if (!result.rooms.length)
         output.append(
@@ -391,12 +385,13 @@ export function initRelay({
         );
       for (const item of result.rooms) {
         const join = button("Join room", () => {
-          const field = dialog.querySelector("#relay-name");
+          const field = page.querySelector("#relay-name");
           if (!field.reportValidity()) return;
           savedName = field.value.trim();
           token = crypto.randomUUID();
           act("join", { code: item.code, name: savedName });
         });
+        join.dataset.action = "join";
         const row = node("article", undefined, "relay-room-row");
         row.append(
           node("strong", item.name),
@@ -406,7 +401,7 @@ export function initRelay({
         output.append(row);
       }
     } catch (error) {
-      message(error.message);
+      showFailure(error);
     } finally {
       listing = false;
     }
@@ -498,7 +493,7 @@ export function initRelay({
           button(
             "Report pilot",
             () => {
-              dialog.close();
+              backHome();
               passport.report(
                 player.account || player.identity || player.id,
                 room.code,
@@ -514,7 +509,7 @@ export function initRelay({
     return field;
   }
   function lobby() {
-    dialog.append(
+    page.append(
       node(
         "p",
         t("Share the code or invite link, then start when everyone is here."),
@@ -559,9 +554,9 @@ export function initRelay({
         code.append(image);
       }).catch(() => {}); // Code and share action stay usable offline.
     }
-    dialog.append(code, fleet());
+    page.append(code, fleet());
     if (room.automatic)
-      dialog.append(
+      page.append(
         node(
           "p",
           t(
@@ -573,11 +568,11 @@ export function initRelay({
     if (room.fallbackAt) {
       const seconds = node("strong");
       seconds.dataset.fallback = "";
-      dialog.append(node("p", words().notice), seconds,
+      page.append(node("p", words().notice), seconds,
         practiceButtons(ai => act("practice", {ai})));
     }
     if (room.rated)
-      dialog.append(
+      page.append(
         node(
           "p",
           t("Rated flight · similar ratings first, wider matches as you wait."),
@@ -588,12 +583,12 @@ export function initRelay({
       const start = button("Start the relay", () => act("start"), "primary");
       start.dataset.action = "start";
       start.dataset.start = "true";
-      dialog.append(start);
+      page.append(start);
     } else if (!room.automatic)
-      dialog.append(
+      page.append(
         node("p", t("Waiting for the host to start."), "relay-intro"),
       );
-    dialog.append(rules());
+    page.append(rules());
   }
   function play() {
     const pilot = room.players.find((player) => player.id === room.current);
@@ -608,14 +603,14 @@ export function initRelay({
       node("span", t`Stage ${room.stage} of ${room.stages}`),
       timer,
     );
-    const question = node("h3", room.question.prompt, "relay-question");
+    const question = node("h2", room.question.prompt, "relay-question");
     question.dir = "auto";
     const turn = node(
       "p",
       mine ? t("Your turn. Catch the breeze.") : t`${pilot.name} is flying.`,
       "relay-turn",
     );
-    dialog.append(status, question, turn);
+    page.append(status, question, turn);
     const form = node("form", undefined, "relay-answer-form");
     const label = node("label", t("Your answer"), "sr-only");
     label.htmlFor = "relay-answer";
@@ -648,17 +643,17 @@ export function initRelay({
       if (!composing && input.value.trim() && mine)
         act("answer", { answer: input.value.trim() });
     };
-    dialog.append(form, fleet());
+    page.append(form, fleet());
     const used = node("div", undefined, "relay-used");
     used.append(node("span", t("Already flown")));
     for (const answer of room.used)
       used.append(node("span", answer, "relay-answer-chip"));
-    dialog.append(used);
+    page.append(used);
     const latest = room.events.at(-1);
     if (latest) {
       const name =
         room.players.find((player) => player.id === latest.pilot)?.name || "";
-      dialog.append(
+      page.append(
         node(
           "p",
           latest.kind === "timeout"
@@ -670,14 +665,14 @@ export function initRelay({
     }
   }
   function results() {
-    dialog.append(node("p", t("FLIGHT COMPLETE"), "eyebrow"), fleet());
+    page.append(node("p", t("FLIGHT COMPLETE"), "eyebrow"), fleet());
     if (room.ratings?.length) {
       const self = room.players.find((player) => player.id === room.self);
       const result = room.ratings.find(
         (item) => item.account === self?.account,
       );
       if (result)
-        dialog.append(
+        page.append(
           node(
             "p",
             t`Rating change ${String(result.delta > 0 ? "+" : "") + result.delta}`,
@@ -694,7 +689,7 @@ export function initRelay({
         row.append(node("bdi", event.label), " — ", node("bdi", event.meaning));
         review.append(row);
       }
-      dialog.append(review);
+      page.append(review);
     }
     const again = button(
       "Create another room",
@@ -705,10 +700,10 @@ export function initRelay({
       },
       "primary",
     );
-    dialog.append(again);
+    page.append(again);
   }
   function render(force = false) {
-    if (!dialog.open) return;
+    if (page.hidden) return;
     const signature = JSON.stringify([
       room?.code,
       room?.turn,
@@ -718,7 +713,7 @@ export function initRelay({
       language(),
     ]);
     if (!force && rendered === signature) return message(feedback);
-    const oldInput = dialog.querySelector("#relay-answer");
+    const oldInput = page.querySelector("#relay-answer");
     const draft = oldInput?.value || "";
     const focused = document.activeElement === oldInput;
     const sameTurn =
@@ -727,8 +722,9 @@ export function initRelay({
     paintedTurn = room?.turn;
     paintedCode = room?.code;
     clearInterval(clock);
-    dialog.classList.remove("ending");
-    dialog.replaceChildren(shell());
+    page.classList.remove("ending");
+    page.dataset.stage = room?.status || "setup";
+    page.replaceChildren(shell());
     if (!room) setup();
     else {
       if (room.status === "waiting") lobby();
@@ -736,7 +732,7 @@ export function initRelay({
       else results();
       const leave = button("Leave room", () => act("leave"), "relay-leave");
       leave.dataset.action = "leave";
-      dialog.append(leave);
+      page.append(leave);
       const self = room.players.find((player) => player.id === room.self);
       const score = self?.score || 0;
       onFlight({
@@ -748,10 +744,11 @@ export function initRelay({
     }
     const output = node("p", t(feedback), "relay-feedback");
     output.setAttribute("role", "status");
-    dialog.append(output);
+    const answerForm = page.querySelector(".relay-answer-form");
+    (answerForm || page.querySelector(".relay-header")).after(output);
     updateControls();
     if (sameTurn) {
-      const input = dialog.querySelector("#relay-answer");
+      const input = page.querySelector("#relay-answer");
       if (input) {
         input.value = draft;
         if (focused) input.focus();
@@ -759,38 +756,70 @@ export function initRelay({
     }
     tick();
     clock = setInterval(tick, 250);
-    if (!sameTurn) dialog.scrollTop = 0;
+    if (!sameTurn) window.scrollTo(0, 0);
   }
+  let previousFocus;
+  let previousScroll;
   function open(target) {
-    if (!room) { english = target === "english"; window.rareMetric?.("mode_select", english ? "english_relay" : "relay"); }
-    if (!dialog.open) dialog.showModal();
-    rendered = "";
-    render();
+    if (entry.disabled || document.body.dataset.view !== 'home') return;
+    if (!room) {
+      english = target === "english";
+      window.rareMetric?.("mode_select", english ? "english_relay" : "relay");
+    }
+    if (page.hidden) {
+      previousFocus = document.activeElement;
+      previousScroll = window.scrollY;
+      const entryState = { rareRelay: english ? "english" : "relay" };
+      if (history.state?.rareEnglish) history.replaceState(entryState, "");
+      else if (!history.state?.rareRelay) history.pushState(entryState, "");
+      document.body.classList.add("relay-open");
+      page.hidden = false;
+      page.focus({ preventScroll: true });
+      paintedCode = null;
+    }
+    render(true);
     if (room) refresh();
   }
-  window.openRelay = open;
-  entry.onclick = open;
-  dialog.addEventListener("close", () => {
-    dialog.classList.remove("ending");
+  function hidePage() {
+    if (page.hidden) return;
+    page.hidden = true;
+    document.body.classList.remove("relay-open");
+    page.classList.remove("ending");
     stopPolling();
     visualScore = null;
     onFlight(null);
+    previousFocus?.focus({ preventScroll: true });
+    window.scrollTo(0, previousScroll);
+  }
+  function backHome() {
+    hidePage();
+    if (history.state?.rareRelay) history.back();
+  }
+  window.openRelay = open;
+  entry.onclick = open;
+  addEventListener("popstate", event => {
+    if (event.state?.rareRelay) open(event.state.rareRelay);
+    else hidePage();
+  });
+  page.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !event.isComposing) backHome();
   });
   addEventListener("rare:language", () => {
-    if (dialog.open) {
+    if (!page.hidden) {
       render(true);
       if (room) refresh();
     }
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) clearTimeout(poll);
-    else if (dialog.open && room) refresh();
+    else if (!page.hidden && room) refresh();
   });
   addEventListener("rare:resume", () => {
-    if (dialog.open && room) refresh();
+    if (!page.hidden && room) refresh();
   });
   addEventListener("online", () => {
-    if (dialog.open && room) refresh();
+    if (!page.hidden && room) refresh();
   });
   if (setupCode) { window.rareMetric?.("invite_open", "relay"); open(); }
+  else if (history.state?.rareRelay) open(history.state.rareRelay);
 }

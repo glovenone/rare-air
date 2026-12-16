@@ -7,7 +7,7 @@ const decode = (text) => text.replaceAll("&amp;", "&").replaceAll("&quot;", '"')
   .replaceAll("&#39;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">");
 function add(text) {
   const key = decode(text.trim().replace(/\s+/g, " "));
-  if (key && !["AI ·", "primary flight-choice", "RARE Air ·", "RARE Air", "Rare air", "Rare air.", "rare", "rare ↗", "home", "daily", "offline", "cancelled", "shared", "POST", "GET", "HEAD", "DENY", "UTC"].includes(key) &&
+  if (key && !["primary relay-quick", "AI ·", "primary flight-choice", "RARE Air ·", "RARE Air", "Rare air", "Rare air.", "rare", "rare ↗", "home", "daily", "offline", "cancelled", "shared", "POST", "GET", "HEAD", "DENY", "UTC"].includes(key) &&
       /[A-Za-z]{2}/.test(key) && !key.startsWith("http") &&
       !/<\/?(?:div|span|p|button)\b/.test(key) &&
       !/SELECT |INSERT |UPDATE |CREATE |DELETE FROM |default-src|Max-Age|SameSite/.test(key)) collected.add(key);
@@ -48,7 +48,7 @@ for (const path of paths) {
     }
   }
 }
-for (const message of ["Passport", "Friends", "rating", "Language", "No lift", "Common", "Uncommon", "Rare", "Exceptional", "Skipped", "Fly", "seconds", "METERS", "FLIGHTS", "on", "off", "Support", "Decline", "Privacy policy", "Allow analytics", "Analytics settings", "Analytics preferences", "Allow Google Analytics to measure visits, gameplay and app downloads?"]) add(message);
+for (const message of ["The connection was interrupted. Please try again.", "Passport", "Friends", "rating", "Language", "No lift", "Common", "Uncommon", "Rare", "Exceptional", "Skipped", "Fly", "seconds", "METERS", "FLIGHTS", "on", "off", "Support", "Decline", "Privacy policy", "Allow analytics", "Analytics settings", "Analytics preferences", "Allow Google Analytics to measure visits, gameplay and app downloads?"]) add(message);
 for (const category of ["GEOGRAPHY", "HISTORY", "SCIENCE", "SPACE", "TECH", "TECHNOLOGY", "MATH", "NATURE", "MOVIES", "BOOKS", "LITERATURE", "LANGUAGE", "MUSIC", "GAMES", "SPORT", "SPORTS", "ART", "ARTS", "CULTURE", "FOOD", "EVERYDAY"]) add(category);
 for (const key of ["Play with friends ↗","Private flights have five stages; ten-seat, quick and rated flights have up to 30. One remaining pilot ends the flight early. More hearts wins; altitude breaks ties. Rare answers charge extra hearts."]) add(key);
 const questionSource = await readFile("src/questions.js", "utf8");

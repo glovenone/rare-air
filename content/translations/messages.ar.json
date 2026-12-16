@@ -714,5 +714,8 @@
   "Game not found.": "لم يتم العثور على اللعبة.",
   "English vocabulary game — RARE Air": "لعبة مفردات إنجليزية — RARE Air",
   "Multiplayer trivia game — RARE Air": "مسابقة جماعية للمعلومات العامة — RARE Air",
-  "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "نقيس أيضًا المطابقة وفئات وقت الانتظار وفتح الدعوات وبدء اللعب منها. نستبعد رموز الغرف وروابط التحديات."
+  "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.": "نقيس أيضًا المطابقة وفئات وقت الانتظار وفتح الدعوات وبدء اللعب منها. نستبعد رموز الغرف وروابط التحديات.",
+  "The connection was interrupted. Please try again.": "انقطع الاتصال. حاول مجددًا.",
+  "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.": "تمنحك الإجابة الشائعة ١٠٠ متر وغير الشائعة ٢٥٠ والنادرة ٥٠٠ والاستثنائية ١٠٠٠. يمكنك بلوغ ٥٠٠٠ متر في خمسة أسئلة.",
+  "If you miss, try again before time runs out. Skipping or running out of time earns zero.": "إذا أخطأت، يمكنك المحاولة مجددًا ما دام هناك وقت. عند التخطي أو انتهاء الوقت تحصل على صفر."
 }

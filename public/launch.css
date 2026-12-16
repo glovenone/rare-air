@@ -1,69 +1,128 @@
-/* Launch layout. Keep the HUD in the flight view. */
-body[data-view="home"] :is(.flight-hud,.pilot-hint,.companion-stage) {display:none}
-body[data-view="home"] .home-screen {
-  --column:min(55vw,740px);
-  padding:clamp(92px,13vh,155px) 0 70px 6vw;
+/* Keep the three main flights in one centered group. */
+body:is([data-view=home],[data-view=english]) :is(.flight-hud,.pilot-hint,.companion-stage,.altimeter) {display:none}
+body:is([data-view=home],[data-view=english]) :is(#foreground-canvas,#cloud-canvas) {visibility:hidden}
+body[data-view=english] {height:auto;min-height:100dvh;overflow:auto}
+body[data-view=english] .site-header {position:absolute}
+body:is([data-view=home],[data-view=english]) .balloon {
+  position:absolute;left:12%;top:22%;width:clamp(130px,17vw,310px);
 }
-body[data-view="home"] .home-heading,
-body[data-view="home"] .home-dock {
-  position:relative; inset:auto; transform:none; margin:0; padding:0;
-  text-align:start; width:var(--column);
+body:not([data-view=home]):not([data-view=english]) > .wingmate {display:none}
+@media(max-width:900px){
+  body.relay-open > .wingmate,body[data-view=english] > .wingmate {display:none}
 }
-body[data-view="home"] .home-heading h1 {
-  direction:ltr; text-align:left; letter-spacing:-.065em; margin:6px 0 4px;
-  font-size:clamp(66px,7.5vw,112px); line-height:1;
+body > .wingmate {
+  z-index:2; position:absolute;right:2%;top:33%;width:min(18vw,290px);height:auto;pointer-events:none;
 }
-[dir="rtl"] body[data-view="home"] .home-heading h1 {text-align:right}
-body[data-view="home"] .daily-label {font-size:14px;letter-spacing:.04em}
-.home-heading .daily-label:before {content:"";display:inline-block;width:30px;height:3px;background:#c63d18;margin-inline-end:10px;vertical-align:middle}
-body[data-view="home"] .balloon {position:absolute;left:78%;top:17vh;width:min(26vw,41vh)}
-.wingmate {position:absolute;left:83%;top:58vh;width:min(16vw,220px);pointer-events:none}
-.classic-art .wingmate,.home-dock .home-rule :is(span,br) { display:none }
-#home .home-rule {font-size:clamp(18px,1.55vw,24px);margin:12px 0 20px;line-height:1.35}
-#home .home-modes {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
-#home .home-modes button {align-items:start;flex-direction:column;gap:7px;padding:15px;background:#fffdf6f7;border:1px solid #ffffffc9}
-#home .home-modes .mode-icon {background:none;color:#007473;font-size:32px;width:auto;height:30px;line-height:1}
-#home .mode-friends .mode-icon {color:#bd3a13;font-size:36px}
-#home .mode-english .mode-icon {color:#5045a2;font:700 24px Georgia}
-#home .mode-copy strong {font-size:22px;line-height:1.13;overflow-wrap:anywhere}
-#home .mode-copy small,#home .daily-action-copy small {font-size:15px;line-height:1.35;letter-spacing:0}
-#home .mode-copy small {color:#334f59}
-#home #start {min-height:86px;padding:16px 22px}
-#home .daily-action-copy strong {font-size:26px}
-#home .extra-modes {display:flex;gap:10px;margin-top:12px}
-#home .extra-modes button {flex:1;min-height:52px;padding:10px 14px;border:none;gap:8px}
-#home .extra-modes small,#home .extra-modes .mode-arrow {display:none}
-#home .extra-modes .mode-icon {width:26px;height:26px;font-size:22px;background:none}
-#home .extra-modes strong {font-size:18px}
-#home :is(.mode-passport,.mode-rewards) {padding:12px 16px;min-height:80px;margin-top:12px}
-#home .app-downloads,#home .home-links {background:#fffcf0e0;padding:10px;border-radius:16px;flex-wrap:wrap}
-#home :is(.app-downloads,.home-links) :is(a,button) {font-size:14px;color:#123b49}
-.flight-choice {width:100%;margin-top:12px}
-#score-image {font-size:16px;text-decoration:underline;margin:12px auto;color:#113b47}
-@media(max-width:1050px){
-  body[data-view="home"] .home-screen {--column:62vw;padding-left:4vw}
-  body[data-view="home"] .balloon {left:83%}
-  .wingmate {left:79%;top:48vh}
-  #home .home-modes button {padding:12px}
+.classic-art .wingmate {display:none}
+body[data-view=english] > .wingmate {right:1%;width:min(15vw,230px)}
+body[data-view=home] #home,#english {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100svh;height:auto;text-align:center;padding:calc(84px + env(safe-area-inset-top)) 14px 36px;
 }
-@media(max-width:800px){
-  body[data-view="home"] .home-screen {--column:100%;padding:calc(90px + env(safe-area-inset-top,0px)) 5vw 85px}
-  body[data-view="home"] .home-heading {width:65%;min-height:0}
-  body[data-view="home"] .home-heading h1 {font-size:clamp(36px,11.5vw,68px);white-space:nowrap}
-  body[data-view="home"] .balloon {left:81%;top:88px;width:min(27vw,120px)}
-  #home .wingmate {top:calc(86px + min(34vw,148px));left:65%;width:min(18vw,92px)}
-  #home .home-rule {width:64%;font-size:17px;margin:8px 0 0;min-height:clamp(76px,21vw,116px)}
-  #home .home-modes {grid-template-columns:1fr;gap:9px;margin-top:10px}
-  #home .home-modes button {flex-direction:row;align-items:center;padding:12px;min-height:76px;gap:12px}
-  #home .home-modes .mode-icon {width:34px}
-  #home .home-modes button:after {content:"↗";font-size:20px;margin-inline-start:auto}
-  #home .mode-copy strong {font-size:20px}
-  #home .mode-copy small {font-size:14px}
-  #home .daily-action-copy strong {font-size:23px}
-  #home #start {padding:14px 16px}
-  #home .extra-modes button {padding:8px}
-  #home .extra-modes strong {font-size:16px}
-  #home .extra-modes .mode-icon {display:none}
+body[data-view=home] #home :is(.home-heading,.home-dock),.language-hub {
+  width:min(58vw,870px);text-align:center;inset:auto;position:relative;
+  transform:none;margin:0;padding:0;height:auto;
+}
+#home .home-heading h1,#english h1 {
+  direction:ltr;font-family:var(--heading);font-size:clamp(70px,7.4vw,116px);
+  margin:8px 0;letter-spacing:-.06em;line-height:1.03;color:#0c3545;
+}
+#home .home-heading h1>span {color:#c43f1f}
+#home .daily-label {font-size:14px;line-height:1.3;color:#163c4a;letter-spacing:.04em}
+#home .home-rule,#english p {font-size:clamp(17px,1.36vw,21px);margin:10px 0 0;font-weight:600;color:#143b4b;text-wrap:balance}
+#home .home-rule :is(br,span),#home .mode-arrow,#home .button-arrow,.extra-modes small,.pilot-tools small {display:none}
+:is(#home,#english) .home-modes {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:clamp(22px,4.5vh,54px) auto 0;gap:clamp(10px,1.1vw,18px)
+}
+:is(#home,#english) .home-modes button {
+  --accent:#9d4011;--tint:#ffebc0;--symbol:"☀";
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  position:relative;min-height:clamp(178px,23vh,215px);width:100%;margin:0;
+  text-align:center;gap:13px;padding:22px 12px;border-radius:23px;
+  border:1px solid #ffffffdf;background:linear-gradient(160deg,#fffef9,#fff8ef);
+  color:#103746;box-shadow:0 4px 0 #f0dfc3,0 10px 25px #04384b26;
+  transition:transform .18s ease,box-shadow .18s ease
+}
+:is(#home,#english) .home-modes .mode-friends {--accent:#345486;--tint:#dfeaff;--symbol:"ϟ"}
+#home .home-modes .mode-english {--accent:#006963;--tint:#cbf2e8}
+:is(#home,#english) .home-modes button:hover {transform:translateY(-4px);box-shadow:0 4px 0 var(--tint),0 14px 28px #04384b36}
+:is(#home,#english) .home-modes button:active {transform:translateY(1px)}
+#home .home-modes .mode-icon,#home #start:before,#english .flight-choice:before {
+  width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  font:700 33px/1 var(--text);color:var(--accent);background:var(--tint);
+}
+#home #start:before,#english .flight-choice:before {content:var(--symbol)}
+:is(#home,#english) .home-modes :is(.mode-copy,.daily-action-copy) {display:grid;gap:7px;justify-items:center}
+:is(#home,#english) .home-modes strong {font:750 clamp(22px,1.7vw,27px)/1.18 var(--heading);overflow-wrap:anywhere;color:#102f3b}
+:is(#home,#english) .home-modes small {color:#365564;font:500 15px/1.45 var(--text);text-wrap:balance;letter-spacing:0}
+#home .extra-modes,#home .pilot-tools {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+#home .extra-modes {margin:26px 0 14px}
+#home :is(.extra-modes,.pilot-tools) button {
+  flex-direction:row;align-items:center;width:auto;min-height:44px;min-width:0;max-width:100%;border:1px solid #fff9;
+  border-radius:24px;margin:0;padding:8px 16px;background:#fffdf2e8;
+  box-shadow:0 3px 10px #14384214;gap:8px;justify-content:center;
+}
+#home :is(.extra-modes,.pilot-tools) strong {font-size:15px;line-height:1.3}
+#home .extra-modes .mode-icon {background:none;font-size:22px;width:22px;height:22px}
+#home .extra-modes svg {width:22px;height:22px}
+#home .extra-modes #practice {background:#143c49;border-color:#143c49;color:white}
+#home #practice :is(.mode-icon,strong) {color:white;font-size:17px}
+#home .pilot-tools #wardrobe-entry {background:#ffe4a3;border-color:#ffd67a;color:#603711}
+#home .pilot-tools .reward-wallet {padding:0;margin:0;background:none;font-size:14px;color:inherit}
+#home .pilot-tools #passport-entry {padding:5px 13px 5px 6px}
+#home #pilot-avatar {height:32px;width:32px;background:#e0edea;border-radius:50%}
+#home .home-links,#home .app-downloads {justify-content:center;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:4px 10px;margin:7px auto 0;width:fit-content;max-width:100%;border-radius:20px;background:#fffdf2da}
+#home .app-downloads {margin-top:clamp(32px,6vh,76px)}
+#home :is(.home-links,.app-downloads) :is(button,a) {
+  font-size:14px;line-height:1.35;color:#143b4a;background:none;
+  border-radius:9px;padding:5px 6px;border:none;min-height:0;text-decoration:none
+}
+#home .home-links #reset-label {display:none}
+#home :is(.home-links,.app-downloads) :is(button,a):hover {text-decoration:underline}
+.language-hub {pointer-events:auto}
+#english h1 {font-size:clamp(46px,5.5vw,82px);letter-spacing:-.04em}
+#english .home-modes {grid-template-columns:repeat(2,minmax(0,1fr));max-width:610px}
+#english .back {font-size:16px;background:#fffcf0dc;padding:11px 20px;border-radius:40px;margin-bottom:24px}
+#answer-feedback:not(:empty) {background:#fff4de;color:#893a0c;border-radius:12px;padding:8px 12px;font-size:16px;font-weight:700;margin-bottom:6px}
+#answer[aria-invalid=true] {outline:2px solid #a44119;outline-offset:-2px}
+@media(max-width:1150px){
+  body[data-view=home] #home :is(.home-heading,.home-dock),.language-hub {width:min(67vw,730px)}
+  body:is([data-view=home],[data-view=english]) .balloon {left:9%;width:14vw}
+  body > .wingmate {width:15vw;right:1%}
+}
+@media(max-width:850px){
+  body[data-view=home] #home,#english {padding:calc(98px + env(safe-area-inset-top)) 5vw 60px;justify-content:flex-start}
+  body[data-view=home] #home :is(.home-heading,.home-dock),.language-hub {width:100%;max-width:540px}
+  #home .home-heading h1 {font-size:clamp(40px,10vw,74px);margin:10px auto 4px}
+  #home .daily-label {font-size:12px}
+  #home .home-rule {font-size:16px;margin:9px auto 0;max-width:65%}
+  body[data-view=home] .balloon {width:min(18vw,98px);left:10.5%;top:calc(86px + env(safe-area-inset-top))}
+  body[data-view=english] .balloon {display:none}
+  body > .wingmate {width:min(20vw,116px);top:calc(120px + env(safe-area-inset-top));right:1%}
+  :is(#home,#english) .home-modes {grid-template-columns:1fr;gap:13px;margin-top:26px}
+  :is(#home,#english) .home-modes button {flex-direction:row;justify-content:flex-start;text-align:start;min-height:88px;padding:13px 16px;gap:14px;border-radius:18px}
+  :is(#home,#english) .home-modes button:after {content:"↗";font-size:20px;margin-inline-start:auto}
+  :is(#home,#english) .home-modes :is(.mode-copy,.daily-action-copy) {justify-items:start;gap:5px}
+  :is(#home,#english) .home-modes strong {font-size:20px}
+  :is(#home,#english) .home-modes small {font-size:14px;text-wrap:pretty}
+  #home .home-modes .mode-icon,#home #start:before,#english .flight-choice:before {flex:0 0 44px;width:44px;height:44px;font-size:28px}
+  #home .mode-icon svg {width:24px;height:24px}
+  #home :is(.extra-modes,.pilot-tools) button {padding:7px 11px}
+  #home .extra-modes button:not(#practice) .mode-icon {display:none}
+  #home .app-downloads {margin-top:24px}
+  #home .extra-modes {margin:21px auto 10px}
+  #home :is(.home-links,.app-downloads) {gap:7px}
+}
+@media(max-width:370px){
+  #home .extra-modes button {padding:7px 8px}
+  #home .extra-modes strong,#home .extra-modes #practice strong {font-size:14px}
+  #home .extra-modes #practice .mode-icon {display:none}
+}
+@media(max-height:760px) and (min-width:851px){
+  body[data-view=home] #home {padding-top:76px;padding-bottom:20px}
+  #home .home-modes {margin-top:22px}
+  #home .app-downloads {margin-top:24px}
+  #home .home-heading h1 {font-size:68px}
 }
 /* Opt in for comparison with ?sky=layers. */
 .layers .high-sky {opacity:clamp(0,(var(--altitude-ratio) - .255)*11,1);background:linear-gradient(#2572b4,#8acceb 49%,#fff9ed)}
@@ -76,29 +135,6 @@ body[data-view="home"] .balloon {position:absolute;left:78%;top:17vh;width:min(2
     linear-gradient(#484283,#a099d9 31%,#d5e2fb 58%,#99c5ea);
 }
 .layers body:not([data-view="home"]) .flight-hud {background:linear-gradient(#def4ffed,#e5f6ffbf 75%,transparent)}
-.relay-room-code canvas {width:128px;height:128px;image-rendering:pixelated;max-width:100%}
-.relay-room-code:has(canvas) {flex-wrap:wrap}
-
-body[data-view="home"] :is(#foreground-canvas,#cloud-canvas) {visibility:hidden}
-#home .mode-friends .mode-icon {line-height:1}
-#home .mode-copy small {text-wrap:pretty}
-#relay-dialog .relay-setup :is(.relay-match-actions,.relay-intro) {grid-column:1/-1;margin:0}
-#relay-dialog .relay-setup label {font-size:16px;min-width:0;grid-column:1/-1}
-#relay-dialog .relay-setup {gap:14px}
-#relay-dialog .relay-setup button {white-space:normal;overflow-wrap:anywhere}
-#relay-dialog .relay-pilot strong,#relay-dialog .relay-pilot-score {font-size:14px}
-@media(max-width:800px){
-  #home .wingmate {top:calc(88px + min(25vw,114px));left:62%;width:min(16vw,82px)}
-  #home .home-heading {padding-top:6px}
-}
-
-#relay-dialog .relay-header > div {min-width:0;overflow-wrap:anywhere}
-#relay-dialog .relay-close {flex:0 0 38px;height:38px}
-#relay-dialog .relay-setup > button {grid-column:1/-1}
-#relay-dialog .relay-header .eyebrow {font-size:13px}
-#relay-dialog .relay-header h2 {font-size:clamp(24px,6vw,44px)}
-#relay-dialog :is(.relay-rules,.relay-intro,.relay-setup,.relay-public-list) {overflow-wrap:anywhere}
-#relay-dialog .relay-buddy-image {width:29%;height:auto;left:auto;right:2%}
 #friend-challenge button {font-size:16px;padding:12px 20px;border-radius:24px;background:#fff3d5;color:#57340e}
 
 body[data-view=result] .companion-stage {display:none}

@@ -393,9 +393,24 @@ async function api(req: Request, env: Env) {
     if (typeof b.answer !== "string" || b.answer.length > 100)
       return fail("Use an answer under 100 characters.");
     const now = Date.now();
-    const timedOut = now > s.started + 30000;
+    const timedOut = now >= s.started + 30000;
+    // Skip and expiry always settle, even after a burst of guesses.
+    const retryable = b.allowRetry === true && !timedOut && b.answer.trim() !== "";
+    if (retryable && !(await limited(env.DB, "solo:" + s.id + ":" + s.round, 10, 5000)))
+      return fail("Please slow down and try again.", 429);
     const q = sessionQuestions(s)[s.round];
     const result = evaluate(q, timedOut ? "" : b.answer.trim(), language);
+    if (retryable && !result.correct) {
+      // Another tab may have settled the round while we checked the guess.
+      const current = await env.DB.prepare("SELECT * FROM sessions WHERE id=?")
+        .bind(s.id)
+        .first<Session>();
+      return out({
+        ...await state(current!, env, language),
+        applied: false,
+        retry: current!.round === s.round,
+      });
+    }
     if (s.seed.startsWith("challenge:v1:"))
       result.points = [0, 100, 250, 500, 1000][result.tier];
     const [insert] = await env.DB.batch([

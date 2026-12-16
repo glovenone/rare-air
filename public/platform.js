@@ -1,11 +1,16 @@
 export const native = false;
 export const publicOrigin = location.origin;
 export async function request(path, body) {
-  const response = await fetch("/api/" + path, {
-    method: body ? "POST" : "GET",
-    headers: body ? { "Content-Type": "application/json" } : {},
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let response;
+  try {
+    response = await fetch("/api/" + path, {
+      method: body ? "POST" : "GET",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error("The connection was interrupted. Please try again.");
+  }
   let data;
   try {
     data = await response.json();

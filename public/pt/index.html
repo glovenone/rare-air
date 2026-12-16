@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt" dir="ltr">
   <head>
-    <meta name="rare-air-web-version" content="1.2.0" />
+    <meta name="rare-air-web-version" content="1.2.0-rc.2" />
     <meta charset="UTF-8" />
     <meta
       name="viewport"
@@ -140,9 +140,9 @@
       <span id="sky-zone"><!--i18n:THE%20LAUNCHPAD-->A PLATAFORMA DE LANÇAMENTO</span>
     </aside>
     <div id="checkpoint" class="checkpoint" role="status"></div>
+    <img class="wingmate" src="/art/owl.webp" alt="" />
     <main>
       <section id="home" class="home-screen">
-        <img class="wingmate" src="/art/owl.webp" alt="" />
         <div class="home-heading">
           <div class="daily-label" id="puzzle-label"><!--i18n:THE%20DAILY%20CLIMB-->A ESCALADA DIÁRIA</div>
           <h1><!--i18n:%0A%20%20%20%20%20%20%20%20%20%20%20%20RARE%20-->
@@ -156,14 +156,14 @@
               ><!--i18n:Five%20questions.%20Free%20daily%20trivia%20and%20practice.-->Cinco perguntas. Trivia e prática diárias gratuitas.</span
             >
           </p>
-          <button class="primary" id="start">
-            <span class="daily-action-copy"><small><!--i18n:Daily%20Challenge-->Desafio diário</small><strong><!--i18n:Five%20questions%20a%20day%20%C2%B7%20Fly%20up%20to%205%2C000%20m-->Cinco perguntas por dia · Até 5.000 m</strong></span><span class="button-arrow" aria-hidden="true">↑</span>
-          </button>
           <nav class="home-modes" aria-label="Escolhe como jogar" data-i18n-aria-label="Choose how to play">
-            <button id="practice" class="home-mode mode-practice"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12C9 7 7 6 5 7a5 5 0 0 0 0 10c5 1 9-11 14-10a5 5 0 0 1 0 10c-2 1-4 0-7-5"/></svg></span><span class="mode-copy"><strong><!--i18n:Unlimited%20Practice-->Treino livre</strong><small><!--i18n:Play%20freely%20or%20pick%20a%20topic-->Sem limites ou por tema</small></span></button>
-<button id="relay-entry" class="home-mode mode-friends"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2 3 14h8l-1 8 11-13h-8z"/></svg></span><span class="mode-copy"><strong><!--i18n:Multiplayer-->Multijogador</strong><small><!--i18n:Race%20the%20clock%20in%20a%20relay-->Revezamento contra o tempo</small></span></button>
-<button id="english-entry" class="home-mode mode-english"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg></span><span class="mode-copy"><strong><!--i18n:English%20Flight-->Voo em inglês</strong><small><!--i18n:Build%20vocabulary%20as%20you%20play-->Aprenda palavras jogando</small></span></button></nav>
-<div class="extra-modes"><button id="topic-practice" class="home-mode mode-topics">
+            <button class="home-mode mode-daily" id="start">
+            <span class="daily-action-copy"><strong><!--i18n:Daily%20Challenge-->Desafio diário</strong><small><!--i18n:Five%20questions%20a%20day%20%C2%B7%20Fly%20up%20to%205%2C000%20m-->Cinco perguntas por dia · Até 5.000 m</small></span><span class="button-arrow" aria-hidden="true">↑</span>
+          </button>
+            <button id="relay-entry" class="home-mode mode-friends"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2 3 14h8l-1 8 11-13h-8z"/></svg></span><span class="mode-copy"><strong><!--i18n:Multiplayer-->Multijogador</strong><small><!--i18n:Race%20the%20clock%20in%20a%20relay-->Revezamento contra o tempo</small></span></button>
+            <button id="english-entry" class="home-mode mode-english"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg></span><span class="mode-copy"><strong><!--i18n:English%20Flight-->Voo em inglês</strong><small><!--i18n:Build%20vocabulary%20as%20you%20play-->Aprenda palavras jogando</small></span></button></nav>
+          <div class="extra-modes"><button id="practice" class="home-mode mode-practice"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12C9 7 7 6 5 7a5 5 0 0 0 0 10c5 1 9-11 14-10a5 5 0 0 1 0 10c-2 1-4 0-7-5"/></svg></span><span class="mode-copy"><strong><!--i18n:Unlimited%20Practice-->Treino livre</strong><small><!--i18n:Play%20freely%20or%20pick%20a%20topic-->Sem limites ou por tema</small></span></button>
+            <button id="topic-practice" class="home-mode mode-topics">
               <span class="mode-icon" aria-hidden="true">◈</span>
               <span class="mode-copy"><strong><!--i18n:Pick%20a%20topic-->Escolha um tópico</strong><small><!--i18n:Follow%20your%20curiosity-->Segue a tua curiosidade</small></span>
               <span class="mode-arrow" aria-hidden="true">↗</span>
@@ -171,17 +171,15 @@
             <button id="routes-entry" class="home-mode mode-routes">
               <span class="mode-icon" aria-hidden="true">⌁</span>
               <span class="mode-copy"><strong><!--i18n:Flight%20routes%20%E2%86%97-->Rotas de voo ↗</strong><small><!--i18n:Chapters%2C%20stars%20%26%20new%20skies-->Capítulos, estrelas e novos céus</small></span>
-            </button>
-            </div>
-          <button id="wardrobe-entry" class="home-mode mode-rewards">
-            <span class="reward-art" aria-hidden="true"><img id="reward-avatar" src="/art/companions/swallow.webp" width="72" height="72" alt=""><img class="reward-art-extra" src="/art/companions/moth.webp" width="42" height="42" alt=""></span>
-            <span class="mode-copy"><strong><!--i18n:Icons%20%26%20rewards-->Ícones e recompensas</strong><small><!--i18n:Change%20your%20icon.%20Redeem%20earned%20points.-->Mude seu ícone. Troque os pontos que ganhar.</small><span id="reward-balance" class="reward-wallet"><!--i18n:3%20free%20icons-->3 ícones grátis</span></span>
+            </button></div>
+          <div class="pilot-tools"><button id="wardrobe-entry" class="home-mode mode-rewards">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v10h18V11M2 7h20v4H2zM12 7v14M12 7C3 8 4 2 7 2c2 0 4 3 5 5Zm0 0c9 1 8-5 5-5-2 0-4 3-5 5Z"/></svg>
+            <span class="mode-copy"><strong class="sr-only"><!--i18n:Icons%20%26%20rewards-->Ícones e recompensas</strong><small><!--i18n:Change%20your%20icon.%20Redeem%20earned%20points.-->Mude seu ícone. Troque os pontos que ganhar.</small><span id="reward-balance" class="reward-wallet"><!--i18n:3%20free%20icons-->3 ícones grátis</span></span>
             <span class="mode-arrow" aria-hidden="true">↗</span>
-          </button>
-          <button id="passport-entry" class="home-mode mode-passport">
+          </button><button id="passport-entry" class="home-mode mode-passport">
             <img id="pilot-avatar" class="mode-icon" src="/art/companions/swallow.webp" width="46" height="46" alt="">
             <span class="mode-copy"><strong id="passport-label"><!--i18n:Flight%20passport%20%E2%86%97-->Passaporte de voo ↗</strong><small id="passport-caption"><!--i18n:Save%20progress%20across%20devices-->Guarda o progresso entre dispositivos</small></span>
-          </button>
+          </button></div>
           <button id="offline-practice" class="practice-link" hidden><!--i18n:%0A%20%20%20%20%20%20%20%20%20%20%20%20Offline%20practice%20%E2%86%97%0A%20%20%20%20%20%20%20%20%20%20-->
             Prática offline ↗
           </button>
@@ -194,6 +192,21 @@
             ><span id="reset-label"><!--i18n:A%20fresh%20flight%20every%20day.-->Um voo novo todos os dias.</span>
           </div>
           <span id="bank-label" class="sr-only"><!--i18n:607%20questions.-->607 perguntas.</span>
+        </div>
+      </section>
+      <section id="english" class="english-screen" hidden>
+        <div class="language-hub">
+          <button id="english-home" class="back"><!--i18n:%E2%86%90%20Back%20to%20ground-->← Voltar ao chão</button>
+          <h1><!--i18n:English%20Flight-->Voo em inglês</h1>
+          <p><!--i18n:Read%20in%20your%20language.%20Answer%20in%20English.-->Leia no seu idioma e responda em inglês.</p>
+          <div class="home-modes">
+            <button id="english-solo" class="home-mode flight-choice mode-daily">
+              <span class="mode-copy"><strong><!--i18n:Play%20solo-->Jogar solo</strong><small><!--i18n:Build%20vocabulary%20as%20you%20play-->Aprenda palavras jogando</small></span>
+            </button>
+            <button id="english-relay" class="home-mode flight-choice mode-friends">
+              <span class="mode-copy"><strong><!--i18n:English%20relay-->Revezamento em inglês</strong><small><!--i18n:Race%20the%20clock%20in%20a%20relay-->Revezamento contra o tempo</small></span>
+            </button>
+          </div>
         </div>
       </section>
       <section id="launch" class="launch-screen" hidden aria-live="polite">

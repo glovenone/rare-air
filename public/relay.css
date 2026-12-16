@@ -1,24 +1,93 @@
 .home-modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 1.2rem; }
 .home-modes button { width: auto; }
-#relay-dialog {
-  width: min(860px, calc(100vw - 28px)); max-height: calc(100dvh - 32px);
-  padding: clamp(20px, 4vw, 40px); color: #163b47;
-  background: linear-gradient(150deg, #f7f5eaeF, #e0eff1f5);
-  border: 1px solid #fff9; border-radius: 28px;
-  box-shadow: 0 28px 100px #10384455; overflow-y: auto;
+body.relay-open > :is(main:not(#relay-page), .site-header, footer, .flight-hud, .altimeter, #checkpoint),
+body.relay-open .pilot-hint { display: none !important; }
+#relay-page {
+  pointer-events: auto;
+  width: min(61vw, 700px);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: max(4vh, env(safe-area-inset-top)) 0 max(42px, env(safe-area-inset-bottom));
+  color: #123944;
+  overflow-wrap: anywhere;
+  outline: none;
 }
-#relay-dialog::backdrop { background: #123a4555; backdrop-filter: blur(8px); }
-.relay-header { display: flex; align-items: start; justify-content: space-between; gap: 20px; }
-.relay-header h2 { font: 700 clamp(32px, 6vw, 52px)/1.05 "Bricolage Grotesque", sans-serif; margin: 8px 0 16px; letter-spacing: -.04em; }
-.relay-close { border: 1px solid #173e4720; border-radius: 50%; width: 36px; height: 36px; background: #fff6; color: inherit; font-size: 26px; }
-.relay-intro, .relay-rules p { font-size: 14px; line-height: 1.65; max-width: 62ch; }
-.relay-setup { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 24px 0; }
-.relay-setup label { display: grid; gap: 8px; font-size: 12px; font-weight: 700; }
-#relay-dialog input { min-width: 0; width: 100%; padding: 14px 16px; border: 1px solid #12394530; border-radius: 14px; background: #fff9; color: #163b47; font: inherit; }
-#relay-dialog input:focus-visible { outline: 3px solid #e99057; outline-offset: 2px; }
-#relay-dialog button:disabled { opacity: .45; cursor: default; }
-.relay-actions { grid-column: 1 / -1; display: flex; gap: 12px; }
-#relay-dialog .primary, #relay-dialog .secondary { min-height: 48px; width: auto; padding: 14px 24px; font-size: 14px; border-radius: 30px; }
+.relay-header { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; margin-bottom: 20px; }
+.relay-header .eyebrow { font-size: 14px; color: inherit; letter-spacing: .06em; }
+.relay-back { grid-row: 1; grid-column: 1; }
+.relay-header > div { grid-column: 1 / -1; grid-row: 2; }
+.relay-header h1 { font: 800 clamp(36px, 5vw, 66px)/1.1 "Bricolage Grotesque", sans-serif; margin: 6px 0; letter-spacing: -.04em; }
+.relay-header p { margin: 0; }
+body.relay-open #balloon { left: 10%; width: min(15vw,260px); }
+.relay-back, .relay-browse { background: none; border: none; padding: 0; justify-self: start; color: inherit; font-size: 16px; font-weight: 700; min-height: 44px; }
+.relay-browse { text-decoration: underline; text-underline-offset: 4px; }
+.relay-intro, .relay-rules p { font-size: 15px; line-height: 1.5; max-width: 62ch; margin: 0; }
+.relay-setup { display: grid; gap: 14px; }
+.relay-setup label, .relay-settings, .relay-table-sizes, .relay-invite, .relay-room-actions, .relay-options {
+  display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 15px; font-weight: 700;
+}
+.relay-settings { justify-content: space-between; flex-wrap: wrap; }
+.relay-settings input { max-width: 11em; }
+.relay-settings label { white-space: nowrap; }
+.relay-table-sizes { gap: 5px; }
+.relay-table-sizes span { margin-inline-end: 5px; }
+.relay-table-sizes button { padding: 0; font-size: 16px;
+  border: 1px solid #24576533; border-radius: 50%; width: 42px; height: 42px;
+  color: inherit; background: #fff9; font-weight: 700;
+}
+.relay-table-sizes [aria-pressed=true] { background: #245765; color: white; }
+.relay-options { align-items: start; }
+.relay-options > *, .relay-room-actions > * { flex: 1; min-width: 0; }
+.relay-practice summary {
+  cursor: pointer; background: #fff9; border-radius: 24px; padding: 12px 16px;
+  text-align: center; line-height: 24px;
+}
+.relay-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+.relay-practice summary { width: 100%; }
+#relay-page .relay-levels button { margin-top: 6px; flex: 1 0 auto; padding: 10px 12px; }
+.relay-room-actions { border-top: 1px solid #12394430; padding-top: 16px; }
+.relay-invite { justify-content: space-between; }
+.relay-invite input { max-width: 10em; text-transform: uppercase; letter-spacing: .12em; }
+.relay-invite button { max-width: 48%; }
+#relay-page input {
+  min-width: 0; width: 100%; padding: 12px; border: 1px solid #12394530; border-radius: 14px;
+  background: #fffd; color: #163b47; font: inherit; font-size: 16px;
+}
+#relay-page input:focus-visible { outline: 3px solid #e99057; outline-offset: 2px; }
+#relay-page button:disabled { opacity: .45; cursor: default; }
+#relay-page :is(.primary, .secondary) {
+  height: auto; min-height: 48px; min-width: 0; width: auto; padding: 10px 16px;
+  font-size: 16px; border-radius: 24px; white-space: normal; overflow-wrap: anywhere;
+}
+#relay-page .secondary { background: #ffffffac; color: inherit; }
+#relay-page .secondary:hover, .relay-practice summary:hover { background: white; }
+#relay-page .relay-language { grid-row: 1; grid-column: 2; justify-self: end; max-width: 40vw; font-size: 14px; min-height: 42px; }
+#relay-page .relay-quick {
+  background: #af3816; color: white; padding: 16px 24px; gap: 10px; font-size: 24px;
+  font-weight: 800; border-radius: 20px; box-shadow: 0 5px 0 #80280e;
+}
+#relay-page .relay-quick:hover { background: #9b3112; }
+.relay-quick::after { content: "↗"; }
+.relay-room-code canvas { width: 128px; height: 128px; image-rendering: pixelated; max-width: 100%; }
+#relay-page .relay-buddy-image { width: 29%; height: auto; left: auto; right: 2%; }
+#relay-page :is(.relay-pilot strong,.relay-pilot-score,.relay-rules,.relay-leave) { font-size: 15px; }
+@media (max-width: 900px) {
+  #relay-page { width: 90vw; margin-inline: auto; padding-top: calc(12px + env(safe-area-inset-top)); }
+  body.relay-open #balloon { display: none; }
+  .relay-header { gap: 8px; margin-bottom: 16px; }
+}
+@media (max-width: 520px) {
+  .relay-settings, .relay-invite { gap: 6px; align-items: end; }
+  .relay-settings label, .relay-invite label { display: grid; gap: 4px; }
+  .relay-settings label { flex: 1; white-space: normal; }
+  .relay-table-sizes { display: grid; grid-template-columns: repeat(4, 40px); gap: 4px; }
+  .relay-table-sizes span { grid-column: 1/-1; }
+  .relay-table-sizes button { width: 40px; height: 40px; }
+  .relay-invite { align-items: end; }
+  .relay-setup { gap: 12px; }
+  .relay-setup .relay-intro { font-size: 14px; }
+  .relay-options:has(details[open]) { flex-direction: column; align-items: stretch; }
+}
 .relay-room-code { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; padding: 12px 0 6px; }
 .relay-room-code > span { font-size: 12px; }
 .relay-room-code > strong { font-size: 28px; letter-spacing: .12em; direction: ltr; }
@@ -41,41 +110,44 @@
 .relay-timer.urgent { color: #b24b31; }
 .relay-question { font: 600 clamp(21px, 4vw, 30px)/1.3 "Bricolage Grotesque", sans-serif; margin: 18px 0 10px; text-wrap: balance; }
 .relay-turn { margin: 0; font-weight: 600; font-size: 13px; }
-.relay-answer-form { display: flex; gap: 10px; }
+.relay-answer-form { display: flex; margin-top: 12px; gap: 10px; }
 .relay-answer-form input { flex: 1; }
 .relay-used { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0; font-size: 12px; }
 .relay-used > span:first-child { margin-inline-end: 6px; opacity: .7; }
 .relay-answer-chip { padding: 5px 9px; background: #fff7; border: 1px solid #173b4715; border-radius: 20px; }
 .relay-event { font-size: 12px; min-height: 1.5em; }
 .relay-leave { border: 0; padding: 10px 0; background: transparent; color: inherit; text-decoration: underline; font-size: 12px; }
-.relay-feedback { min-height: 1.5em; margin: 10px 0 0; font-size: 13px; color: #944d35; }
+.relay-feedback:empty { display: none; }
+.relay-feedback { margin: 8px 0; padding: 10px 14px; font-size: 15px; color: #863717; background: #fff5e7; border-radius: 14px; }
+#relay-page[data-stage="playing"] .relay-header h1 { font-size: clamp(24px, 4vw, 36px); }
+#relay-page[data-stage="playing"] .relay-header .eyebrow { display: none; }
+#relay-page .relay-answer-form button { max-width: 46%; }
+
 @media (max-width: 520px) {
-  #relay-dialog { border-radius: 22px; padding: 20px; }
-  .relay-setup { gap: 14px; grid-template-columns: 1fr; }
-  .relay-actions, .relay-answer-form { flex-direction: column; }
   .relay-fleet { grid-template-columns: repeat(var(--pilots), minmax(0, 1fr)); gap: 6px; }
   .relay-pilot { padding-inline: 4px; }
   .relay-pilot-sky { height: 100px; }
   .relay-pilot img { width: 35px; height: 54px; left: calc(50% - 17.5px); }
   .relay-pilot strong { font-size: 11px; }
-  #relay-dialog .primary, #relay-dialog .secondary { padding: 12px 16px; }
+  #relay-page .primary, #relay-page .secondary { padding: 12px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .relay-pilot img, .relay-pilot { transition: none; } }
-.relay-table-sizes{display:flex;gap:8px;grid-column:1/-1}.relay-table-sizes button{min-width:48px;border:1px solid #24576533;border-radius:50%;padding:12px;color:inherit;background:#fff6}.relay-table-sizes [aria-pressed=true]{background:#245765;color:#fff}.relay-match-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.relay-public-list{border-top:1px solid #24576530;padding-top:15px;font-size:13px}.relay-room-row{display:flex;gap:15px;align-items:center;padding:8px 0}.relay-room-row strong{flex:1;overflow-wrap:anywhere}.relay-report{border:0;background:none;color:inherit;font-size:10px;text-decoration:underline;cursor:pointer;padding:8px}.relay-buddy{position:absolute;inset-inline-end:18%;bottom:30%;font:26px 'Bricolage Grotesque';animation:buddy-orbit 4s ease-in-out infinite}.relay-queue-note{padding:14px 18px;background:#fff6;border-radius:15px;font-size:13px;line-height:1.6}.relay-rating-result{font-size:24px;font-weight:700;color:#256954}@keyframes buddy-orbit{50%{transform:translateY(-10px) rotate(20deg)}}@media(prefers-reduced-motion:reduce){.relay-buddy{animation:none}}
+.relay-public-list{border-top:1px solid #24576530;padding-top:15px;font-size:13px}.relay-room-row{display:flex;gap:15px;align-items:center;padding:8px 0}.relay-room-row strong{flex:1;overflow-wrap:anywhere}.relay-report{border:0;background:none;color:inherit;font-size:10px;text-decoration:underline;cursor:pointer;padding:8px}.relay-buddy{position:absolute;inset-inline-end:18%;bottom:30%;font:26px 'Bricolage Grotesque';animation:buddy-orbit 4s ease-in-out infinite}.relay-queue-note{padding:14px 18px;background:#fff6;border-radius:15px;font-size:13px;line-height:1.6}.relay-rating-result{font-size:24px;font-weight:700;color:#256954}@keyframes buddy-orbit{50%{transform:translateY(-10px) rotate(20deg)}}@media(prefers-reduced-motion:reduce){.relay-buddy{animation:none}}
 .relay-fleet.compact{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:90px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}.relay-fleet.compact .relay-pilot{scroll-snap-align:start}.relay-fleet.compact .relay-pilot-sky{height:60px}.relay-fleet.compact .relay-pilot-sky>img:not(.relay-buddy-image){width:28px;height:45px;left:calc(50% - 14px)}.relay-fleet.compact .relay-hearts{font-size:12px;letter-spacing:1px}.relay-fleet.compact .relay-pilot small{font-size:9px}
 
-#relay-dialog.ending::backdrop {
+body.relay-open:has(#relay-page.ending)::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 8;
   box-shadow: inset 0 0 8vmin #c21838cf;
   animation: warning-pulse 1.2s ease-in-out infinite alternate;
 }
-#relay-dialog.ending { outline: 3px solid #b32342; }
-html.calmer-sky #relay-dialog.ending::backdrop { animation: none; }
+
+html.calmer-sky body.relay-open:has(#relay-page.ending)::after { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  #relay-dialog.ending::backdrop { animation: none; }
+  body.relay-open:has(#relay-page.ending)::after { animation: none; }
 }
 
-#relay-dialog .relay-language[aria-pressed=true]{color:white;background:#245765}
-#relay-dialog .relay-match-actions{align-items:center}
+#relay-page .relay-language[aria-pressed=true]{color:white;background:#245765}
+
 .relay-glossary{columns:2 14em;overflow-wrap:anywhere;line-height:1.8}
 .relay-pilot.active .relay-pilot-sky::before,.relay-pilot.struck .relay-pilot-sky::before,.relay-pilot.winner .relay-pilot-sky::before{
   position:absolute;inset-block-start:-10px;inset-inline-start:6%;font-size:28px;line-height:1;z-index:1;content:"☁";color:#39455d;

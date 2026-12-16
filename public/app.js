@@ -1,3 +1,5 @@
+import "./owl.js";
+import { retryCopy } from "./retry-copy.js";
 import { englishTitle, wordFeedback } from "./english-copy.js";
 import { motionPreference } from "./motion.js";
 import { sharePreference, formatFlightShare } from "./sharing.js";
@@ -79,6 +81,12 @@ function setBusy(value) {
   for (const id of [
     "start",
     "practice",
+    "back-home",
+    "english-home",
+    "relay-entry",
+    "english-entry",
+    "english-solo",
+    "english-relay",
     "topic-practice",
     "offline-practice",
     "submit",
@@ -110,10 +118,11 @@ function flightHistory() {
 }
 
 function updateFlight(celebrate = false) {
-  setEnvironment(displayView === "home" ? null : game?.chapter?.route || game?.topic);
+  const onMenu = displayView === "home" || displayView === "english";
+  setEnvironment(onMenu ? null : game?.chapter?.route || game?.topic);
   sceneState = {
-    mode: displayView,
-    altitude: displayView === "home" ? 0 : score(),
+    mode: onMenu ? "home" : displayView,
+    altitude: onMenu ? 0 : score(),
     gain: celebrate ? game?.answers.at(-1)?.points || 0 : 0,
   };
   document.body.dataset.tier = game?.answers.at(-1)?.tier || 0;
@@ -144,7 +153,7 @@ function updateFlight(celebrate = false) {
     }),
   );
   $("question-number").textContent =
-    t(displayView === "home"
+    t(onMenu
       ? "5 DAILY PROMPTS"
       : t`STAGE ${Math.min(5, game.round + (displayView === "play" || displayView === "launch" ? 1 : 0))} OF 5`);
   if (scene) scene.setFlight(sceneState);
@@ -153,7 +162,7 @@ function updateFlight(celebrate = false) {
 
 function show(view) {
   displayView = view;
-  for (const id of ["home", "launch", "play", "reveal", "result"])
+  for (const id of ["home", "english", "launch", "play", "reveal", "result"])
     $(id).hidden = id !== view;
   document.body.dataset.view = view;
   if (view !== "play") {
@@ -229,8 +238,9 @@ $("modal").addEventListener("click", (event) => {
 $("help").onclick = () => {
   const content = openDialog("A little knowledge. A lot of lift.", [
     "Take a five-question flight. You have 30 seconds to type one correct answer per question. Less obvious answers carry your balloon higher.",
+    ...(!native ? [retryCopy[language()][1]] : []),
     "Drag your balloon to surf the breeze. With the balloon focused, use arrow keys to steer and Space to catch a gust. Rare answers summon paper-plane companions and stronger updrafts.",
-    "Common answers lift you 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. A skipped, incorrect or expired answer adds zero. Your final altitude is the sum of all five stages, up to 5,000 meters.",
+    "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
     "Enjoy the view after each answer. The next question stays hidden and its clock starts when you press Climb higher. Once a question is active, leaving the page or opening a dialog does not pause the clock.",
     "Daily flights reset at midnight UTC with one attempt per browser. Practice creates fresh sets. Capitalization, spacing, punctuation and accepted aliases are handled automatically. Answer rarity uses fixed editorial tiers.",
     "Type answers in the selected language or English. Changing language keeps your current flight and its running clock.",
@@ -542,7 +552,20 @@ function home() {
 }
 $("back-home").onclick = $("result-home").onclick = home;
 
+const feedback = literalElement("div");
+feedback.id = "answer-feedback";
+feedback.setAttribute("role", "status");
+const form = $("answer-form");
+form.insertBefore(feedback, form.children[1]);
+$("answer").setAttribute("aria-describedby", feedback.id);
+function clearFeedback() {
+  feedback.textContent = "";
+  $("answer").setAttribute("aria-invalid", "false");
+}
+$("answer").addEventListener("input", clearFeedback);
+
 function render() {
+  clearFeedback();
   clearInterval(timer);
   if (game.done) return renderResults();
   if (game.awaitingStart) return renderReveal();
@@ -583,30 +606,55 @@ function tick() {
   if (remaining <= 0 && !busy) submit("");
 }
 
+// A retry is a real submission, even when the player never finds a correct answer.
+let attemptedFlight;
+function recordFirstAttempt() {
+  if (attemptedFlight === game.id || game.answers.some(item => item.label)) return;
+  attemptedFlight = game.id;
+  window.rareMetric?.("first_answer", metricMode(game));
+}
 async function submit(answer) {
   if (busy || !game || game.done || game.awaitingStart) return;
   setBusy(true);
   setError();
   try {
     const round = game.round;
-    acceptState(
-      await api("answer", { id: game.id, round, answer }),
-    );
+    clearFeedback();
+    const data = await api("answer", { id: game.id, round, answer, allowRetry: !native });
+    if (answer && (data.retry || data.applied)) recordFirstAttempt();
+    if (data.retry) {
+      // Preserve the running clock, including time spent waiting for the server.
+      if (displayView !== "play" || game.deadline <= Date.now() + serverOffset) return;
+      const input = $("answer");
+      $("submit").replaceChildren(element("span", "Fly"), element("span", "↑"));
+      feedback.textContent = retryCopy[language()][0];
+      if (!answerComposing && input.value.trim() === answer) {
+        input.setAttribute("aria-invalid", "true");
+        input.focus({ preventScroll: true });
+        input.select();
+      }
+      return;
+    }
+    acceptState(data);
     // Only the tab whose write succeeded can report this transition.
     if (game.applied) {
       const current = game.answers.find(item => item.round === round);
       if (round === 0 && current?.timed_out) window.rareMetric?.("first_timeout", metricMode(game));
-      if (answer && !current?.timed_out &&
-          !game.answers.some(item => item.round < round && item.label))
-        window.rareMetric?.("first_answer", metricMode(game));
       if (round === 4 && game.done) window.rareMetric?.("game_complete", metricMode(game));
     }
     if (game.awaitingStart || game.done) renderReveal();
     else render();
   } catch (error) {
     if (error.name === "IdentityChangedError") return;
-    clearInterval(timer);
-    delete document.body.dataset.warning;
+    if (error.message === "Please slow down and try again.") {
+      setError(error.message);
+      return;
+    }
+    // A failed guess can still be retried. Stop automatic submissions if expiry itself fails.
+    if (!answer || native) {
+      clearInterval(timer);
+      delete document.body.dataset.warning;
+    }
     setError(`${t(error.message)} ${t("Submit again to sync your flight.")}`);
     $("submit").textContent = t("↻");
   } finally {
@@ -915,7 +963,7 @@ createLanguageSelector(async (code) => {
   selectLanguage(code);
   if (!native) history.replaceState(null, "", localizedPath(location.pathname, code) + location.search + location.hash);
   try {
-    if (game && displayView !== "home") {
+    if (game && displayView !== "home" && displayView !== "english") {
       acceptState(await api("resume", { id: game.id }));
       if (previousView === "reveal") renderReveal(false);
       else if (game.done) renderResults();
@@ -944,15 +992,29 @@ addEventListener("rare:history",()=>{ updateDailyButton(); updateFlight(); });
 initRelay({ request: api, shareFlight, publicOrigin, passport, onFlight: (flight) => scene?.setFlight(flight || sceneState) });
 
 $("english-entry").onclick = () => {
-  const panel = openDialog(t("English Flight"), [t("Read in your language. Answer in English.")]);
-  for (const [label, launch] of [
-    ["Play solo", () => window.startEnglishFlight()],
-    ["English relay", () => window.openRelay("english")],
-  ]) {
-    const action = element("button", label, "primary flight-choice");
-    action.onclick = () => { $("modal").close(); launch(); };
-    panel.append(action);
-  }
+  if (busy || displayView !== "home" || document.body.classList.contains("relay-open")) return;
+  if (!history.state?.rareEnglish) history.pushState({rareEnglish:true}, "");
+  show("english");
+  updateFlight();
+  window.scrollTo({ top: 0, behavior: "instant" });
+  $("english-solo").focus({preventScroll:true});
+};
+$("english-home").onclick = () => {
+  if (history.state?.rareEnglish) history.back();
+  else home();
+};
+addEventListener("popstate", (event) => {
+  if (busy) return;
+  if (displayView === "english" && !event.state?.rareEnglish) home();
+  else if (displayView === "home" && event.state?.rareEnglish) $("english-entry").click();
+});
+$("english-solo").onclick = () => {
+  if (history.state?.rareEnglish) history.replaceState(null, "");
+  return window.startEnglishFlight();
+};
+$("english-relay").onclick = () => {
+  home();
+  window.openRelay("english");
 };
 function openLinkedMode() {
   if (!["#english", "#multiplayer"].includes(location.hash) || displayView !== "home" || document.querySelector("dialog[open]")) return;
