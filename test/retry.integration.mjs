@@ -1,8 +1,4 @@
 import assert from "node:assert/strict";
-import { schedule } from "../src/questions.js";
-import { englishQuestions } from "../src/flight-bank.js";
-import { chapterQuestions } from "../src/chapters.js";
-
 const base = process.env.TEST_URL || "http://127.0.0.1:8787";
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(base).hostname));
 const owner = crypto.randomUUID();
@@ -19,35 +15,28 @@ async function post(path, body, status = 200, player = owner) {
 const expired = await post("start", {mode:"practice"});
 const timeout = {id:expired.id, round:0, answer:"wrong123456", allowRetry:true};
 const clock = await post("next", {id:expired.id, round:0});
-assert.equal((await post("answer", timeout)).retry, true);
 
 for (const options of [
   {mode:"daily"}, {mode:"practice"}, {mode:"english"}, {mode:"practice",chapter:"world-01"},
 ]) {
   const {id, day} = await post("start", options);
-  const live = await post("next", {id, round:0});
+  await post("next", {id, round:0});
   const guess = {id, round:0, answer:"wrong123456", allowRetry:true};
   await post("answer", guess, 404, crypto.randomUUID());
-  for (const language of ["zh", "ar"]) {
-    const miss = await post("answer", {...guess, language});
-    assert.equal(miss.retry, true);
-    assert.equal(miss.applied, false);
-    assert.equal(miss.round, 0);
-    assert.deepEqual(miss.answers, []);
-    assert.equal(miss.review, null);
-    assert.equal(miss.question.answers, undefined);
-    assert.equal(miss.deadline, live.deadline);
-    assert.equal((await post("resume", {id})).deadline, live.deadline);
-  }
-  const question = options.chapter ? chapterQuestions(options.chapter)[0]
-    : options.mode === "english" ? englishQuestions.find(q => q.id === live.question.id)
-    : schedule(options.mode === "daily" ? day : id)[0];
-  const answer = question.answers[0].label;
-  const results = await Promise.all([1,2].map(() => post("answer", {...guess, answer})));
+  // Even cached clients requesting retry must settle exactly once.
+  const results = await Promise.all(["zh", "ar"].map(language => post("answer", {...guess, language})));
   assert.equal(results.filter(r => r.applied).length, 1);
-  const settled = await post("answer", guess);
-  assert.equal(settled.round, 1);
-  assert.equal(settled.answers[0].correct, 1);
+  for (const miss of [...results, await post("resume", {id})]) {
+    assert.equal(miss.round, 1);
+    assert.equal(miss.awaitingStart, true);
+    assert.equal(miss.answers.length, 1);
+    assert.equal(miss.answers[0].label, guess.answer);
+    assert.equal(miss.answers[0].points, 0);
+    assert.equal(miss.answers[0].correct, 0);
+    assert.equal(miss.answers[0].timed_out, 0);
+    assert.equal(miss.review, null);
+    if (options.mode === "english") assert.ok(miss.answers[0].example.label);
+  }
   await post("next", {id, round:1});
   const skip = await post("answer", {...guess, round:1, answer:" "});
   assert.equal(skip.round, 2);
@@ -63,4 +52,4 @@ const final = await post("answer", timeout);
 assert.equal(final.answers[0].timed_out, 1);
 assert.equal(final.answers[0].points, 0);
 assert.equal(final.round, 1);
-console.log("Solo retry, deadline, skip, legacy and concurrent scoring verified.");
+console.log("Solo miss, deadline, skip, legacy and concurrent scoring verified.");

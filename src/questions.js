@@ -1,8 +1,9 @@
 import {questions as legacyQuestions} from './legacy-questions.js';
 import {bank, batches} from './bank.js';
 import {withTranslations} from './localization.js';
+import { workshop } from './workshop.js';
 export {legacyQuestions};
-export const questions = [...legacyQuestions, ...bank].map(withTranslations);
+export const questions = [...legacyQuestions, ...bank, ...workshop].map(withTranslations);
 export const bankInfo = {bankSize:questions.length, latestBatch:batches[batches.length-1]?.batch || 'legacy'};
 export { normalize, evaluate, publicQuestion } from './answers.js';
 const topicGroups = [
@@ -57,6 +58,8 @@ export function schedule(key, legacyOnly = false, topic = null) {
   let pool = legacyOnly
     ? [...legacyQuestions]
     : [...legacyQuestions, ...bank.filter(question => !daily || question.releasedOn <= key)];
+  // Studio additions are for new practice sessions. Date-based and archived flights stay immutable.
+  if (!legacyOnly && !daily) pool.push(...workshop);
   if (topic !== null) {
     const group = topicGroups.find(group => group.id === topic);
     if (!group || daily || legacyOnly) throw new Error('Choose an available practice topic.');

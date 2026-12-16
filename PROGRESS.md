@@ -338,3 +338,9 @@ Verified 121 pages in 11 languages, 607 localized base questions, TypeScript, 99
 Expanded curated produce and animal vocabulary to 182 entries and the practice/relay sets to 26 ordinary and 40 English prompts. Updated Chinese question wording and aliases without changing the daily schedule. Added explicit restart and unranked replay protection, fixed seat order, refreshed secondary icons and topic/route dialogs. [Acceptance notes](docs/plans/2026-12-16-web-acceptance.md).
 
 Verified bank and site builds, 11 locales, 121 pages, TypeScript, 104 tests, nine local integration suites, mobile asset build, simulated relay rotation and dialog layouts, plus daily replay on port 8790. Previous local revision 055bcc9. No native version change, remote writes, deployment, tags or push.
+
+## 2026-12-16 · Web 1.2.0-rc.5 · local review
+
+One submission settles each solo question. Relay misses and duplicates pass for zero, with a new stage after a scoreless rotation. Animated cloud transfer respects reduced motion. Added [editable multilingual source tables](content/question-maintenance.md) and a [review log](content/question-review.md). 78 accepted, 3 rejected, 1 pending. Date-based daily selection unchanged. Updated analytics and guides. See [acceptance notes](docs/plans/2026-12-16-web-acceptance.md).
+
+Validated 108 tests, nine local D1/DO suites, TypeScript, site build across 11 locales and 121 pages, mobile assets, simulated relay UI and the 8790 solo miss response. Previous revision 5a5d9f6. No native version changes, push, release tag, remote migration or deployment.

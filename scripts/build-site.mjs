@@ -66,7 +66,7 @@ const pages = [
       [
         "Why rare answers climb higher.",
         "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
-        "If you miss, try again before time runs out. Skipping or running out of time earns zero.",
+        "One answer per question. An unmatched answer, a skip or a timeout earns zero points.",
         "For a prompt such as naming a planet, several answers can be correct. Your challenge is to reach for something a little less expected. The rarity ratings are editorial difficulty choices.",
       ],
       [
@@ -98,7 +98,7 @@ const pages = [
       [
         "Turn answer rarity into altitude.",
         "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
-        "If you miss, try again before time runs out. Skipping or running out of time earns zero.",
+        "One answer per question. An unmatched answer, a skip or a timeout earns zero points.",
         "The tiers are fixed editorial ratings. They express the intended difficulty and obscurity of each answer in the curated bank.",
       ],
       [
@@ -219,7 +219,7 @@ pages.push(
       [
         "How RARE Air scores rarity.",
         "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
-        "If you miss, try again before time runs out. Skipping or running out of time earns zero.",
+        "One answer per question. An unmatched answer, a skip or a timeout earns zero points.",
         "These tiers come from the curated question bank. They do not measure what percentage of today's players typed an answer. You can inspect the accepted answers and their tiers after finishing all five stages.",
       ],
       [
@@ -253,7 +253,7 @@ pages.push(
       ],
       [
         "Keep a dependable answer in reserve.",
-        "If you miss, try again before time runs out. Skipping or running out of time earns zero.",
+        "One answer per question. An unmatched answer, a skip or a timeout earns zero points.",
         "Avoid spending the whole clock searching for a perfect answer. RARE Air gives you 30 seconds for an active prompt. The server keeps that clock running while you switch tabs or open a dialog.",
       ],
       [
@@ -327,7 +327,7 @@ if (analyticsMetadata) {
     "When you allow analytics, the website loads Google Analytics 4 to measure visits, sessions, page views, traffic sources, device and country information, and Android or Apple download-link clicks. Google processes technical request information to deliver this service. The _ga and _ga_ cookies help distinguish visits and may persist for up to two years.",
     "The analytics tag loads after you allow it. Use Analytics settings to decline or change your choice, which is stored as rare_analytics_consent on this browser. Declining stops analytics collection and removes this website’s Google Analytics cookies. Browser privacy tools or blocked scripts can also limit collection.",
     "With your consent, we also count game mode selections, starts, first answers, first timeouts, completed games and share actions.",
-    "We count play clicks on guides, start errors, first-question skips, retries and recoveries, automatic or chosen AI practice and interface language.",
+    "We count play clicks on guides, start errors, first-question skips and unmatched answers, automatic or chosen AI practice and interface language.",
     "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.",
     "Typed trivia answers, game session identifiers and player identifiers are excluded from analytics events. Page addresses and referrers are sent with query strings and fragments removed. Advertising storage, advertising personalization and Google signals are disabled. This website analytics integration is excluded from the packaged mobile and WeChat games.",
     "Google’s privacy information is available at https://policies.google.com/privacy and https://policies.google.com/technologies/partner-sites. Contact contact@shanxing.top for privacy questions.",
@@ -337,13 +337,13 @@ pages.find((page) => page.path === "privacy").sections.splice(4, 0, [
   "Website advertising preparation.",
   "The website publishes a Google AdSense ownership-verification meta tag and an ads.txt authorization file for site review. Ad delivery is currently disabled. These static verification records identify the publisher account. Any future advertising activation will be reflected in this policy and the website’s privacy controls.",
 ]);
-pages.find(page => page.target === "multiplayer").sections.push(["Sky Relay", relayCopy("en").rules]);
+pages.find(page => page.target === "multiplayer").sections.push(["Sky Relay", relayCopy("en").guide, relayCopy("en").timing, relayCopy("en").rules]);
 const socialImage = `${origin}/art/flight-preview.jpg`;
 pages.find(page => page.path === 'how-to-play').sections.push([
   'Sky Relay',
   'Invite 2–10 pilots, browse public rooms or find a quick or rated table.',
-  'Each pilot has three hearts. An unused correct answer earns altitude and passes the turn. Wrong or repeated answers keep the clock running.',
-  'The room shares 30 seconds, with at least 8 seconds after a pass. A timeout costs one heart and starts the next stage. Clearing every answer also advances the stage.',
+  relayCopy("en").guide,
+  relayCopy("en").timing,
   relayCopy("en").rules,
 ]);
 pages.find(page => page.path === 'how-to-play').sections.push([

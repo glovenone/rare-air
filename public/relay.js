@@ -145,7 +145,9 @@ export function initRelay({
     room = next;
     serverOffset = next.serverNow - Date.now();
     saveSeat();
-    if (next.feedback) feedback = next.feedback;
+    if (next.feedback)
+      feedback = ["repeat", "unmatched"].includes(next.feedback)
+        ? words()[next.feedback] : next.feedback;
     render();
     for (const card of page.querySelectorAll(".relay-pilot")) {
       const count = losses.get(card.dataset.pilot);
@@ -189,10 +191,6 @@ export function initRelay({
         waitingSince = Date.now();
         window.rareMetric?.("match_start", mode({ english, ai: data.ai }));
       }
-      if (action === "answer" && !firstAttempt) {
-        firstAttempt = true;
-        window.rareMetric?.("first_answer", mode(room));
-      }
       const result = await request("relay/" + action, {
         rules: 2, english,
         code: room?.code,
@@ -204,6 +202,12 @@ export function initRelay({
       if (epoch !== generation) {
         if (["match", "create", "join", "recover", "practice"].includes(action)) release(result, result.seatToken || seat);
         return;
+      }
+      if (action === "answer" && !firstAttempt && result.events?.some(event =>
+        event.id > room.turn && event.pilot === room.self && ["answer","pass"].includes(event.kind))) {
+        firstAttempt = true;
+        window.rareMetric?.("first_answer", mode(room));
+        if (result.feedback === "unmatched") window.rareMetric?.("first_miss", mode(room));
       }
       if (action === "create" && result.ai) window.rareMetric?.("ai_chosen", "ai");
       if (action === "practice" && result.ai) {
@@ -455,18 +459,8 @@ export function initRelay({
     const details = node("details", undefined, "relay-rules");
     details.append(
       node("summary", t("How to play")),
-      node(
-        "p",
-        t(
-          "Each pilot has three hearts. An unused correct answer earns altitude and passes the turn. Wrong or repeated answers keep the clock running.",
-        ),
-      ),
-      node(
-        "p",
-        t(
-          "The room shares 30 seconds, with at least 8 seconds after a pass. A timeout costs one heart and starts the next stage. Clearing every answer also advances the stage.",
-        ),
-      ),
+      node("p", words().guide),
+      node("p", words().timing),
       node("p", words().rules),
       ...room?.rules === 1 ? [
         node("p", t("Private flights have five stages; ten-seat, quick and rated flights have up to 30. One remaining pilot ends the flight early.")),
@@ -516,6 +510,11 @@ export function initRelay({
       buddy.src = "/art/companions/" + companion.id + ".webp";
       buddy.alt = t(companion.name);
       sky.append(buddy);
+      if (room.status === "playing" && player.id === room.current) {
+        const cloud = node("span", undefined, "relay-cloud");
+        cloud.setAttribute("aria-hidden", "true");
+        sky.append(cloud);
+      }
       const name = node("strong", player.name);
       name.dir = "auto";
       const hearts = node(
@@ -703,7 +702,7 @@ export function initRelay({
     answers.append(used);
     page.append(fleet());
     const latest = room.events.at(-1);
-    if (latest) {
+    if (latest && latest.kind !== "pass") {
       const name =
         room.players.find((player) => player.id === latest.pilot)?.name || "";
       page.append(
@@ -755,6 +754,13 @@ export function initRelay({
     );
     page.append(again);
   }
+  // Measure within the fleet so scrolling or a taller question won't change the flight.
+  function cloudPosition(cloud) {
+    const fleet = cloud.closest(".relay-fleet").getBoundingClientRect();
+    const rect = cloud.getBoundingClientRect();
+    return { x: rect.left - fleet.left, y: rect.top - fleet.top };
+  }
+
   function render(force = false) {
     if (page.hidden) return;
     const signature = JSON.stringify([
@@ -771,6 +777,9 @@ export function initRelay({
     const focused = document.activeElement === oldInput;
     const sameTurn =
       room && paintedTurn === room.turn && paintedCode === room.code;
+    const previousCloud = page.querySelector(".relay-cloud");
+    const origin = previousCloud && paintedCode === room?.code && !sameTurn
+      ? cloudPosition(previousCloud) : null;
     rendered = signature;
     paintedTurn = room?.turn;
     paintedCode = room?.code;
@@ -810,6 +819,17 @@ export function initRelay({
     tick();
     clock = setInterval(tick, 250);
     if (!sameTurn) window.scrollTo(0, 0);
+    const cloud = page.querySelector(".relay-cloud");
+    if (origin && cloud) {
+      const target = cloudPosition(cloud);
+      const dx = origin.x - target.x;
+      const dy = origin.y - target.y;
+      if (Math.hypot(dx, dy) > 1) {
+        cloud.style.setProperty("--from-x", dx + "px");
+        cloud.style.setProperty("--from-y", dy + "px");
+        cloud.classList.add("flying");
+      }
+    }
   }
   let previousFocus;
   let previousScroll;

@@ -42,7 +42,13 @@ test("occupied, legacy and rated tables never convert, English glosses stay hidd
   assert.equal(room.visibility, "private");
   assert.equal(room.pool, null);
   const a = room.questions[0].answers[0];
-  assert.ok(submit(room, a.meanings[1], 61000).feedback);
+  const practice = structuredClone(room);
+  assert.equal(submit(practice, a.meanings[1], 61000).feedback, "unmatched");
+  assert.equal(practice.current, 1);
+  settleRelay(practice, practice.moveAt, () => .9999);
+  assert.equal(practice.current, 0);
+  assert.equal(practice.stage, 1);
+  assert.equal(practice.moveAt, null);
   assert.deepEqual(submit(room, a.label, 89000), {});
   assert.equal(room.deadline,97000);
   const snapshot = () => publicRelay(room,"a","zh",90000);
@@ -79,7 +85,7 @@ test("seeded first attempts and full games against a steady six-second opponent"
           } else {
             now += 6000;
             const answer = game.questions[game.stage].answers.find(a => !game.used.includes(a.label));
-            submit(game, random() < .75 ? answer.label : "", now);
+            submit(game, random() < .75 ? answer.label : "unlisted-guess", now);
           }
         }
         if (publicRelay(game,"a","en",now).players[1].rank === 1) wins++;
@@ -94,7 +100,7 @@ test("copy covers eleven interface languages", () => {
   for (const lang of "en zh es fr pt de ja ko ru ar id".split(" ")) {
     const copy = relayCopy(lang);
     assert.ok(copy.incompatible && copy.levels.every(Boolean));
-    for (const key of ["rules", "guide", "yourTurn", "answering"]) {
+    for (const key of ["rules", "guide", "timing", "unmatched", "repeat", "yourTurn", "answering"]) {
       assert.ok(copy[key]?.trim());
       if (lang !== "en") assert.notEqual(copy[key], relayCopy("en")[key]);
     }

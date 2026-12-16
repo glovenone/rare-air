@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { englishQuestions, wordMeaning } from "../src/flight-bank.js";
+import { broadQuestions, englishQuestions, wordMeaning } from "../src/flight-bank.js";
 const base = process.env.TEST_URL || "http://127.0.0.1:8787";
 assert.equal(new URL(base).hostname, "127.0.0.1");
 let cookie = "";
@@ -36,5 +36,8 @@ assert.equal(new Set(state.review.map(q => q.id)).size, 5);
 assert.ok(state.review.every(q => q.answers.every(a => a.meaning)));
 const practice = await post("start", {mode:"practice", broad:true});
 const first = await post("next", {id:practice.id, round:0});
-assert.match(first.question.id, /^broad-v1-/);
+const opener = broadQuestions.find(q => q.id === first.question.id);
+assert.ok(opener && !opener.english);
+assert.equal(first.question.prompt, opener.localizations.zh.prompt);
+assert.equal(first.question.answers, undefined);
 console.log("English Flight passed 5 rounds, translated prompts, English-only scoring and review.");

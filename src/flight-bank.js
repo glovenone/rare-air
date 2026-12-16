@@ -1,3 +1,4 @@
+import { workshop } from "./workshop.js";
 import { lexicon } from "./flight-lexicon.js";
 
 import { extraBroad, extraEnglish, extraRestricted } from "./flight-sets.js";
@@ -72,7 +73,7 @@ function make(indices, english, initial = "", length = 0) {
 
 const sets = ["0","1","2","3","01","23","02","03","12","13","012","013","023","123","0123"]
   .map(s => [...s].map(Number));
-export const broadQuestions = [...sets.map(set => make(set, false)), ...extraBroad];
+export const broadQuestions = [...sets.map(set => make(set, false)), ...extraBroad, ...workshop.filter(q=>q.answers.length >= 15)];
 export const englishQuestions = [
   ...sets.map(set => make(set, true)), ...extraEnglish, ...extraRestricted,
   make([0], true, "p"),

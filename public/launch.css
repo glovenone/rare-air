@@ -86,7 +86,6 @@ body[data-view=home] #home :is(.home-heading,.home-dock),.language-hub {
 #english h1 {font-size:clamp(46px,5.5vw,82px);letter-spacing:-.04em}
 #english .home-modes {grid-template-columns:repeat(2,minmax(0,1fr));max-width:610px}
 #english .back {font-size:16px;background:#fffcf0dc;padding:11px 20px;border-radius:40px;margin-bottom:24px}
-#answer-feedback:not(:empty) {background:#fff4de;color:#893a0c;border-radius:12px;padding:8px 12px;font-size:16px;font-weight:700;margin-bottom:6px}
 #answer[aria-invalid=true] {outline:2px solid #a44119;outline-offset:-2px}
 @media(max-width:1150px){
   body[data-view=home] #home :is(.home-heading,.home-dock),.language-hub {width:min(67vw,730px)}

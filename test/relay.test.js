@@ -21,9 +21,33 @@ test('relay aliases share one canonical answer and stale retries cannot score tw
   relayAction(room, 'answer', 'first', { turn, answer: question.answers[0].label }, 'en', now + 1100);
   assert.equal(room.players[0].score, score);
   const duplicate = relayAction(room, 'answer', 'second', { turn: room.turn, answer: question.localizations.zh.answers[0] }, 'zh', now + 2000);
-  assert.equal(duplicate.feedback, 'That answer has already been used in this stage.');
-  assert.equal(room.current, 1);
+  assert.equal(duplicate.feedback, 'repeat');
+  assert.equal(room.current, 0);
+  assert.equal(room.players[1].score, 0);
+  assert.equal(room.players[1].hearts, 3);
   assert.equal(room.used.length, 1);
+});
+
+test('misses pass safely, ignore stale requests and advance after one scoreless rotation', () => {
+  const { room, now } = flight();
+  const turn = room.turn;
+  const attempt = { turn, answer: 'unlisted-private-text' };
+  const at = room.deadline - 1;
+  relayAction(room, 'answer', 'first', { turn, answer: ' ' }, 'en', now);
+  assert.equal(room.turn, turn);
+  assert.equal(relayAction(room, 'answer', 'first', attempt, 'en', at).feedback, 'unmatched');
+  relayAction(room, 'answer', 'first', attempt, 'en', at);
+  assert.equal(room.turn, turn + 1);
+  assert.equal(room.current, 1);
+  assert.equal(room.deadline, at + 8000);
+  assert.deepEqual(room.used, []);
+  assert.equal(JSON.stringify(room).includes(attempt.answer), false);
+  assert.equal(publicRelay(room, 'second', 'zh', at).events[0].label, null);
+  relayAction(room, 'answer', 'second', { ...attempt, turn: room.turn }, 'en', at + 7900);
+  assert.equal(room.stage, 1);
+  assert.equal(room.current, 0);
+  assert.equal(room.scorelessTurns, 0);
+  assert.ok(room.players.every(p => !p.score && !p.charge && p.hearts === 3));
 });
 
 test('the shared clock retains its deadline and gives the next pilot an eight-second floor', () => {

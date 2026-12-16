@@ -240,7 +240,7 @@ $("modal").addEventListener("click", (event) => {
 $("help").onclick = () => {
   const content = openDialog("A little knowledge. A lot of lift.", [
     "Take a five-question flight. You have 30 seconds to type one correct answer per question. Less obvious answers carry your balloon higher.",
-    ...(!native ? [retryCopy[language()][1]] : []),
+    retryCopy[language()][1],
     "Drag your balloon to surf the breeze. With the balloon focused, use arrow keys to steer and Space to catch a gust. Rare answers summon paper-plane companions and stronger updrafts.",
     "Common answers add 100 meters, uncommon answers 250, rare answers 500 and exceptional answers 1,000. Five questions can lift you up to 5,000 meters.",
     "Enjoy the view after each answer. The next question stays hidden and its clock starts when you press Climb higher. Once a question is active, leaving the page or opening a dialog does not pause the clock.",
@@ -567,20 +567,7 @@ $("back-home").onclick = $("result-home").onclick = () => {
   home();
 };
 
-const feedback = literalElement("div");
-feedback.id = "answer-feedback";
-feedback.setAttribute("role", "status");
-const form = $("answer-form");
-form.insertBefore(feedback, form.children[1]);
-$("answer").setAttribute("aria-describedby", feedback.id);
-function clearFeedback() {
-  feedback.textContent = "";
-  $("answer").setAttribute("aria-invalid", "false");
-}
-$("answer").addEventListener("input", clearFeedback);
-
 function render() {
-  clearFeedback();
   clearInterval(timer);
   if (game.done) return renderResults();
   if (game.awaitingStart) return renderReveal();
@@ -621,46 +608,23 @@ function tick() {
   if (remaining <= 0 && !busy) submit("");
 }
 
-// A retry is a real submission, even when the player never finds a correct answer.
-let attemptedFlight, firstRetryFlight;
-function recordFirstAttempt() {
-  if (attemptedFlight === game.id || game.answers.some(item => item.label)) return;
-  attemptedFlight = game.id;
-  window.rareMetric?.("first_answer", metricMode(game));
-}
 async function submit(answer) {
   if (busy || !game || game.done || game.awaitingStart) return;
   setBusy(true);
   setError();
   try {
     const round = game.round;
-    clearFeedback();
-    const data = await api("answer", { id: game.id, round, answer, allowRetry: !native });
-    if (answer && (data.retry || data.applied)) recordFirstAttempt();
-    if (data.retry) {
-      if (round === 0 && firstRetryFlight !== game.id) {
-        firstRetryFlight = game.id;
-        window.rareMetric?.("first_retry", metricMode(game));
-      }
-      // Preserve the running clock, including time spent waiting for the server.
-      if (displayView !== "play" || game.deadline <= Date.now() + serverOffset) return;
-      const input = $("answer");
-      $("submit").replaceChildren(element("span", "Fly"), element("span", "↑"));
-      feedback.textContent = retryCopy[language()][0];
-      if (!answerComposing && input.value.trim() === answer) {
-        input.setAttribute("aria-invalid", "true");
-        input.focus({ preventScroll: true });
-        input.select();
-      }
-      return;
-    }
+    const data = await api("answer", { id: game.id, round, answer });
+    const firstAttempt = answer && !game.answers.some(item => item.label);
     acceptState(data);
     // Only the tab whose write succeeded can report this transition.
     if (game.applied) {
       const current = game.answers.find(item => item.round === round);
-      if (round === 0 && current?.timed_out) window.rareMetric?.("first_timeout", metricMode(game));
-      else if (round === 0 && current?.correct && firstRetryFlight === game.id) window.rareMetric?.("first_recovery", metricMode(game));
-      else if (round === 0 && current && !answer) window.rareMetric?.("first_skip", metricMode(game));
+      if (firstAttempt) window.rareMetric?.("first_answer", metricMode(game));
+      if (round === 0 && current && !current.correct) {
+        const event = current.timed_out ? "first_timeout" : current.label ? "first_miss" : "first_skip";
+        window.rareMetric?.(event, metricMode(game));
+      }
       if (round === 4 && game.done) window.rareMetric?.("game_complete", metricMode(game));
     }
     if (game.awaitingStart || game.done) renderReveal();
@@ -721,7 +685,11 @@ function renderReveal(celebrate = true) {
     "Now that’s thinking above the clouds.",
     "An extraordinary answer. Enjoy the view up here.",
   ];
-  $("reveal-note").textContent = wordFeedback(answer, language()) || t(notes[tier]);
+  const miss = answer?.label && !answer.correct && !answer.timed_out;
+  const detail = wordFeedback(answer, language());
+  $("reveal-note").textContent = miss
+    ? [retryCopy[language()][0], detail].filter(Boolean).join(" ")
+    : detail || t(notes[tier]);
   $("reveal-points").textContent = t("+" + (answer?.points || 0).toLocaleString(language()));
   $("reveal-progress").textContent = t`STAGE ${game.round} OF 5`;
   $("reveal-next-note").textContent = t(game.done

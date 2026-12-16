@@ -315,39 +315,31 @@ test("a first active answer after a skip counts without the answer text", async 
   assert.deepEqual(p.metrics.at(-1), ["first_answer", "daily"]);
 });
 
-test("web misses keep the active question, announce feedback and accept another guess", async () => {
+test("web misses reveal zero points and advance after a single answer", async () => {
   const guesses = [];
   const pending = deferred();
   const p = await page(async (path, body) => {
     if (path !== "answer") return flight();
     guesses.push(body);
     if (guesses.length === 1) await pending.promise;
-    return guesses.length === 1 ? flight({retry:true, applied:false}) :
-      flight({round:1, awaitingStart:true, applied:true,
-        answers:[{round:0, points:100, tier:1, label:"correct", correct:1}]});
+    return flight({round:1, awaitingStart:true, applied:true,
+      answers:[{round:0, points:0, tier:0, label:"wrong", correct:0}]});
   });
   await p.el("start").onclick();
   const input = p.el("answer"), form = p.el("answer-form");
   input.value = "wrong";
   form.onsubmit({preventDefault() {}});
   assert.equal(p.el("back-home").disabled, true);
+  form.onsubmit({preventDefault() {}});
   pending.resolve();
   await tick();
-  assert.equal(p.body.dataset.view, "play");
-  assert.equal(p.el("back-home").disabled, false);
-  assert.equal(input.selected, true);
-  assert.equal(input.attributes.get("aria-invalid"), "true");
-  assert.match(form.children[0].textContent, /Try again/);
-  assert.deepEqual(p.metrics.at(-1), ["first_retry", "daily"]);
-  input.value = "correct";
-  input.dispatchEvent(new Event("input"));
-  assert.equal(form.children[0].textContent, "");
-  form.onsubmit({preventDefault() {}});
-  await tick();
-  assert.equal(p.metrics.filter(([name]) => name === "first_answer").length, 1);
-  assert.deepEqual(guesses.map(g => [g.round, g.allowRetry]), [[0,true],[0,true]]);
+  assert.equal(guesses.length, 1);
+  assert.equal(guesses[0].allowRetry, undefined);
   assert.equal(p.body.dataset.view, "reveal");
-  assert.deepEqual(p.metrics.at(-1), ["first_recovery", "daily"]);
+  assert.equal(p.el("reveal-points").textContent, "+0");
+  assert.match(p.el("reveal-note").textContent, /match/);
+  assert.equal(p.metrics.filter(([name]) => name === "first_answer").length, 1);
+  assert.deepEqual(p.metrics.at(-1), ["first_miss", "daily"]);
 });
 
 test("daily recovery survives interruption, explicit exit starts fresh", async () => {

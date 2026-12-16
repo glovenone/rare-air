@@ -8,6 +8,12 @@ export function relayDeck(capacity, english, random = Math.random) {
   const deck = (english ? englishQuestions : broadQuestions).filter(
     q => new Set(q.answers.map(a => a.label)).size >= min,
   );
+  // One missing-letter puzzle per flight, even in a two-seat room.
+  const letters = deck.filter(q => q.id.startsWith("studio-absent-"));
+  if (letters.length > 1) {
+    const keep = letters[Math.floor(random() * letters.length)];
+    for (const q of letters) if (q !== keep) deck.splice(deck.indexOf(q), 1);
+  }
   if (deck.length < 10) return [];
   for (let i = 0; i < 10; i++) {
     const j = i + Math.floor(random() * (deck.length - i));
@@ -98,6 +104,7 @@ function finishIfNeeded(room) {
 
 function nextStage(room, now) {
   room.stage++;
+  room.scorelessTurns = 0;
   room.used = [];
   room.current = nextPilot(room);
   if (!finishIfNeeded(room)) {
@@ -154,8 +161,7 @@ export function settleRelay(room, now, random = Math.random) {
     if (room.moveAt && room.moveAt < room.deadline && room.moveAt <= now) {
       const at = room.moveAt;
       room.moveAt = null;
-      const outcome = scoreAnswer(room, room.players[room.current], botAttempt(room, random), "en", at);
-      if (outcome.feedback) scheduleBot(room, at, random);
+      scoreAnswer(room, room.players[room.current], botAttempt(room, random), "en", at);
       continue;
     }
     if (now < room.deadline) break;
@@ -250,17 +256,25 @@ export function relayAction(room, action, token, body, language, now) {
     return {};
   if (room.players[room.current] !== pilot)
     return { error: "Wait for your turn." };
+  if (!body.answer?.trim()) return {};
   return scoreAnswer(room, pilot, body.answer, language, now);
 }
 
 function scoreAnswer(room, pilot, answer, language, now) {
   const question = room.questions[room.stage];
   const result = evaluate(question, answer, language);
-  if (!result.correct)
-    return { feedback: "Try another answer before the breeze passes." };
   // Canonical labels deduplicate spelling variants and different languages.
-  if (room.used.includes(result.label))
-    return { feedback: "That answer has already been used in this stage." };
+  room.turn++;
+  if (!result.correct || room.used.includes(result.label)) {
+    // Only the submitting player gets the reason. Never retain the guess.
+    record(room, { kind: "pass", pilot: pilot.id, points: 0 });
+    room.scorelessTurns = (room.scorelessTurns || 0) + 1;
+    // Bound the eight-second extensions even if everyone keeps passing.
+    if (room.scorelessTurns >= active(room).length) nextStage(room, now);
+    else passTurn(room, now);
+    return { feedback: result.correct ? "repeat" : "unmatched" };
+  }
+  room.scorelessTurns = 0;
   room.used.push(result.label);
   pilot.score += result.points;
   if (room.rules !== 2) pilot.charge = (pilot.charge || 0) + (result.tier >= 3 ? result.points : 0);
@@ -268,7 +282,6 @@ function scoreAnswer(room, pilot, answer, language, now) {
     pilot.charge -= 1500;
     pilot.hearts = Math.min(5, pilot.hearts + 1);
   }
-  room.turn++;
   record(room, {
     kind: "answer",
     pilot: pilot.id,
@@ -276,12 +289,14 @@ function scoreAnswer(room, pilot, answer, language, now) {
     points: result.points,
   });
   if (room.used.length === question.answers.length) nextStage(room, now);
-  else {
-    room.current = nextPilot(room);
-    room.deadline = Math.max(room.deadline, now + relayLimits.floor);
-    scheduleBot(room, now);
-  }
+  else passTurn(room, now);
   return {};
+}
+
+function passTurn(room, now) {
+  room.current = nextPilot(room);
+  room.deadline = Math.max(room.deadline, now + relayLimits.floor);
+  scheduleBot(room, now);
 }
 
 export function publicRelay(room, token, language, now) {

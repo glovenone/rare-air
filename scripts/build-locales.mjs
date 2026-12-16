@@ -2,6 +2,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { questions as legacy } from "../src/legacy-questions.js";
 import { bank } from "../src/bank.js";
+import { relayCopy } from "../public/relay-copy.js";
+import { workshop } from "../src/workshop.js";
 import { normalize } from "../src/answers.js";
 import { locales } from "../public/locales.js";
 
@@ -28,6 +30,14 @@ for (const { code } of locales.filter((locale) => locale.code !== "en")) {
     ...JSON.parse(await readFile(`content/translations/messages.${code}.json`, "utf8")),
     ...overrides.messages?.[code],
   };
+  for (const part of ["guide","timing"]) catalog[relayCopy("en")[part]] = relayCopy(code)[part];
+  const total = String(questions.length + workshop.length);
+  for (const key of Object.keys(sourceMessages)) {
+    if (key === total + " questions." || key.startsWith("The current bank contains " + total + " prompts")) {
+      const template = catalog[key.replace(total,"{count}")];
+      if (template) catalog[key] = template.replace("{count}", total);
+    }
+  }
   messages[code] = Object.fromEntries(Object.keys(sourceMessages).map((key) => [key, catalog[key]]));
   for (const key of Object.keys(sourceMessages)) {
     const value = messages[code][key];

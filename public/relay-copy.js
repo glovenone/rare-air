@@ -23,22 +23,22 @@ const nickname = {
 };
 
 const playGuide = {
-  en: ["Take turns giving new correct answers to pass the storm cloud before time runs out or lose a heart.", "Your turn", "Now answering"],
-  zh: ["轮流答题，答对且不重复就把乌云传给下一位，超时会被雷劈并失去一颗心。", "轮到你了", "正在答题"],
-  es: ["Por turnos, da una respuesta correcta sin repetir para pasar la nube antes de que se agote el tiempo o perderás un corazón.", "Tu turno", "Responde"],
-  fr: ["À tour de rôle, donnez une bonne réponse inédite pour passer le nuage avant la fin du temps imparti ou vous perdrez un cœur.", "À vous", "À son tour"],
-  pt: ["Na sua vez, acerte sem repetir para passar a nuvem antes que o tempo acabe ou você perderá um coração.", "Sua vez", "Respondendo"],
-  de: ["Gib in deinem Zug eine neue richtige Antwort, um die Gewitterwolke weiterzugeben, sonst verlierst du bei Zeitablauf ein Herz.", "Du bist dran", "Am Zug"],
-  ja: ["順番にまだ出ていない正解を答えて雷雲を次の人に渡し、時間切れになるとハートを1つ失います。", "あなたの番です", "回答中"],
-  ko: ["차례대로 새로운 정답을 말해 먹구름을 넘기세요. 시간이 다 되면 하트 하나를 잃어요.", "내 차례", "답변 중"],
-  ru: ["В свой ход дайте новый верный ответ, чтобы передать тучу, иначе по истечении времени потеряете сердце.", "Ваш ход", "Отвечает"],
-  ar: ["في دورك، أعطِ إجابة صحيحة غير مكررة لتمرير سحابة البرق قبل انتهاء الوقت وإلا خسرت قلبًا.", "دورك", "يجيب الآن"],
-  id: ["Saat giliranmu, beri jawaban benar yang belum disebut untuk mengoper awan sebelum waktu habis atau kamu kehilangan satu nyawa.", "Giliranmu", "Sedang menjawab"],
+  en: ["Every answer passes the cloud. Only new matches score. A timeout costs a heart.", "Your turn", "Now answering", "Share 30 seconds, with at least 8 seconds per pass. A timeout, all answers found or a full rotation without scoring starts the next stage.", "No match this time. Our list may be incomplete. +0 m", "Already used this stage. +0 m"],
+  zh: ["提交后传棒，答对且不重复才加分。超时扣一颗心。", "轮到你了", "正在答题", "每题共享 30 秒，交棒后至少剩 8 秒。超时、答完所有答案或连续一轮无人得分，就换下一题。", "这次没匹配上，题库可能还有遗漏。+0 米", "本题已经有人答过了。+0 米"],
+  es: ["Cada respuesta pasa la nube. Solo puntúan los aciertos nuevos. Si se acaba el tiempo, pierdes un corazón.", "Tu turno", "Responde", "Hay 30 s entre todos y al menos 8 s tras cada pase. Se cambia de ronda al agotar el tiempo, encontrar todas las respuestas o completar una vuelta sin puntos.", "No hubo coincidencia. Puede que falten respuestas en la lista. +0 m", "Ya se usó en esta ronda. +0 m"],
+  fr: ["Chaque réponse passe le nuage. Seules les bonnes réponses inédites rapportent des points. Temps écoulé, un cœur perdu.", "À vous", "À son tour", "Vous partagez 30 s, avec au moins 8 s après chaque passe. On change de manche à la fin du temps, après toutes les réponses ou après un tour de table sans point.", "Aucune correspondance. Notre liste est peut-être incomplète. +0 m", "Déjà proposé dans cette manche. +0 m"],
+  pt: ["Toda resposta passa a nuvem. Só acertos inéditos pontuam. Se o tempo acabar, você perde um coração.", "Sua vez", "Respondendo", "São 30 s para todos, com ao menos 8 s após cada passe. A etapa muda quando o tempo acaba, todas as respostas são encontradas ou todos jogam uma vez sem pontuar.", "Não encontramos essa resposta. Nossa lista pode estar incompleta. +0 m", "Resposta já usada nesta etapa. +0 m"],
+  de: ["Jede Antwort gibt die Wolke weiter. Nur neue Treffer zählen. Bei Zeitablauf verlierst du ein Herz.", "Du bist dran", "Am Zug", "Ihr teilt euch 30 s. Nach jeder Übergabe bleiben mindestens 8 s. Die nächste Runde beginnt, wenn die Zeit abläuft, alle Antworten gefunden sind oder reihum niemand punktet.", "Kein Treffer. Vielleicht fehlt die Antwort in unserer Liste. +0 m", "In dieser Runde schon genannt. +0 m"],
+  ja: ["回答すると雷雲が移ります。未使用の正解だけが得点になり、時間切れでハートを1つ失います。", "あなたの番です", "回答中", "制限時間は全員で30秒。交代後は最低8秒あります。時間切れ、全問正解、または一巡して誰も得点しなかった場合に次の問題へ進みます。", "今回は一致しませんでした。回答リストに漏れがあるかもしれません。+0 m", "この問題ですでに出た回答です。+0 m"],
+  ko: ["답하면 먹구름이 넘어가요. 새로운 정답만 점수를 얻고 시간이 다 되면 하트 하나를 잃어요.", "내 차례", "답변 중", "모두가 30초를 나눠 쓰며 차례가 바뀌면 최소 8초가 남아요. 시간이 다 되거나 정답을 모두 찾거나 한 바퀴 동안 아무도 득점하지 못하면 다음 문제로 넘어가요.", "일치하는 답이 없어요. 목록에 빠진 답이 있을 수 있어요. +0 m", "이번 문제에서 이미 나온 답이에요. +0 m"],
+  ru: ["Любой ответ передаёт тучу. Очки дают только за новые верные ответы. Если время вышло, вы теряете сердце.", "Ваш ход", "Отвечает", "На всех 30 с, после передачи остаётся не менее 8 с. Этап сменится, когда выйдет время, найдутся все ответы или целый круг пройдёт без очков.", "Совпадений нет. Возможно, наш список неполный. +0 м", "Этот ответ уже был на данном этапе. +0 м"],
+  ar: ["كل إجابة تمرّر السحابة. تحصد النقاط فقط بإجابة صحيحة جديدة. تخسر قلبًا عند نفاد الوقت.", "دورك", "يجيب الآن", "للجميع 30 ثانية، وتبقى 8 ثوانٍ على الأقل بعد كل تمريرة. تبدأ المرحلة التالية عند نفاد الوقت أو إيجاد كل الإجابات أو مرور دورة كاملة بلا نقاط.", "لم نجد تطابقًا. قد تكون قائمتنا ناقصة. ٠ متر", "استُخدمت هذه الإجابة في هذه المرحلة. ٠ متر"],
+  id: ["Setiap jawaban mengoper awan. Hanya jawaban benar yang baru mendapat poin. Waktu habis, satu hati hilang.", "Giliranmu", "Sedang menjawab", "Waktu bersama 30 detik, tersisa minimal 8 detik tiap operan. Tahap berganti saat waktu habis, semua jawaban ditemukan, atau satu putaran berlalu tanpa poin.", "Belum ada yang cocok. Daftar kami mungkin belum lengkap. +0 m", "Sudah dipakai di tahap ini. +0 m"],
 };
 
 export function relayCopy(language) {
   const [english, practice, easy, medium, hard, notice, rules, incompatible] =
     (copy[language] || copy.en).split("|");
-  const [guide, yourTurn, answering] = playGuide[language] || playGuide.en;
-  return { guide, yourTurn, answering, nickname: nickname[language] || nickname.en, players: playerCount[language] || playerCount.en, english, practice, levels: [easy, medium, hard], notice, rules, incompatible };
+  const [guide, yourTurn, answering, timing, unmatched, repeat] = playGuide[language] || playGuide.en;
+  return { timing, unmatched, repeat, guide, yourTurn, answering, nickname: nickname[language] || nickname.en, players: playerCount[language] || playerCount.en, english, practice, levels: [easy, medium, hard], notice, rules, incompatible };
 }

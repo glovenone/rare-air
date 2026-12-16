@@ -199,7 +199,7 @@ html.calmer-sky body.relay-open:has(#relay-page.ending)::after { animation: none
 [data-stage=playing] .relay-pilot { background:#ffffffa8; padding:7px 4px; border-radius:16px; border:2px solid transparent; }
 [data-stage=playing] .relay-pilot.active { background:#fff4db; border-color:#ae4017; }
 [data-stage=playing] .relay-pilot.self small { background:#184659; color:white; padding:2px 10px; border-radius:14px; font-weight:800; }
-[data-stage=playing] .relay-pilot-sky { height:52px; border:0; margin:0 0 3px; }
+[data-stage=playing] .relay-pilot-sky { height:76px; border:0; margin:0 0 3px; }
 [data-stage=playing] .relay-fleet .relay-pilot-sky > img:first-child { width:28px; height:44px; left:calc(50% - 14px); bottom:0; }
 #relay-page[data-stage=playing] .relay-buddy-image {
   width:24px !important; height:24px !important; bottom:0 !important;
@@ -207,10 +207,38 @@ html.calmer-sky body.relay-open:has(#relay-page.ending)::after { animation: none
 }
 [data-stage=playing] .relay-fleet .relay-hearts { color:#b33237; letter-spacing:1px; margin:2px 0; font-size:16px; }
 [data-stage=playing] .relay-pilot small { font-size:12px; margin:3px 0 0; }
-.relay-pilot.active .relay-pilot-sky::before {
-  content:""; position:absolute; top:5px; left:calc(50% - 31px); z-index:1;
-  width:30px; height:11px; border-radius:12px; background:#374660;
-  box-shadow:6px -7px 0 -1px #374660, 15px -2px 0 -1px #374660;
+.relay-cloud {
+  position:absolute; z-index:4; pointer-events:none; top:0; left:calc(50% - 24px);
+  width:48px; height:32px; filter:drop-shadow(0 2px 2px #243c5940);
+}
+.relay-cloud::before {
+  content:""; position:absolute; inset:0 0 9px;
+  background:linear-gradient(165deg,#a1b5ce 6%,#536888 42%,#2f3d5f 85%);
+  --puffs:
+    radial-gradient(circle at 9px 14px, black 8.5px, transparent 9px),
+    radial-gradient(circle at 38px 13px, black 9.5px, transparent 10px),
+    radial-gradient(circle at 22px 13px, black 12.5px, transparent 13px),
+    linear-gradient(black,black) center bottom / 30px 11px no-repeat;
+  -webkit-mask:var(--puffs);
+  mask:var(--puffs);
+}
+.relay-cloud::after {
+  content:""; position:absolute; left:18px; top:15px; width:13px; height:17px;
+  background:linear-gradient(#fff7a3, #ffb216);
+  clip-path:polygon(46% 0,100% 0,54% 39%,90% 39%,9% 100%,35% 56%,0 56%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.calmer-sky) .relay-cloud.flying { animation:relay-flight .56s ease-in-out; }
+  html:not(.calmer-sky) .relay-cloud::after { animation:relay-spark 2.4s ease-out infinite; }
+}
+@keyframes relay-flight {
+  from { transform:translate(var(--from-x),var(--from-y)); }
+  50% { transform:translate(calc(var(--from-x) / 2),calc(var(--from-y) / 2 - 22px)); }
+  to { transform:translate(0,0); }
+}
+@keyframes relay-spark {
+  0%, 22%, 100% { opacity:.68; transform:scale(.85); }
+  8% { opacity:1; transform:scale(1.14); }
 }
 [data-stage=finished] .relay-pilot.struck .relay-pilot-sky::after { height:70px; }
 .relay-pilot.struck { opacity:1; background:#ffe1dc; }
@@ -238,3 +266,10 @@ html.calmer-sky body.relay-open:has(#relay-page.ending)::after { animation: none
   .relay-guide { font-size:14px; margin:5px 0 10px; }
   .relay-turn { font-size:16px; }
 }
+
+/* Use the same slot for private feedback while waiting for the next turn. */
+.relay-answers:not(.mine) .relay-feedback:not(:empty) {
+  height:42px; box-sizing:border-box; margin:6px 0 0; padding:2px 8px;
+  font-size:14px; line-height:19px; overflow:auto; text-align:start;
+}
+.relay-answers:not(.mine) .relay-feedback:not(:empty) + .relay-used { display:none; }

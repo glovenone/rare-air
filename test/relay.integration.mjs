@@ -39,8 +39,10 @@ assert.equal(state.players[0].score, [0, 100, 250, 500, 1000][q.answers[0].tier]
 assert.equal(state.used.length, 1);
 assert.equal(state.turn, playing.turn + 1);
 const duplicate = await call('answer', { code, token: guest, turn: state.turn, language: 'zh', answer: q.localizations.zh.answers[0] });
-assert.equal(duplicate.data.feedback, 'That answer has already been used in this stage.');
-assert.equal(duplicate.data.turn, state.turn);
+assert.equal(duplicate.data.feedback, 'repeat');
+assert.equal(duplicate.data.turn, state.turn + 1);
+assert.equal(duplicate.data.players[1].score, 0);
+assert.equal(duplicate.data.current, state.players[0].id);
 const resumed = await call('state', { code, token: guest, language: 'ar' });
 assert.equal(resumed.data.self, state.self);
 assert.equal(resumed.data.deadline, state.deadline);
@@ -51,8 +53,8 @@ localD1(['--local', '--command',
   `UPDATE relay_rooms SET state_json=json_set(state_json,'$.deadline',${Date.now() - 1000}),revision=revision+1 WHERE code='${code}'`], { stdio: 'pipe' });
 state = (await call('state', { code, token: guest })).data;
 assert.equal(state.stage, 2);
-assert.equal(state.players[1].hearts, 2);
-assert.equal(state.current, state.players[0].id);
+assert.equal(state.players[0].hearts, 2);
+assert.equal(state.current, state.players[1].id);
 assert.equal(state.used.length, 0);
 localD1(['--local', '--command',
   `UPDATE relay_rooms SET state_json=json_set(state_json,'$.deadline',${Date.now() - 200000}),revision=revision+1 WHERE code='${code}'`], { stdio: 'pipe' });

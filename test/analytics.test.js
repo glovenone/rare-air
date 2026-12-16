@@ -140,15 +140,15 @@ test("guide links and early friction use only fixed fields under consent", () =>
   click("/zh/?private#english");
   click("https://example.com/");
   click("/zh/#private");
-  for (const event of ["first_retry","first_recovery","first_skip","start_error","match_error","ai_auto","ai_chosen"])
+  for (const event of ["first_miss","first_skip","start_error","match_error","ai_auto","ai_chosen"])
     p.window.rareMetric(event,"practice","private");
   const events = p.events().filter(([kind])=>kind === "event");
-  assert.equal(events.length,9);
+  assert.equal(events.length,8);
   assert.ok(events.every(([, , fields])=>fields.ui_language === "zh"));
   assert.equal(events[1][1],"guide_play_click");
   assert.equal(events[1][2].entry,"english");
   assert.ok(!JSON.stringify(events).includes("private"));
   p.choose("denied");
   click("/");
-  assert.equal(p.events().filter(([kind])=>kind === "event").length,9);
+  assert.equal(p.events().filter(([kind])=>kind === "event").length,8);
 });
