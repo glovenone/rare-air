@@ -350,3 +350,7 @@ Validated 108 tests, nine local D1/DO suites, TypeScript, site build across 11 l
 - Added 2,646 rule-generated questions to 685 existing prompts, totaling 3,331 across 11 languages. Added a [review index](content/pool-index.md), exclusions, multilingual alias checks and mixed practice selection. Ordinary relay gained 350 candidates. Daily scheduling, stored sessions, chapters and the 40-question English deck remain unchanged.
 - Replaced dictionary-style miss copy with balloon and cloud jokes. The one-shot zero-point result remains authoritative.
 - Verified bank and site builds, type checking, 123 tests, nine local D1/DO suites and mobile asset build. Verified local puzzle metadata and 11 homepage counts, download entries and analytics loader. No new paid service. No push, tag, deployment or store action. Android and iOS release versions unchanged, shared 11-language assets built locally only. WeChat unchanged. See [acceptance](docs/plans/2026-12-16-web-acceptance.md).
+
+## 2026-12-16 · Website 1.2.0 Git delivery
+
+The owner accepted RC6 and requested Git-only delivery, pausing production. [Release and rollback notes](release/web-v1.2.0.md) cover web-v1.1.0 at 9581b67 and web-v1.2.0 on web/v1.2.0. All 11 homepage builds now identify 1.2.0. Rebuilt 121 pages, passed type checking, 123 tests, nine local D1/DO suites, packaged mobile assets, Worker dry run and SQLite legacy read/write checks across 0007. Production access unverified, no remote migration or site deployment. Native releases unchanged.

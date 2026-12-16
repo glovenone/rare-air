@@ -1,6 +1,6 @@
 # RARE Air 首页选择与版本记录
 
-2026-12-15 · 仅本地记录，未发布
+2026-12-15 · [网站版本归档与回退](../../release/web-v1.2.0.md) · [水彩备选概念图](../images/rare-air-watercolor-concept.png)
 
 ## 已确定的方向
 
@@ -66,8 +66,8 @@
 | --- | --- | --- |
 | web-v1.0.0 | 7790e5f7654f8230aaa74a60e6b96391b4e5a7f0 | 已有历史标签，保留不动 |
 | 交接记录中最近一次网站部署 | 8927f3cf5ee890e01511716f31041e73c47f7fec | 2026-12-09，Cloudflare 5672af4a-369a-459e-b352-6e0141bc863a，未重新核实线上 |
-| web-v1.1.0 | 9581b6728bf9b147c224ea48274af6db6bb216d6 | 优化前本地源码基线，未打标签 |
-| web-v1.2.0 | web/v1.2.0 | [本地统一验收](2026-12-15-web-acceptance.md)，未打标签或发布 |
+| web-v1.1.0 | 9581b6728bf9b147c224ea48274af6db6bb216d6 | 优化前源码回退标签 |
+| web-v1.2.0 | web/v1.2.0 | [正式版源码归档](../../release/web-v1.2.0.md)，暂缓上线 |
 
 网站编号与 Android 1.0.13（构建 16）分开维护。基线与交接记录的部署提交在 public、src、scripts、migrations、wrangler.jsonc、package.json 上无差异。
 
