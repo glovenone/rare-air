@@ -358,3 +358,7 @@ The owner accepted RC6 and requested Git-only delivery, pausing production. [Rel
 ## 2026-12-16 · Web 1.2.0 repository overview
 
 Updated the English project overview with four gameplay screenshots from the local 1.2.0 build. Developer notes are in docs/running-rare-air.md. The web release tag stays on d9716ec. No application, native package or production changes.
+
+## 2026-12-17 · Website 1.2.0 in production
+
+Fast-forwarded main to c51c0a6. Recorded the previous Worker and private D1 bookmark, applied 0007_challenges.sql and deployed 73c10d41-da63-4f31-8ac8-a1bee3c24b93 at 100%. The build, type check, 123 tests and nine local integration suites passed. Verified 121 public pages, 22 sets of download links, gameplay, private relay, challenge revocation, analytics consent and disabled ad delivery. [Release evidence and rollback](release/web-v1.2.0.md). Website only, 11 languages. Android, iOS and WeChat were not released or changed by this deployment.

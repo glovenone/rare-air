@@ -2,9 +2,9 @@
 
 RARE Air is a free daily trivia game at https://krillionunlimited.top/. Source: [glovenone/rare-air](https://github.com/glovenone/rare-air). Read [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md) and [mobile release state](release/mobile-daily.md). The backend remains Cloudflare Workers, D1 and SQLite Durable Objects.
 
-## December 16, 2026 · Git delivery only
+## December 17, 2026 · Website 1.2.0 live
 
-[Website 1.2.0 and rollback guide](release/web-v1.2.0.md) covers the 11-language build, validation, two tags and pending production checks. The owner paused deployment. The table below is historical.
+[Release and rollback guide](release/web-v1.2.0.md) covers production source c51c0a6, D1 migration 0007 and the verified Cloudflare deployment. The web game supports 11 languages, 3,331 general questions and 40 English vocabulary prompts. No mobile release was made. The table below is historical.
 
 ## Verified December 9, 2026
 
