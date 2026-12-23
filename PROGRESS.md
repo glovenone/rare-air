@@ -380,3 +380,9 @@ Fast-forwarded main to c51c0a6. Recorded the previous Worker and private D1 book
 ## 2026-12-23 | Web 1.2.1 release approval
 
 Owner approved the release and annotated tag web-v1.2.1. Code a5c9132, release branch web/v1.2.1. Regenerated the bank and 121 pages with no tracked changes. Type check, 131 tests and Worker dry run passed. Verified the existing production version and saved the D1 bookmark privately. See [release notes](release/web-v1.2.1.md).
+
+## 2026-12-23 | Web 1.2.1 live
+
+- Deployed 89eb547 (annotated tag web-v1.2.1) at 03:24:55 UTC. Cloudflare reports 100% on rare-daily version 8eff57d0-03f3-4afa-a108-a1cd43e894c1. Previous production version 73c10d41-da63-4f31-8ac8-a1bee3c24b93. D1 migration 0008 applied. Verified relay_experience and relay_completion and no pending migrations.
+- All 121 sitemap URLs passed HTTP, canonical URL, analytics tag and ad-delivery markup checks. Confirmed 11 versioned homepages, both downloads on 22 home and guide pages, and HTTP 200 from both destinations. Public application, analytics and translation assets matched the build. No live GA4 event receipt claimed.
+- Verified the daily opening prompt and categories against the December 23 schedule and easy openings in practice and vocabulary. Opened and left both private AI variants. No daily score submitted. The shared beginner rotation begins December 24 at 00:00 UTC. No mobile or WeChat publication.
