@@ -376,3 +376,7 @@ Fast-forwarded main to c51c0a6. Recorded the previous Worker and private D1 book
 - Rules 2 relays use the least experienced human at launch. Migration 0008 adds capped completion counters and a trigger on the winning room transition. No change to scores, AI skill, timers, published native builds or ad settings.
 - Validation included 131 passing tests, bank/site builds, type check, ten local integration suites (including 21 consecutive practice games, guest/passport history, social, relay, rewards and retry), and matching question IDs across eleven preview locales. Simulated low AI still scores strongly against the existing synthetic first-answer strategy. Real player balance remains unverified.
 - Local only. Apply 0008 before a future release and verify the UTC cutover is still in the future. Rollback to the prior Worker can leave this additive table in place. No production writes, tag or push.
+
+## 2026-12-23 | Web 1.2.1 release approval
+
+Owner approved the release and annotated tag web-v1.2.1. Code a5c9132, release branch web/v1.2.1. Regenerated the bank and 121 pages with no tracked changes. Type check, 131 tests and Worker dry run passed. Verified the existing production version and saved the D1 bookmark privately. See [release notes](release/web-v1.2.1.md).

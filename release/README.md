@@ -1,5 +1,7 @@
 # Mobile release preparation
 
+Current web release · [Web 1.2.1](web-v1.2.1.md) · [Deployment log](../PROGRESS.md). Earlier web references below are historical.
+
 Current direct Android release is **1.0.13 (16)**, with607 offline prompts in eleven languages and controls that fit narrow flight/report headers. Eight Android16/API36 cases, five iPhoneSE cases and one Korean iPad case pass; a separate17Pro material case also passes. Native source: `8810d01`. APK SHA-256: `b8e64e6af205e10690abf0f5809e4ff8af0fb3e1733ba47630b3b8568db93325`. Actual packages and anonymous download verify. Website `8927f3c`, Cloudflare `5672af4a-369a-459e-b352-6e0141bc863a`, serves the607 bank and APK16 link. [Handoff](../COLLABORATION.md) · [Daily evidence](mobile-daily.md).
 
 iOS16 simulator and development archive now succeed after the earlier manifest-launch stall recovered. Strict development signing verifies; Organizer16 is prepared. CLI distribution export failed with No Accounts/missing Distribution key, which does not establish GUI account absence. No16 export/upload. Browser takeover remains pending, so last actual Google states remain December7:13 published closed Alpha,14 prechecks;15/16 unuploaded. Apple public remains1.0.1, uploaded14 association/review unverified. Preserve14 text separately from next16 notes, retain automatic Apple release and Google managed publishing off. New actual phone captures are prepared, not uploaded; raw iPad orientation still needs normalization.
