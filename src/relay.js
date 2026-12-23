@@ -1,26 +1,29 @@
-import { questionFamily } from "./expanded.js";
+import {difficulty,pattern} from "./difficulty.js";
 import { schedule, evaluate, publicQuestion } from "./questions.js";
 import { answerLabel } from "./localization.js";
 
 import { englishQuestions, broadQuestions, wordMeaning } from "./flight-bank.js";
 
-export function relayDeck(capacity, english, random = Math.random) {
-  const min = capacity <= 2 ? 15 : capacity <= 4 ? 25 : capacity <= 6 ? 35 : 50;
-  const groups = new Map();
-  for (const q of english ? englishQuestions : broadQuestions) {
-    if ((q.answerCount ?? new Set(q.answers.map(a => a.label)).size) < min) continue;
-    const key = questionFamily(q);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(q);
+export function relayDeck(capacity, english, random = Math.random, completed = 0) {
+  const min = capacity <= 4 ? 30 : capacity <= 6 ? 35 : 50;
+  const eligible = (english ? englishQuestions : broadQuestions).filter(q =>
+    difficulty(q)!=="X" && (q.answerCount ?? q.answers.length)>=min);
+  const deck=[];
+  // Two five-stage blocks. Prefer a simpler set over a short answer list.
+  for(const level of [...pattern(completed,random),...pattern(completed,random)]){
+    let group=eligible.filter(q=>difficulty(q)===level);
+    if(!group.length)group=eligible.filter(q=>difficulty(q)==="E");
+    if(!group.length)return [];
+    // Use plain single-category prompts before mixed sets.
+    if(level==="E"){
+      const simple=group.filter(q=>!/-v1-\d{2,}-/.test(q.id));
+      if(simple.length)group=simple;
+    }
+    const q=group[Math.floor(random()*group.length)];
+    eligible.splice(eligible.indexOf(q),1);
+    deck.push(q);
   }
-  const deck = Array.from(groups.values(), group =>
-    group.length === 1 ? group[0] : group[Math.floor(random() * group.length)]);
-  if (deck.length < 10) return [];
-  for (let i = 0; i < 10; i++) {
-    const j = i + Math.floor(random() * (deck.length - i));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  return deck.slice(0, 10);
+  return deck;
 }
 
 export const relayLimits = {
@@ -53,6 +56,7 @@ export function createRelay(code, name, token, now, options = {}) {
         hearts: relayLimits.hearts,
         score: 0,
         charge: 0,
+        experience: options.experience || 0,
         account: options.account || null,
         rating: options.rating || 1000,
         buddy: options.buddy || "swallow",
@@ -62,7 +66,7 @@ export function createRelay(code, name, token, now, options = {}) {
     rules: options.rules === 2 && !options.rated ? 2 : 1,
     english: options.rules === 2 && !options.rated && options.english === true,
     questions: options.rules === 2 && !options.rated
-      ? relayDeck(options.capacity || 6, options.english)
+      ? relayDeck(options.capacity || 6, options.english, Math.random, options.experience)
       : Array.from(
       { length: options.automatic || options.capacity === 10 ? 6 : 1 },
       () => schedule("relay:" + crypto.randomUUID()),
@@ -201,6 +205,7 @@ export function relayAction(room, action, token, body, language, now) {
       hearts: relayLimits.hearts,
       score: 0,
       charge: 0,
+      experience: body.experience || 0,
       account: body.account || null,
       rating: body.rating || 1000,
       buddy: body.buddy || "swallow",
@@ -239,6 +244,10 @@ export function relayAction(room, action, token, body, language, now) {
       return { error: "Only the host can start this flight." };
     if (active(room).length < 2)
       return { error: "Invite at least one other pilot." };
+    if(room.rules===2 && !room.rated){
+      const least=Math.min(...active(room).filter(p=>!p.bot).map(p=>p.experience || 0));
+      room.questions=relayDeck(room.capacity,room.english,Math.random,least);
+    }
     room.status = "playing";
     room.startedAt = now;
     room.current = room.players.findIndex(
@@ -263,6 +272,7 @@ export function relayAction(room, action, token, body, language, now) {
 
 function scoreAnswer(room, pilot, answer, language, now) {
   const question = room.questions[room.stage];
+  pilot.attempted = true;
   const result = evaluate(question, answer, language);
   // Canonical labels deduplicate spelling variants and different languages.
   room.turn++;

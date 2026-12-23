@@ -1,3 +1,4 @@
+import {practiceFlight} from "../src/guided.js";
 import assert from 'node:assert/strict';
 import { localD1 } from "./local-d1.mjs";
 import { chapterQuestions } from '../src/chapters.js';
@@ -23,7 +24,7 @@ let game = (await request('start', { mode: 'practice', chapter: 'world-01' })).d
 assert.equal(game.chapter.id, 'world-01');
 assert.equal(game.completedAt, null);
 assert.equal(game.question, null);
-const chapter = chapterQuestions('world-01');
+const chapter = practiceFlight('chapter:world-01',{topic:'world',preferred:chapterQuestions('world-01').map(q=>q.id)});
 let total = 0;
 for (let round = 0; round < 5; round++) {
   game = (await request('next', { id: game.id, round, language: 'zh' })).data;

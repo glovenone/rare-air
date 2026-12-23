@@ -8,3 +8,5 @@ export const questions:Question[];
 
 export const bankInfo:{bankSize:number;latestBatch:string};
 export const legacyQuestions:Question[];
+
+export const topicGroups:{id:string;categories:string[]}[];

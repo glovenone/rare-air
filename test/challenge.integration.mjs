@@ -1,3 +1,4 @@
+import {practiceFlight} from "../src/guided.js";
 import assert from "node:assert/strict";
 import { broadQuestions } from "../src/flight-bank.js";
 import { schedule } from "../src/questions.js";
@@ -35,7 +36,7 @@ for (const mode of ["practice", "daily"]) {
   const day = "2026-11-15";
   const { id } = await post(owner, "start", { mode, day, broad: mode === "practice" });
   await post(owner, "challenge/create", { id }, 404);
-  const questions = schedule(mode === "daily" ? day : id);
+  const questions = mode === "daily" ? schedule(day) : practiceFlight(id);
   if (mode === "practice") {
     const active = await post(owner, "next", { id, round: 0 });
     questions[0] = broadQuestions.find(q => q.id === active.question.id);

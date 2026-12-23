@@ -1,3 +1,4 @@
+import {dailyFlight,lookupQuestion} from "../src/guided.js";
 import assert from 'node:assert/strict';
 import { localD1 } from "./local-d1.mjs";
 import {schedule, questions} from '../src/questions.js';
@@ -14,9 +15,9 @@ assert.equal(retry.deadline,firstDeadline,'next must not reset a running clock')
 assert.equal(retry.applied,false);
 const resume=await request('start',{mode:'daily',language:'fr'});assert.equal(resume.data.id,g.id);
 assert.equal(resume.data.deadline,firstDeadline,'daily language changes must keep the same attempt and deadline');
-assert.equal(resume.data.question.prompt,schedule(g.day)[0].localizations.fr.prompt);
+assert.equal(resume.data.question.prompt,dailyFlight(g.day)[0].localizations.fr.prompt);
 const badOrigin=await request('answer',{id:g.id,round:0,answer:'Earth'},{Origin:'https://evil.example'});assert.equal(badOrigin.status,403);
-const q=schedule(g.day)[0],a=q.answers.at(-1);const payload={id:g.id,round:0,answer:a.label};const submissions = await Promise.all([request('answer',payload),request('answer',payload)]);
+const q=dailyFlight(g.day)[0],a=q.answers.at(-1);const payload={id:g.id,round:0,answer:a.label};const submissions = await Promise.all([request('answer',payload),request('answer',payload)]);
 assert.equal(submissions.filter(r => r.data.applied).length, 1);
 g=(await request('resume',{id:g.id})).data;assert.equal(g.round,1);assert.equal(g.answers.length,1);assert.equal(g.answers[0].tier,a.tier);
 const stale=await request('answer',payload);assert.equal(stale.data.round,1);
@@ -24,7 +25,7 @@ assert.equal(g.awaitingStart,true);assert.equal(g.question,null,'next prompt mus
 g=(await request('next',{id:g.id,round:g.round})).data;
 const invalid=await request('answer',{id:g.id,round:1,answer:'x'.repeat(101)});assert.equal(invalid.status,400);
 const ownerCookie=cookie;cookie='rare_player=00000000-0000-0000-0000-000000000001';assert.equal((await request('resume',{id:g.id})).status,404);cookie=ownerCookie;
-while(!g.done){if(g.awaitingStart)g=(await request('next',{id:g.id,round:g.round})).data;g=(await request('answer',{id:g.id,round:g.round,answer:schedule(g.day)[g.round].answers[0].label})).data}
+while(!g.done){if(g.awaitingStart)g=(await request('next',{id:g.id,round:g.round})).data;g=(await request('answer',{id:g.id,round:g.round,answer:dailyFlight(g.day)[g.round].answers[0].label})).data}
 assert.equal(g.answers.length,5);assert.equal(g.review.length,5);assert.equal((await request('leaderboard')).data.entries.length>0,true);
 const final=await request('start',{mode:'daily'});assert.equal(final.data.done,true);assert.equal(final.data.id,g.id);
 const practice=await request('start',{mode:'practice'});assert.notEqual(practice.data.id,g.id);assert.equal(practice.data.round,0);
@@ -67,7 +68,7 @@ assert.equal(topicGame.review.length,5);
 assert.equal((await request('resume',{id:topicId})).data.topic,'science');
 let localized=(await request('start',{mode:'practice',language:'zh'})).data;
 localized=(await request('next',{id:localized.id,round:0,language:'zh'})).data;
-const localizedSource=schedule(localized.id)[0];
+const localizedSource=lookupQuestion(localized.question.id);
 assert.equal(localized.question.prompt,localizedSource.localizations.zh.prompt);
 assert.equal(localized.question.answers,undefined);
 assert.equal(localized.review,null);

@@ -369,3 +369,10 @@ Fast-forwarded main to c51c0a6. Recorded the previous Worker and private D1 book
 - A successful first-round write in single-player now emits one consent-gated outcome (first_correct, first_miss, first_skip or first_timeout). first_answer still means first nonempty response, possibly later. Relay is separate. No answer text, IDs or query strings added. Updated localized privacy copy.
 - Rebuilt bank and 121 pages. Type check and 124 tests passed. Checked 11 homepage titles, direction, version and absence of ad delivery. Browser layout and production analytics still pending.
 - No changes to scoring, matching, session timing, database or native releases. Production stays at web 1.2.0. No push, tag or deployment. Compare consenting new players by referral, mode and first response after release.
+
+## 2026-12-23 | Web 1.2.1 local difficulty revision
+
+- Added server-side E/M/H review, a reserve for specialist and unchecked cards, an immutable daily rotation with four easy prompts, and separate practice and vocabulary stages. Added localized vehicles, UN member countries and English spelling sets. The original bank is retained.
+- Rules 2 relays use the least experienced human at launch. Migration 0008 adds capped completion counters and a trigger on the winning room transition. No change to scores, AI skill, timers, published native builds or ad settings.
+- Validation included 131 passing tests, bank/site builds, type check, ten local integration suites (including 21 consecutive practice games, guest/passport history, social, relay, rewards and retry), and matching question IDs across eleven preview locales. Simulated low AI still scores strongly against the existing synthetic first-answer strategy. Real player balance remains unverified.
+- Local only. Apply 0008 before a future release and verify the UTC cutover is still in the future. Rollback to the prior Worker can leave this additive table in place. No production writes, tag or push.

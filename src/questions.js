@@ -7,7 +7,7 @@ export {legacyQuestions};
 export const questions = [...legacyQuestions, ...bank, ...workshop].map(withTranslations).concat(additions);
 export const bankInfo = {bankSize:questions.length, latestBatch:batches[batches.length-1]?.batch || 'legacy'};
 export { normalize, evaluate, publicQuestion } from './answers.js';
-const topicGroups = [
+export const topicGroups = [
   {
     id: 'world', label: 'Around the world', description: 'Geography and history',
     categories: ['GEOGRAPHY', 'HISTORY'],

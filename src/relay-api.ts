@@ -1,3 +1,4 @@
+import {relayExperience} from "./experience.js";
 import { createRelay, relayAction, publicRelay, startBot } from "./relay.js";
 import { companions } from "../public/companions.js";
 import { playerProgress } from "./progression.js";
@@ -229,13 +230,14 @@ export async function relayApi(
     const capacity = practice ? 2 : [2, 3, 6, 10].includes(Number(body.capacity))
       ? Number(body.capacity)
       : 6;
+    const experience=rules===2 ? await relayExperience(db,creator,account?.id ?? null,body.english===true) : 0;
     for (let attempt = 0; attempt < 5; attempt++) {
       const code = Array.from(
         crypto.getRandomValues(new Uint8Array(6)),
         (v) => alphabet[v % alphabet.length],
       ).join("");
       const room = createRelay(code, name, token, now, {
-        capacity, rules,
+        capacity, rules, experience,
         english: body.english === true,
         visibility: body.visibility === "public" ? "public" : "private",
         rated,
@@ -342,6 +344,7 @@ export async function relayApi(
       token,
       {
         ...body,
+        experience:action==="join" && room.rules===2 ? await relayExperience(db,creator,account?.id ?? null,!!room.english) : 0,
         name,
         account: account?.id || null,
         rating: account?.rating || 1000,

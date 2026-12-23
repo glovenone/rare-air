@@ -1,6 +1,6 @@
 import { questions } from "./questions.js";
 
-// Practice-only collections. Reuse fixed editorial IDs, never the daily schedule.
+// Shared everyday collections. Reuse fixed editorial IDs, never the daily schedule.
 const languages = ["en","zh","es","fr","pt","de","ja","ko","ru","ar","id"];
 const source = new Map(questions.map(q => [q.id, q]));
 function collect(...ids) {
@@ -144,7 +144,26 @@ greek[15].ru = ["Пи"];
 greek[17].en.push("ς");
 
 
+// Rows are stable canonical answers, slash-separated spellings share one score.
+const transport=table(`
+car/automobile/auto|bus|train|bicycle/bike|airplane/aeroplane/plane|boat|ship|taxi/cab|truck/lorry|motorcycle/motorbike|subway/metro/underground|tram/streetcar|van|helicopter|ferry|scooter|sailboat|yacht|canoe|kayak|ambulance|tractor|submarine|hot air balloon/balloon|skateboard|rickshaw|sled/sledge|carriage|tricycle|glider|hovercraft|gondola|raft|monorail|snowmobile|minibus
+汽车/小汽车/轿车/车|公交车/公共汽车/巴士/公交/大巴|火车/列车|自行车/单车/脚踏车|飞机/客机|船/小船|轮船/海船|出租车/的士|卡车/货车|摩托车/摩托|地铁|有轨电车|面包车|直升机/直升飞机|渡轮/渡船|滑板车|帆船|游艇|独木舟|皮划艇|救护车|拖拉机|潜艇/潜水艇|热气球/气球|滑板|人力车/黄包车|雪橇|马车|三轮车|滑翔机|气垫船|贡多拉|木筏/筏子|单轨列车|雪地摩托|小巴
+coche/auto/carro|autobús/bus|tren|bicicleta/bici|avión|bote|barco|taxi|camión|motocicleta/moto|metro|tranvía|furgoneta|helicóptero|ferri/ferry|patinete|velero|yate|canoa|kayak|ambulancia|tractor|submarino|globo aerostático|monopatín|rickshaw|trineo|carruaje|triciclo|planeador|aerodeslizador|góndola|balsa|monorraíl|motonieve|minibús
+voiture/auto|bus/autobus|train|vélo/bicyclette|avion|barque|bateau/navire|taxi|camion|moto|métro|tramway/tram|camionnette|hélicoptère|ferry|trottinette|voilier|yacht|canoë|kayak|ambulance|tracteur|sous-marin|montgolfière|skateboard|pousse-pousse|luge|calèche|tricycle|planeur|aéroglisseur|gondole|radeau|monorail|motoneige|minibus
+carro/automóvel|ônibus/autocarro|trem/comboio|bicicleta|avião|barco|navio|táxi|caminhão/camião|moto/motocicleta|metrô|bonde/elétrico|carrinha|helicóptero|balsa|patinete|veleiro|iate|canoa|caiaque|ambulância|trator|submarino|balão de ar quente|skate|riquixá|trenó|carruagem|triciclo|planador|aerobarco|gôndola|jangada|monotrilho|moto de neve|micro-ônibus
+Auto/Wagen|Bus|Zug/Bahn|Fahrrad/Rad|Flugzeug|Boot|Schiff|Taxi|Lkw/Lastwagen|Motorrad|U-Bahn|Straßenbahn|Lieferwagen|Hubschrauber|Fähre|Roller|Segelboot|Jacht|Kanu|Kajak|Krankenwagen|Traktor|U-Boot|Heißluftballon|Skateboard|Rikscha|Schlitten|Kutsche|Dreirad|Segelflugzeug|Luftkissenboot|Gondel|Floß|Einschienenbahn|Schneemobil|Kleinbus
+車/自動車|バス|電車/列車|自転車|飛行機|ボート|船|タクシー|トラック|オートバイ/バイク|地下鉄|路面電車|バン|ヘリコプター|フェリー|スクーター|帆船|ヨット|カヌー|カヤック|救急車|トラクター|潜水艦|熱気球/気球|スケートボード|人力車|そり|馬車|三輪車|グライダー|ホバークラフト|ゴンドラ|いかだ|モノレール|スノーモービル|マイクロバス
+자동차/차|버스|기차|자전거|비행기|보트|배|택시|트럭|오토바이|지하철|노면전차|승합차|헬리콥터|페리|스쿠터|범선|요트|카누|카약|구급차|트랙터|잠수함|열기구|스케이트보드|인력거|썰매|마차|세발자전거|글라이더|호버크래프트|곤돌라|뗏목|모노레일|스노모빌|미니버스
+машина/автомобиль|автобус|поезд|велосипед|самолёт|лодка|корабль|такси|грузовик|мотоцикл|метро|трамвай|фургон|вертолёт|паром|самокат|парусник|яхта|каноэ|каяк|скорая помощь|трактор|подводная лодка|воздушный шар|скейтборд|рикша|сани|карета|трёхколёсный велосипед|планер|судно на воздушной подушке|гондола|плот|монорельс|снегоход|микроавтобус
+سيارة|حافلة|قطار|دراجة هوائية/دراجة|طائرة|قارب|سفينة|سيارة أجرة|شاحنة|دراجة نارية|مترو|ترام|شاحنة صغيرة|مروحية|عبّارة|سكوتر|قارب شراعي|يخت|زورق كانو|كاياك|سيارة إسعاف|جرار|غواصة|منطاد|لوح تزلج|عربة ريكشا|مزلجة|عربة خيل|دراجة ثلاثية|طائرة شراعية|حوامة|جندول|طوف|قطار أحادي السكة|دراجة ثلجية|حافلة صغيرة
+mobil|bus|kereta api/kereta|sepeda|pesawat|perahu|kapal|taksi|truk|sepeda motor/motor|kereta bawah tanah|trem|mobil van|helikopter|kapal feri|skuter|kapal layar|kapal pesiar|kano|kayak|ambulans|traktor|kapal selam|balon udara|papan luncur|becak|kereta luncur|kereta kuda|sepeda roda tiga|pesawat layang|kapal bantalan udara|gondola|rakit|monorel|mobil salju|minibus
+`);
 const prompts = {
+  transport:"a type of vehicle|交通工具|un tipo de vehículo|un véhicule|um tipo de veículo|ein Verkehrsmittel|乗り物|교통수단|вид транспорта|وسيلة نقل|alat transportasi",
+  countries:"a country that belongs to the United Nations|联合国会员国|un país miembro de la ONU|un pays membre de l’ONU|um país membro da ONU|einen Mitgliedstaat der Vereinten Nationen|国連加盟国|유엔 회원국|страну — член ООН|دولة عضوًا في الأمم المتحدة|negara anggota PBB",
+  instruments:"a string, woodwind or brass instrument from a classical orchestra|常见交响乐团弦乐、木管或铜管乐器|un instrumento de cuerda, viento madera o metal de orquesta|un instrument à cordes, un bois ou un cuivre d’orchestre|um instrumento de cordas, madeira ou metal da orquestra|ein Streich-, Holzblas- oder Blechblasinstrument im Orchester|管弦楽の弦楽器・木管楽器・金管楽器|관현악단의 현악기, 목관악기 또는 금관악기|струнный, деревянный или медный духовой инструмент оркестра|آلة وترية أو نفخ خشبية أو نحاسية في الأوركسترا|alat musik gesek, tiup kayu atau tiup logam dalam orkestra",
+  seasons:"a month or one of the four seasons|月份或季节|un mes o una estación del año|un mois ou une saison|um mês ou uma estação do ano|einen Monat oder eine Jahreszeit|月または四季の名前|월 또는 계절|месяц или время года|شهرًا أو فصلًا من فصول السنة|bulan atau musim",
+  week:"a day of the week or one of the four seasons|星期几或季节|un día de la semana o una estación|un jour de la semaine ou une saison|um dia da semana ou uma estação|einen Wochentag oder eine Jahreszeit|曜日または四季の名前|요일 또는 계절|день недели или время года|يومًا من الأسبوع أو فصلًا من فصول السنة|hari dalam seminggu atau musim",
   months: "a month of the year|公历月份|un mes del año|un mois de l’année|um mês do ano|einen Monat|月の名前（1月〜12月）|달 이름(1~12월)|месяц года|شهرًا ميلاديًا|nama bulan Masehi",
   calendar: "a month or a day of the week|公历月份或一周中的某一天|un mes o un día de la semana|un mois ou un jour de la semaine|um mês ou um dia da semana|einen Monat oder Wochentag|月の名前または曜日|달 이름 또는 요일|месяц или день недели|شهرًا ميلاديًا أو يومًا من الأسبوع|nama bulan atau hari",
   states: "a US state|美国州名|un estado de EE. UU.|un État des États-Unis|um estado dos EUA|einen US-Bundesstaat|アメリカの州名|미국의 주 이름|штат США|ولاية أمريكية|satu negara bagian AS",
@@ -171,7 +190,17 @@ const rules = {
   short: ["Up to 5 letters|最多 5 个字母|Máximo 5 letras|5 lettres maximum|Até 5 letras|Höchstens 5 Buchstaben|5文字以内|5글자 이하|До 5 букв|خمسة أحرف كحد أقصى|Maksimal 5 huruf", /^[a-z]{1,5}$/],
 };
 
+const countries=collect(...["142","150","002","019","009"].map(region=>"atlas-region-"+region));
+// Region datasets are alphabetized. Do not inherit their alphabetical scores.
+const common=new Set(["United States","China","United Kingdom","Canada","France","Germany","Japan","Australia","India","Brazil","Italy","Spain","Mexico","Russia"]);
+const familiar=new Set(["Egypt","Greece","South Korea","Portugal","Ireland","South Africa","Argentina","Netherlands","Sweden","Thailand","New Zealand","Pakistan","Indonesia","Turkey","Türkiye","Poland","Norway","Switzerland","Singapore","Ukraine","Vietnam"]);
+const uncommon=new Set(["Andorra","San Marino","Nauru","Tuvalu","Kiribati","Palau","Eswatini","Comoros","Vanuatu","Dominica","Lesotho","Suriname","Belize","Bhutan","Liechtenstein","Djibouti","Tonga"]);
+for(const row of countries)row.tier=common.has(row.en[0])?1:familiar.has(row.en[0])?2:uncommon.has(row.en[0])?4:3;
 const sets = {
+  countries, transport,
+  instruments:collect("strings","exp-1806da5f1883f7","exp-5bdcef26fda16d"),
+  week:[...days,...collect("exp-5714df3d21662e")],
+  seasons:[...months,...collect("exp-5714df3d21662e")],
   months, calendar: [...months, ...days], states, canada, north: [...states, ...canada],
   world, solar, signs, animals, zodiac: [...combinedSigns, ...animals], greek,
 };
@@ -179,12 +208,13 @@ function make(key, english, rule) {
   const words = sets[key].flatMap(row => {
     if (!english) return [row];
     // Use full names in English spelling rounds, not postal codes, glyphs or abbreviations.
-    const names = ["animals","signs","zodiac","world"].includes(key) ? row.en : row.en.slice(0,1);
+    const names = key==="countries" ? row.en.map(name=>name.normalize("NFD").replace(/[\u0300-\u036f]/g,"")).filter(name=>/^[a-z]+(?:[ -][a-z]+)*$/i.test(name)) :
+      ["animals","signs","zodiac","world","transport"].includes(key) ? row.en : row.en.slice(0,1);
     const en = names.map(s => s.toLowerCase()).filter(s => !rule || rules[rule][1].test(s));
     return en.length ? [{ ...row, en }] : [];
   });
   const localizations = Object.fromEntries(languages.map((lang,i) => {
-    const sentence = request[Number(english)].split("|")[i].replace("#", prompts[key].split("|")[i]);
+    const sentence = lang==="zh" && key==="transport" ? (english?"用英语":"")+"写出一种交通工具。" : request[Number(english)].split("|")[i].replace("#", prompts[key].split("|")[i]);
     return [lang, {
       prompt: sentence + (rule ? " " + rules[rule][0].split("|")[i] : ""),
       answers: english || !i ? [] : words.map(row => row[lang][0]),
@@ -194,7 +224,7 @@ function make(key, english, rule) {
   return {
     id: [english ? "english" : "broad", "v2", key, rule].filter(Boolean).join("-"),
     english, localizations, prompt: localizations.en.prompt,
-    category: ["states","north","canada","world"].includes(key) ? "GEOGRAPHY" :
+    category: key === "instruments" ? "MUSIC" : ["countries","states","north","canada","world"].includes(key) ? "GEOGRAPHY" :
       key === "solar" ? "SPACE" : key === "greek" ? "LANGUAGE" : "EVERYDAY",
     answers: words.map(row => ({
       label: row.en[0], aliases: row.en.slice(1), tier: row.tier,

@@ -56,7 +56,10 @@ function make(indices, english, initial = "", length = 0) {
   }));
   const localizations = Object.fromEntries(languages.map((lang, i) => {
     const strings = copy[lang].split("|");
-    const prompt = lang === "zh" ? (english ? "用英语" : "") + "写出一种" + (initial ? "以字母 " + initial.toUpperCase() + " 开头的" : length ? "英文名恰好有 " + length + " 个字母的" : "") + indices.map(n => strings[n + 2]).join("、").replace(/、([^、]+)$/, "或$1") + "。" : [strings[Number(english)], indices.map(n => strings[n + 2]).join(" / "),
+    const types=indices.map(n=>strings[n+2]);
+    const nouns=types.length>1 ? types.slice(0,-1).join(", ")+" or "+types.at(-1) : types[0];
+    const enPrompt="Name a "+nouns+(initial ? " starting with "+initial.toUpperCase() : length ? " with exactly "+length+" letters" : "")+".";
+    const prompt = lang==="en" ? enPrompt : lang === "zh" ? (english ? "用英语" : "") + "写出一种" + (initial ? "以字母 " + initial.toUpperCase() + " 开头的" : length ? "英文名恰好有 " + length + " 个字母的" : "") + indices.map(n => strings[n + 2]).join("、").replace(/、([^、]+)$/, "或$1") + "。" : [strings[Number(english)], indices.map(n => strings[n + 2]).join(" / "),
       initial && strings[6] + " " + initial.toUpperCase(), length && length + " " + strings[7]]
       .filter(Boolean).join(" · ");
     return [lang, {
@@ -72,11 +75,34 @@ function make(indices, english, initial = "", length = 0) {
   };
 }
 
+// Keep the same English meanings and localized aliases as the unrestricted set.
+function rangeQuestions(english) {
+  const source=make([0,1,2,3],english);
+  return ["A–L","M–Z","A–H","I–Z","A–P","H–S","C–F","P–S","M–R"].map(range=>{
+    const [lo,hi]=range.toLowerCase().split("–");
+    const rows=[];
+    source.answers.forEach((a,i)=>{
+      const [label,...aliases]=[a.label,...a.aliases].filter(w=>w[0]>=lo && w[0]<=hi);
+      if(label)rows.push({i,answer:{...a,label,aliases}});
+    });
+    const localizations=Object.fromEntries(languages.map(lang=>{
+      const l=source.localizations[lang];
+      const prompt=lang==="zh" ? (english?"用英语":"")+"写出一种英文名首字母在 "+range+" 之间的水果、蔬菜、哺乳动物或鸟类。"
+        : lang==="en" ? "Name a fruit, vegetable, mammal or bird starting with a letter from "+lo.toUpperCase()+" to "+hi.toUpperCase()+"."
+        : l.prompt+" · "+copy[lang].split("|")[6]+" "+range;
+      return [lang,{prompt,answers:l.answers.length?rows.map(r=>l.answers[r.i]):[],
+        aliases:l.aliases.length?rows.map(r=>l.aliases[r.i]):[]}];
+    }));
+    return { ...source,id:(english?"english":"broad")+"-range-"+lo+hi,
+      prompt:localizations.en.prompt,localizations,answers:rows.map(r=>r.answer) };
+  });
+}
+
 const sets = ["0","1","2","3","01","23","02","03","12","13","012","013","023","123","0123"]
   .map(s => [...s].map(Number));
-export const broadQuestions = [...sets.map(set => make(set, false)), ...extraBroad, ...workshop.filter(q=>q.answers.length >= 15), ...additions.filter(q => q.answerCount >= 15)];
+export const broadQuestions = [...sets.map(set => make(set, false)), ...extraBroad, ...rangeQuestions(false), ...workshop.filter(q=>q.answers.length >= 15), ...additions.filter(q => q.answerCount >= 15)];
 export const englishQuestions = [
-  ...sets.map(set => make(set, true)), ...extraEnglish, ...extraRestricted,
+  ...sets.map(set => make(set, true)), ...extraEnglish, ...extraRestricted, ...rangeQuestions(true),
   make([0], true, "p"),
   make([0,1], true, "p"),
   make([0,1,2,3], true, "p"),

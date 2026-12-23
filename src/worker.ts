@@ -6,7 +6,9 @@ import {
   practiceTopics,
 } from "./questions.js";
 import { challengeApi, findChallenge } from "./challenges.js";
-import { practiceOpener, englishFlight, wordMeaning } from "./flight-bank.js";
+import { dailyFlight, dailySince, practiceFlight, poolFor } from "./guided.js";
+import { experience } from "./experience.js";
+import { wordMeaning } from "./flight-bank.js";
 import { withTranslations, answerLabel } from "./localization.js";
 import { resolveLocale } from "../public/locales.js";
 import type { Question } from "./questions.js";
@@ -21,6 +23,7 @@ interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   INDEXNOW_KEY?: string;
+  PREVIEW_GUIDED?: string;
   MATCHMAKER: DurableObjectNamespace<Matchmaker>;
 }
 interface Session {
@@ -151,6 +154,9 @@ async function api(req: Request, env: Env) {
     json(data, 200, cookie ? { "Set-Cookie": cookie } : {});
   if (path === "/api/passport" && req.method === "GET")
     return passportApi(req, env.DB, "status", {}, guest, account);
+  // Local acceptance can exercise the next UTC schedule on an isolated database.
+  const daily = (day:string) => dailyFlight(env.PREVIEW_GUIDED === "1" &&
+    ["localhost","127.0.0.1"].includes(url.hostname) && day===utc() ? dailySince : day);
   if (path === "/api/progress" && req.method === "GET")
     return out(await playerProgress(env.DB, player, utc()));
   if (path === "/api/puzzle" && req.method === "GET") {
@@ -162,8 +168,8 @@ async function api(req: Request, env: Env) {
         Math.floor(Date.parse(day) / 86400000) -
         Math.floor(Date.parse("2026-11-12") / 86400000) +
         1,
-      categories: schedule(day).map((q) => q.category),
-      topics: practiceTopics,
+      categories: daily(day).map((q) => q.category),
+      topics: practiceTopics.map(t=>({...t,questionCount:poolFor(t.id)!.length})),
       reset: Date.parse(day) + 86400000,
     });
   }
@@ -331,14 +337,14 @@ async function api(req: Request, env: Env) {
           : topic
             ? `topic:${topic}:${id}`
             : id);
-      const snapshot = () => {
-        if (english) return englishFlight();
-        if (chapter) return chapterQuestions(chapter.id);
-        const deck = schedule(seed, false, topic);
-        if (b.broad === true && mode === "practice" && !topic && !challenge) {
-          deck[0] = practiceOpener();
-        }
-        return deck;
+      const snapshot = async () => {
+        if (source) return sessionQuestions(source);
+        if (mode === "daily") return daily(day);
+        const history = await experience(env.DB,player,account?.id ?? null,english);
+        return practiceFlight(chapter ? "chapter:"+chapter.id : seed,{
+          ...history, recent:chapter ? [] : history.recent, topic:english ? "english" : chapter?.route ?? topic,
+          preferred:chapter ? chapterQuestions(chapter.id).map(q=>q!.id) : [],
+        });
       };
       await env.DB.prepare(
         "INSERT OR IGNORE INTO sessions(id,player,day,mode,seed,started,created,name,questions_json) VALUES(?,?,?,?,?,?,?,?,?)",
@@ -357,7 +363,7 @@ async function api(req: Request, env: Env) {
             ] +
               " " +
               id.slice(0, 4),
-          source?.questions_json ?? JSON.stringify(snapshot()),
+          source?.questions_json ?? JSON.stringify(await snapshot()),
         )
         .run();
       s = challengeSeed ? await previousAttempt(challengeSeed) : await env.DB.prepare(
