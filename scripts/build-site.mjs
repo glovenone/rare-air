@@ -13,8 +13,8 @@ const site =
 const origin = new URL(site).origin;
 import { relayCopy } from "../public/relay-copy.js";
 const pages = [
-{"path":"english-vocabulary","title":"English vocabulary game — RARE Air","heading":"English vocabulary game","intro":"Read in your language. Answer in English.","description":"Play five rounds in English. After each answer, review the word and its meaning. In a relay, save your next idea until it is your turn.","sections":[["Play solo","Name a fruit or vegetable that starts with P. Try pear or plum. Each word earns the same score in every language."],["English relay","Play five rounds in English. After each answer, review the word and its meaning. In a relay, save your next idea until it is your turn."]],"target":"english"},
-{"path":"multiplayer-trivia","title":"Multiplayer trivia game — RARE Air","heading":"Multiplayer trivia game","intro":"Pass the turn with a new answer. Play against a friend by room code, try quick matching or practise with AI.","description":"Pass the turn with a new answer. Play against a friend by room code, try quick matching or practise with AI.","sections":[["Race the clock in a relay","Share one 30-second clock. Each handoff leaves at least eight seconds. Repeats cost time, so keep a second answer ready."]],"target":"multiplayer"},
+{"path":"english-vocabulary","title":"English vocabulary game — RARE Air","heading":"English vocabulary game","intro":"Find an English word that fits each clue.","description":"Play five rounds in English. After each answer, review the word and its meaning. In a relay, save your next idea until it is your turn.","sections":[["Play solo","Name a fruit or vegetable that starts with P. Try pear or plum. Each word earns the same score in every language."],["English relay","Play five rounds in English. After each answer, review the word and its meaning. In a relay, save your next idea until it is your turn."]],"target":"english"},
+{"path":"multiplayer-trivia","title":"Multiplayer trivia game — RARE Air","heading":"Multiplayer trivia game","intro":"Pass the turn with a new answer. Play against a friend by room code, try quick matching or practise with AI.","description":"Pass the turn with a new answer. Play against a friend by room code, try quick matching or practise with AI.","sections":[["Take turns. Beat the storm.","Share one 30-second clock. Each handoff leaves at least eight seconds. Repeats cost time, so keep a second answer ready."]],"target":"multiplayer"},
   {
     path: "krillion-unlimited",
     title: "Krillion Unlimited Alternative | RARE Air Trivia Practice",
@@ -280,7 +280,7 @@ pages.push(
 );
 const navLinks = [
   ["/daily-trivia/", "Daily trivia"],
-  ["/english-vocabulary/", "English Flight"],
+  ["/english-vocabulary/", "Word Challenge"],
   ["/multiplayer-trivia/", "Multiplayer"],
   ["/krillion-unlimited/", "Unlimited practice"],
   ["/rare-answer-trivia/", "Rare-answer trivia"],
@@ -327,7 +327,7 @@ if (analyticsMetadata) {
     "When you allow analytics, the website loads Google Analytics 4 to measure visits, sessions, page views, traffic sources, device and country information, and Android or Apple download-link clicks. Google processes technical request information to deliver this service. The _ga and _ga_ cookies help distinguish visits and may persist for up to two years.",
     "The analytics tag loads after you allow it. Use Analytics settings to decline or change your choice, which is stored as rare_analytics_consent on this browser. Declining stops analytics collection and removes this website’s Google Analytics cookies. Browser privacy tools or blocked scripts can also limit collection.",
     "With your consent, we also count game mode selections, starts, first answers, first timeouts, completed games and share actions.",
-    "We count play clicks on guides, start errors, first-question skips and unmatched answers, automatic or chosen AI practice and interface language.",
+    "We count play clicks on guides, start errors, correct, skipped and unmatched first answers, automatic or chosen AI practice and interface language.",
     "We also measure matchmaking, waiting time ranges and invitation opens and starts. Room codes and challenge links are excluded.",
     "Typed trivia answers, game session identifiers and player identifiers are excluded from analytics events. Page addresses and referrers are sent with query strings and fragments removed. Advertising storage, advertising personalization and Google signals are disabled. This website analytics integration is excluded from the packaged mobile and WeChat games.",
     "Google’s privacy information is available at https://policies.google.com/privacy and https://policies.google.com/technologies/partner-sites. Contact contact@shanxing.top for privacy questions.",

@@ -621,8 +621,8 @@ async function submit(answer) {
     if (game.applied) {
       const current = game.answers.find(item => item.round === round);
       if (firstAttempt) window.rareMetric?.("first_answer", metricMode(game));
-      if (round === 0 && current && !current.correct) {
-        const event = current.timed_out ? "first_timeout" : current.label ? "first_miss" : "first_skip";
+      if (round === 0 && current) {
+        const event = current.correct ? "first_correct" : current.timed_out ? "first_timeout" : current.label ? "first_miss" : "first_skip";
         window.rareMetric?.(event, metricMode(game));
       }
       if (round === 4 && game.done) window.rareMetric?.("game_complete", metricMode(game));

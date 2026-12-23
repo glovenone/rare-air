@@ -1,7 +1,7 @@
 export const englishTitle = {
-  en: "English Flight", zh: "英语飞行", es: "Vuelo en inglés", fr: "Vol en anglais",
+  en: "Word Challenge", zh: "英语飞行", es: "Vuelo en inglés", fr: "Vol en anglais",
   pt: "Voo em inglês", de: "Englischflug", ja: "英語フライト", ko: "영어 비행",
-  ru: "Полёт на английском", ar: "رحلة الإنجليزية", id: "Penerbangan Bahasa Inggris",
+  ru: "Полёт на английском", ar: "رحلة الإنجليزية", id: "Terbang berbahasa Inggris",
 };
 
 const examples = {

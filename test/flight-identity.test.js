@@ -354,3 +354,16 @@ test("daily recovery survives interruption, explicit exit starts fresh", async (
   await p.el("start").onclick();
   assert.equal(p.calls.at(-1), "start");
 });
+
+test("the opening question reports one correct result without the typed answer", async () => {
+  const p = await page(path => path === "answer"
+    ? flight({ applied: true, awaitingStart: true, round: 1,
+        answers: [{round:0,points:200,label:"secret",tier:1,correct:1}] })
+    : flight());
+  await p.el("start").onclick();
+  p.el("answer").value = "secret";
+  p.el("answer-form").onsubmit({preventDefault() {}});
+  await tick();
+  assert.deepEqual(p.metrics.filter(([event]) => event === "first_correct"), [["first_correct","daily"]]);
+  assert.equal(JSON.stringify(p.metrics).includes("secret"), false);
+});

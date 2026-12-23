@@ -20,7 +20,7 @@
     window.gtag(...args);
   };
   // Only fixed values cross the analytics boundary. Never send a flight or its ID.
-  const metrics = new Set(["mode_select", "game_start", "first_answer", "first_timeout", "game_complete", "share_action", "match_start", "match_ready", "match_cancel", "invite_open", "invite_start", "start_error", "match_error", "first_miss", "first_skip", "ai_auto", "ai_chosen"]);
+  const metrics = new Set(["mode_select", "game_start", "first_answer", "first_timeout", "game_complete", "share_action", "match_start", "match_ready", "match_cancel", "invite_open", "invite_start", "start_error", "match_error", "first_correct", "first_miss", "first_skip", "ai_auto", "ai_chosen"]);
   const modes = new Set(["daily", "archive", "practice", "topic", "chapter", "english", "relay", "ai", "english_relay"]);
   window.rareMetric = (event, mode, elapsed) => {
     if (!metrics.has(event) || !modes.has(mode)) return;

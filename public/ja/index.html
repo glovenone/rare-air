@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja" dir="ltr">
   <head>
-    <meta name="rare-air-web-version" content="1.2.0" />
+    <meta name="rare-air-web-version" content="1.2.1" />
     <meta charset="UTF-8" />
     <meta
       name="viewport"
@@ -153,15 +153,15 @@
         <div class="home-dock">
           <p class="home-rule"><!--i18n:%0A%20%20%20%20%20%20%20%20%20%20%20%20Rarer%20answers%20take%20you%20higher.-->
             レアな回答ほど、より高く飛べます。<br /><span
-              ><!--i18n:Five%20questions.%20Free%20daily%20trivia%20and%20practice.-->5問。無料のデイリートリビアと練習問題。</span
+              ><!--i18n:Type%20one%20answer%20per%20question.%20You%20have%2030%20seconds.-->1問につき30秒。答えを1つ入力してください。</span
             >
           </p>
           <nav class="home-modes" aria-label="遊び方を選ぶ" data-i18n-aria-label="Choose how to play">
             <button class="home-mode mode-daily" id="start">
             <span class="daily-action-copy"><strong><!--i18n:Daily%20Challenge-->毎日チャレンジ</strong><small><!--i18n:Five%20questions%20a%20day%20%C2%B7%20Fly%20up%20to%205%2C000%20m-->毎日5問・目指せ5,000 m</small></span><span class="button-arrow" aria-hidden="true">↑</span>
           </button>
-            <button id="relay-entry" class="home-mode mode-friends"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2 3 14h8l-1 8 11-13h-8z"/></svg></span><span class="mode-copy"><strong><!--i18n:Multiplayer-->マルチプレイ</strong><small><!--i18n:Race%20the%20clock%20in%20a%20relay-->時間制限付きリレー</small></span></button>
-            <button id="english-entry" class="home-mode mode-english"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg></span><span class="mode-copy"><strong><!--i18n:English%20Flight-->英語フライト</strong><small><!--i18n:Build%20vocabulary%20as%20you%20play-->遊びながら英単語を学ぼう</small></span></button></nav>
+            <button id="relay-entry" class="home-mode mode-friends"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2 3 14h8l-1 8 11-13h-8z"/></svg></span><span class="mode-copy"><strong><!--i18n:Multiplayer-->マルチプレイ</strong><small><!--i18n:Take%20turns.%20Beat%20the%20storm.-->時間制限付きリレー</small></span></button>
+            <button id="english-entry" class="home-mode mode-english"><span class="mode-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg></span><span class="mode-copy"><strong><!--i18n:Word%20Challenge-->英語フライト</strong><small><!--i18n:Test%20your%20vocabulary-->遊びながら英単語を学ぼう</small></span></button></nav>
           <div class="extra-modes"><button id="practice" class="home-mode mode-practice"><span class="mode-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12C9 8 7.8 7 6 7a4.5 5 0 1 0 0 10c4 0 8-10 12-10a4.5 5 0 1 1 0 10c-1.8 0-3-1-6-5Z"/></svg></span><span class="mode-copy"><strong><!--i18n:Unlimited%20Practice-->自由練習</strong><small><!--i18n:Play%20freely%20or%20pick%20a%20topic-->何度でも好きなテーマで</small></span></button>
             <button id="topic-practice" class="home-mode mode-topics">
               <span class="mode-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path fill="currentColor" stroke="none" d="M17.5 1l1.7 3.8L23 6.5l-3.8 1.7-1.7 3.8-1.7-3.8L12 6.5l3.8-1.7Z"/></svg></span>
@@ -197,14 +197,14 @@
       <section id="english" class="english-screen" hidden>
         <div class="language-hub">
           <button id="english-home" class="back"><!--i18n:%E2%86%90%20Back%20to%20ground-->← 地面に戻る</button>
-          <h1><!--i18n:English%20Flight-->英語フライト</h1>
-          <p><!--i18n:Read%20in%20your%20language.%20Answer%20in%20English.-->いつもの言語で問題を読み、英語で答えよう。</p>
+          <h1><!--i18n:Word%20Challenge-->英語フライト</h1>
+          <p><!--i18n:Find%20an%20English%20word%20that%20fits%20each%20clue.-->いつもの言語で問題を読み、英語で答えよう。</p>
           <div class="home-modes">
             <button id="english-solo" class="home-mode flight-choice mode-daily">
-              <span class="mode-copy"><strong><!--i18n:Play%20solo-->ひとりで遊ぶ</strong><small><!--i18n:Build%20vocabulary%20as%20you%20play-->遊びながら英単語を学ぼう</small></span>
+              <span class="mode-copy"><strong><!--i18n:Play%20solo-->ひとりで遊ぶ</strong><small><!--i18n:Test%20your%20vocabulary-->遊びながら英単語を学ぼう</small></span>
             </button>
             <button id="english-relay" class="home-mode flight-choice mode-friends">
-              <span class="mode-copy"><strong><!--i18n:English%20relay-->英語リレー</strong><small><!--i18n:Race%20the%20clock%20in%20a%20relay-->時間制限付きリレー</small></span>
+              <span class="mode-copy"><strong><!--i18n:English%20relay-->英語リレー</strong><small><!--i18n:Take%20turns.%20Beat%20the%20storm.-->時間制限付きリレー</small></span>
             </button>
           </div>
         </div>

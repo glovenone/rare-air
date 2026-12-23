@@ -362,3 +362,10 @@ Updated the English project overview with four gameplay screenshots from the loc
 ## 2026-12-17 · Website 1.2.0 in production
 
 Fast-forwarded main to c51c0a6. Recorded the previous Worker and private D1 bookmark, applied 0007_challenges.sql and deployed 73c10d41-da63-4f31-8ac8-a1bee3c24b93 at 100%. The build, type check, 123 tests and nine local integration suites passed. Verified 121 public pages, 22 sets of download links, gameplay, private relay, challenge revocation, analytics consent and disabled ad delivery. [Release evidence and rollback](release/web-v1.2.0.md). Website only, 11 languages. Android, iOS and WeChat were not released or changed by this deployment.
+
+## 2026-12-23 | Web 1.2.1 local growth candidate
+
+- English Word Challenge positioning and short answer instructions. The other ten locales retain English learning. Aligned Russian and Indonesian mode titles across screens.
+- A successful first-round write in single-player now emits one consent-gated outcome (first_correct, first_miss, first_skip or first_timeout). first_answer still means first nonempty response, possibly later. Relay is separate. No answer text, IDs or query strings added. Updated localized privacy copy.
+- Rebuilt bank and 121 pages. Type check and 124 tests passed. Checked 11 homepage titles, direction, version and absence of ad delivery. Browser layout and production analytics still pending.
+- No changes to scoring, matching, session timing, database or native releases. Production stays at web 1.2.0. No push, tag or deployment. Compare consenting new players by referral, mode and first response after release.
