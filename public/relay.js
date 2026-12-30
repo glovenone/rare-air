@@ -1,3 +1,4 @@
+import { gamesButton } from "./game-links.js";
 import { relayCopy } from "./relay-copy.js";
 import { t, language } from "./i18n.js";
 import { companions, selectedCompanion } from "./companions.js";
@@ -752,7 +753,7 @@ export function initRelay({
       },
       "primary",
     );
-    page.append(again);
+    page.append(again, gamesButton());
   }
   // Measure within the fleet so scrolling or a taller question won't change the flight.
   function cloudPosition(cloud) {

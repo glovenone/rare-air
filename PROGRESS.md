@@ -386,3 +386,9 @@ Owner approved the release and annotated tag web-v1.2.1. Code a5c9132, release b
 - Deployed 89eb547 (annotated tag web-v1.2.1) at 03:24:55 UTC. Cloudflare reports 100% on rare-daily version 8eff57d0-03f3-4afa-a108-a1cd43e894c1. Previous production version 73c10d41-da63-4f31-8ac8-a1bee3c24b93. D1 migration 0008 applied. Verified relay_experience and relay_completion and no pending migrations.
 - All 121 sitemap URLs passed HTTP, canonical URL, analytics tag and ad-delivery markup checks. Confirmed 11 versioned homepages, both downloads on 22 home and guide pages, and HTTP 200 from both destinations. Public application, analytics and translation assets matched the build. No live GA4 event receipt claimed.
 - Verified the daily opening prompt and categories against the December 23 schedule and easy openings in practice and vocabulary. Opened and left both private AI variants. No daily score submitted. The shared beginner rotation begins December 24 at 00:00 UTC. No mobile or WeChat publication.
+
+## 2026-12-30 · Web 1.2.2 candidate
+
+Added the YearPair directory to home and results, guest feedback with private mail routing, and localized privacy information across 11 languages. Shared mobile assets rebuilt. Android, iOS and WeChat distribution unchanged. No production migration or deployment confirmed at this checkpoint.
+
+Git pull initially failed due to checkout permissions and GitHub timeouts. Retried with authorized repository access and confirmed origin/main at 3bbaeb3 before integration. Local site build generated 121 pages. Type checking, 133 tests, local API, social, rewards and relay-v2 D1/DO integration, packaged assets and Worker dry run passed. Local mail simulation accepted a test and cleared the queued payload. Device testing and actual delivery remain pending. See release/web-v1.2.2.md.

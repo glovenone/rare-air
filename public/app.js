@@ -1,3 +1,4 @@
+import "./game-links.js";
 import "./owl.js";
 import { retryCopy } from "./retry-copy.js";
 import { englishTitle, wordFeedback } from "./english-copy.js";

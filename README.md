@@ -4,6 +4,10 @@
 
 [Play on the web](https://krillionunlimited.top/) · [中文版](https://krillionunlimited.top/zh/) · [Android APK](https://github.com/glovenone/rare-air/releases/download/android-v1.0.13/RARE-Air-1.0.13.apk) · [App Store](https://apps.apple.com/us/app/rare-air-daily-trivia/id6834294339)
 
+## Web 1.2.2
+
+Explore YearPair from the launchpad or after a flight. Send feedback without a passport and optionally leave a reply address. [Version notes and rollback](release/web-v1.2.2.md)
+
 ## Web 1.2.1
 
 [Release notes and rollback](release/web-v1.2.1.md) · [Question difficulty guide](content/difficulty-review.md)

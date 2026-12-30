@@ -4,6 +4,9 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-12",
   "workers_dev": true,
+  "send_email": [{"name":"MAIL"}],
+  "ratelimits": [{"name":"FEEDBACK_LIMIT","namespace_id":"122093","simple":{"limit":5,"period":60}}],
+  "triggers": {"crons":["17 * * * *"]},
   "routes": [
     {
       "pattern": "krillionunlimited.top",

@@ -1,3 +1,4 @@
+import { copy as community } from "../public/community-copy.js";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { locales, localizedPath } from "../public/locales.js";
 import { messages } from "../public/translations.js";
@@ -63,6 +64,10 @@ for (const path of paths) {
       const translated = part.replace(part.trim(), escape(translate(key)));
       return inHead ? translated : `<!--i18n:${encodeURIComponent(decode(part))}-->${translated}`;
     }).join("");
+    if (path === "/privacy/") {
+      const words = community[locale.code].split("|");
+      html = html.replace('<nav aria-label=', '<section><h2>' + escape(words[1]) + '</h2><p>' + escape(words[8]) + '</p></section>\n<nav aria-label=');
+    }
     const alternates = locales.map((item) => `<link rel="alternate" hreflang="${item.tag}" href="${origin}${localizedPath(path, item.code)}">`).join("");
     const scripts = path === "/" ? "" : '<script src="/language.js" type="module"></script>';
     html = html.replace("</head>", `<!-- site-languages:start --><meta name="rare-source-title" content="${escape(sourceTitle)}">${alternates}<link rel="alternate" hreflang="x-default" href="${origin}${path}"><link rel="stylesheet" href="/language.css">${scripts}<!-- site-languages:end --></head>`);

@@ -2459,3 +2459,26 @@ body:is([data-view="play"],[data-view="reveal"]) { container-name: flight; conta
   border: 1px solid #b3c9c1;
   border-radius: 12px;
 }
+
+.community-action {
+  min-height: 44px; padding: 6px 12px; border-radius: 20px;
+  font: inherit; color: #164753; background: #fff7db; font-weight: 700;
+  border: 1px solid #16475340; cursor: pointer;
+}
+dialog.community-panel { padding: clamp(16px,5vw,28px); overflow-wrap: anywhere; text-align:start; }
+.community-panel h2 { font-size: 24px; margin:0 0 14px; }
+.community-panel > button { float:inline-end; margin-bottom:12px; }
+.community-panel a, .community-panel form { display:block; clear:both; }
+.community-panel a,.community-panel form button {
+  display:block; width:100%; padding:14px; background:#154651; color:white;
+  border:0; border-radius:16px; margin-block:12px; font-size:18px; font-weight:700;
+  text-decoration:none; cursor:pointer;
+}
+.community-panel form button:disabled { opacity:.55; cursor:default; }
+.community-panel small { display:block; font-size:14px; line-height:1.5; font-weight:400; }
+.community-panel label { display:block; margin-block:12px 4px; font-weight:700; }
+.community-panel textarea,.community-panel input {
+  display:block; width:100%; min-width:0; padding:10px; font:400 16px/1.4 system-ui;
+  border:1px solid #648687; border-radius:12px; background:white; color:#153e48; resize:vertical;
+}
+.community-panel form > small:first-of-type { text-align:end; }

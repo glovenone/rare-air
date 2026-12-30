@@ -1,3 +1,4 @@
+import { feedback, sweep } from "./feedback.js";
 import {
   schedule,
   evaluate,
@@ -20,6 +21,9 @@ import { passportApi } from "./passport-api.js";
 import type { Matchmaker } from "./matchmaker.js";
 export { Matchmaker } from "./matchmaker.js";
 interface Env {
+  FEEDBACK_TO?: string;
+  MAIL: SendEmail;
+  FEEDBACK_LIMIT: RateLimit;
   DB: D1Database;
   ASSETS: Fetcher;
   INDEXNOW_KEY?: string;
@@ -116,7 +120,7 @@ async function state(s: Session, env: Env, language = "en") {
       : null,
   };
 }
-async function api(req: Request, env: Env) {
+async function api(req: Request, env: Env, ctx: ExecutionContext) {
   const url = new URL(req.url);
   const path = url.pathname;
   let language = resolveLocale(url.searchParams.get("lang")).code;
@@ -127,6 +131,7 @@ async function api(req: Request, env: Env) {
       req.headers.get("Sec-Fetch-Site") === "cross-site")
   )
     return fail("Request origin not allowed.", 403);
+  if (path === "/api/feedback") return feedback(req, env, ctx);
   let player = req.headers
     .get("Cookie")
     ?.match(/(?:^|; )rare_player=([a-f0-9-]{36})(?:;|$)/)?.[1];
@@ -449,7 +454,8 @@ async function api(req: Request, env: Env) {
   return fail("Not found.", 404);
 }
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async scheduled(_event: ScheduledController, env: Env) { await sweep(env); },
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
       const path = new URL(req.url).pathname;
       let response: Response;
@@ -467,7 +473,7 @@ export default {
         );
       } else {
         response = path.startsWith("/api/")
-          ? await api(req, env)
+          ? await api(req, env, ctx)
           : await env.ASSETS.fetch(req);
       }
       const headers = new Headers(response.headers);
